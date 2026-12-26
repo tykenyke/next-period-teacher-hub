@@ -179,7 +179,7 @@ def resolve(service, context, *, backend=None, level="middle"):
     env = config()
     if not env["OPENAI_API_KEY"] and backend is None:
         raise Unavailable("missing")
-    model = env["OPENAI_MODEL"] or "gpt-6-sol"
+    model = env["OPENAI_MODEL"] or "gpt-6.2-sol"
     expected = SCHEMAS[service]
     try:
         from langchain_core.output_parsers import PydanticOutputParser
