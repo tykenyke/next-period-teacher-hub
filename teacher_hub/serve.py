@@ -17,6 +17,7 @@ import neis
 from school import CalendarRequest, Form, Level, Task, build
 from services import run
 from worksheets import WorksheetRequest, generate
+from exams import ExamRequest, generate_exam, EXAMPLES, ADD, PRODUCT
 
 SITE = neis.ROOT / "web"
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -49,7 +50,7 @@ async def local_only(request: Request, call_next):
 
 @app.exception_handler(RequestValidationError)
 async def validation(request, exc):
-    if request.url.path == "/api/worksheet":
+    if request.url.path in ("/api/worksheet", "/api/exam"):
         first = exc.errors()[0]
         if first["type"] == "value_error":
             return problem(first["msg"].removeprefix("Value error, "), 422)
@@ -74,6 +75,7 @@ def info(level: Level = "middle", include_registry: bool = True):
     today = datetime.now(neis.KST).date()
     return dict(available={"neis":bool(env["NEIS_API_KEY"]), "ai":bool(env["OPENAI_API_KEY"])},
                 date=today.isoformat(), registry=reg, offices=neis.OFFICES, level=level,
+                exam_examples={**EXAMPLES, "덧셈":ADD, "곱셈":PRODUCT},
                 max_grade=neis.MAX_GRADE[level], timetable=neis.TIMETABLE[level])
 
 
@@ -93,6 +95,11 @@ def month(p: CalendarRequest, fresh: bool = False):
 @app.post("/api/context")
 def context(p: Form, fresh: bool=False):
     return build(p,fresh=fresh)
+
+
+@app.post("/api/exam")
+def exam(p: ExamRequest):
+    return generate_exam(p)
 
 
 @app.post("/api/worksheet")

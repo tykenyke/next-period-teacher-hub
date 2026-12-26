@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from fractions import Fraction
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -50,6 +51,34 @@ class WorksheetRequest(BaseModel):
 
 def item(question, answer, explanation):
     return WorksheetItem(question=question, answer=str(answer), explanation=explanation)
+
+
+def fraction_product(i, tier, topic):
+    """정확한 유리수 연산으로 몫·곱과 약분된 답을 만든다."""
+    divide = "나눗셈" in topic
+    if divide == ("곱셈" in topic):
+        divide = i % 4 >= 2
+    a = Fraction(1 + i % 4, (1 + i % 4) * (1 + i // 4) + 1)
+    b = Fraction(1 + (2*i) % 5, 3 + (2*i) % 5 + i // 5)
+    if i % 4 in (1, 2) and tier != 2:
+        b = Fraction(2 + i % 3)
+    if tier == 2:
+        a += 1
+    op = "÷" if divide else "×"
+    factor = 1 / b if divide else b
+    answer = a * factor
+    proof = (f"나누는 수를 뒤집어 곱합니다. " if divide else "분자끼리, 분모끼리 곱합니다. ")
+    proof += f"{a} × {factor} = {answer}"
+    if tier == 2:
+        return item(f"□에 알맞은 수와 풀이 과정을 쓰세요.  □ {op} {b} = {answer}", a,
+                    f"반대로 계산합니다. {answer} {'×' if divide else '÷'} {b} = {a}")
+    if tier == 1 and divide:
+        prompt = f"길이가 {a} m인 끈을 {b} m씩 나누면 몇 묶음에 해당하나요? 분수로 나타내도 됩니다."
+    elif tier == 1:
+        prompt = f"한 병에 {a} L씩 담습니다. {b}병에 담기는 양은 몇 L인가요?"
+    else:
+        prompt = f"다음 식의 값을 구하세요.  {a} {op} {b}"
+    return item(prompt, answer, proof)
 
 
 def fractions(i, tier, topic):
@@ -164,6 +193,11 @@ def practice(p, i, tier, topic, turn):
         topic = term
     clean = re.sub(r"\s", "", topic)
     if "수학" in p.subject:
+        if "분수" in p.unit and any(k in clean + p.unit for k in ("곱셈", "나눗셈", "곱하기", "나누기", "×", "÷")):
+            if not re.search("곱|나눗|나누|×|÷", topic):
+                topic = p.unit
+            return fraction_product(i, tier, topic.replace("곱하기","곱셈").replace("나누기","나눗셈")
+                                   .replace("×","곱셈").replace("÷","나눗셈"))
         operations = {"덧셈", "뺄셈", "분모가같은분수의덧셈", "분모가같은분수의뺄셈",
                       "분모가같은분수의덧셈과뺄셈", "동분모분수의덧셈", "동분모분수의뺄셈"}
         if "분수" in p.unit and "다른" not in p.unit and set(clean.split("·")) <= operations:
@@ -193,19 +227,33 @@ def local_items(p):
             for i, tier in enumerate(p.tiers)]
 
 
+def organize(p, questions):
+    size, remainder = divmod(p.count, p.pages)
+    sheets = []
+    for i in range(p.pages):
+        start = i * size + min(i, remainder)
+        sheets.append(questions[start:start + size + (i < remainder)])
+    return dict(ai="ok" if p.ai else "local", sheets=sheets,
+                settings=p.model_dump(exclude={"content", "ai"}))
+
+
+def ask_ai(service, context, p, backend):
+    try:
+        return resolve(service, context, backend=backend, level=p.level).questions
+    except Unavailable as err:
+        msg = {"sensitive": "개인정보를 지워 주세요.", "missing": "OpenAI 키가 필요합니다.",
+               "quota": "OpenAI 이용 한도나 요청 빈도를 확인하세요.", "auth": "OpenAI 키를 확인하세요.",
+               "model": "설정된 AI 모델을 확인하세요.", "incomplete": "AI가 답변을 끝내지 못했습니다."}
+        raise ValueError(msg.get(str(err), "AI 문항을 확인할 수 없습니다.") + " 기본 만들기도 이용할 수 있습니다.") from None
+
+
 def generate(p: WorksheetRequest, *, backend=None):
     if has_sensitive("\n".join([p.unit, p.subject, p.content])):
         raise ValueError("연락처, 학번, 이름 등 개인정보를 지우고 다시 시도하세요.")
     if p.ai:
         context = {"학년": p.grade, "과목": p.subject, "단원": p.unit, "주요 내용": p.content,
                    "학생용 쪽수": p.pages, "전체 문제 수": p.count, "문항별 난이도": p.tiers}
-        try:
-            items = resolve("worksheet", context, backend=backend, level=p.level).questions
-        except Unavailable as err:
-            msg = {"sensitive": "개인정보를 지워 주세요.", "missing": "OpenAI 키가 필요합니다.",
-                   "quota": "OpenAI 이용 한도나 요청 빈도를 확인하세요.", "auth": "OpenAI 키를 확인하세요.",
-                   "model": "설정된 AI 모델을 확인하세요.", "incomplete": "AI가 답변을 끝내지 못했습니다."}
-            raise ValueError(msg.get(str(err), "AI 문항을 확인할 수 없습니다.") + " 기본 학습지로도 만들 수 있습니다.") from None
+        items = ask_ai("worksheet", context, p, backend)
     else:
         items = local_items(p)
     questions, seen = [], set()
@@ -219,10 +267,4 @@ def generate(p: WorksheetRequest, *, backend=None):
             raise ValueError(f"{i+1}번 문항이 중복되었거나 인쇄 분량에 맞지 않습니다. 주요 내용을 더 구체적으로 나누어 다시 만들어 주세요.")
         seen.add(key)
         questions.append(dict(number=i + 1, difficulty=tiers[i], **fields))
-    size, remainder = divmod(p.count, p.pages)
-    sheets = []
-    for i in range(p.pages):
-        start = i * size + min(i, remainder)
-        sheets.append(questions[start:start + size + (i < remainder)])
-    return dict(ai="ok" if p.ai else "local", sheets=sheets,
-                settings=p.model_dump(exclude={"content", "ai"}))
+    return organize(p, questions)

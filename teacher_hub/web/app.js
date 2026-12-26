@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shapes = {
+ exam:"M5 3h14v18H5zM8 8h8M8 12h2m3 0h3m-8 4h2m3 0h3",
  switch:"M4 8h16l-4-4M20 16H4l4 4",forward:"M4 12h16m-7-7 7 7-7 7",left:"m15 6-6 6 6 6",
  bars:"M4 4v16h16 M8 15h10 M8 10h7 M8 5h12",
  book:"M12 6C9 3 5 4 2.5 4.5V19c3-.5 6-.5 9.5 1 3.5-1.5 6.5-1.5 9.5-1V4.5C18 4 15 3 12 6Zm0 0v14",
@@ -25,6 +26,7 @@ document.querySelectorAll("[data-ico]").forEach(el=>el.innerHTML=icon(el.dataset
 const pages={
  calendar:["학사일정 달력","학교 전체 일정과 우리 학년 행사를 월별로 확인하세요."],
  plan:["반별 진도 조정","같은 과목의 수업 기회를 반별로 살펴보고 공동 수업안을 준비하세요.","수업 설정","AI 수업안 만들기","시수만 계산"],
+ exam:["시험지 만들기","과목별 양식과 문항 구성을 정하고 시험지와 정답·해설을 따로 출력하세요.","시험지 설정","AI로 시험지 만들기","기본 시험지 만들기"],
  worksheet:["학습지 만들기","수업에 맞는 문제를 만들고 학생용 학습지와 교사용 정답을 따로 인쇄하세요.","학습지 설정","AI로 학습지 만들기","기본 학습지 만들기"],
  memo:["공문 마감 관리","제출 대상과 정정 기한을 읽고, 학급 수업일을 기준으로 안내·회수 일정을 잡으세요.","공문 내용","AI로 할 일 추출","날짜와 수업일만 점검"],
  notice:["가정통신문 점검","행사일과 신청 기한을 구분하고, 학년·교시·급식을 대조하세요.","발송 전 원문","AI로 문맥까지 점검","공개 자료로 점검"],
@@ -90,8 +92,10 @@ function header(){
  $("fixData").onclick=()=>openData("manual");
  $("status").innerHTML=["neis","ai"].map((key,i)=>'<span><b class="'+(info.available[key]?'on':'')+'"></b>'+(i?'GPT':'NEIS')+(info.available[key]?' 키 있음':' 키 없음')+'</span>').join("");
 }
+const isPaper=()=>page==="worksheet"||page==="exam";
+const draftKey=()=>page+"Draft";
 function formValues(){
- if(page==="worksheet")return worksheetView.read();
+ if(isPaper())return worksheetView.read();
  const v={};
  for(const id of ["topic","subject","text","anchor","required"]){
   if($(id))v[id]=id==="required"?Number($(id).value):$(id).value;
@@ -107,7 +111,7 @@ function clearResult(msg="입력 내용을 확인한 뒤 실행하세요."){
 }
 function renderForm(){
  const s=pages[page], ctxExample=ctx.mode==="demo";
- const values=forms[page]??(ctxExample?LEVELS[level].examples[page]:{});
+ const values=forms[page]??(ctxExample?LEVELS[level].examples[page]:null)??{};
  $("title").textContent=s[0];document.title=s[0]+" · "+LEVELS[level].title+" · 다음 교시";$("subtitle").textContent=s[1];$("formTitle").textContent=s[2];
  $("aiRun").querySelector("span").textContent=s[3];$("localRun").querySelector("span").textContent=s[4];
  $("aiRun").disabled=!info.available.ai;$("formError").hidden=true;
@@ -117,7 +121,7 @@ function renderForm(){
  const timetableSubject=values.subject|| (doc.subjects.includes("수학")?"수학":doc.subjects[0]||"수학");
  const subject=field("subject","교과목",'<input id="subject" required maxlength="80" autocomplete="off" list="subjects" value="'+esc(timetableSubject)+'"><datalist id="subjects">'+opts(doc.subjects,"")+'</datalist>');
  const anchor=(label,optional=false)=>field("anchor",label,'<input type="date" id="anchor" '+(!optional?'required min="'+ctx.start+'" max="'+ctx.end+'"':'')+' value="'+esc(values.anchor??(optional?"":ctx.start))+'">', optional?"직접 정한 날짜가 AI 판독보다 우선합니다.":"");
- if(page==="worksheet"){
+ if(isPaper()){
   fields=worksheetView.fields(values,timetableSubject,field);
   if(info.available.ai)$("privacy").querySelector("span").textContent="AI로 만들면 출제 조건이 OpenAI로 전송되며 사용료가 발생할 수 있어요. 개인정보는 적지 마세요.";
  }
@@ -136,7 +140,7 @@ function renderForm(){
  if(page==="notice")fields+='<div class="meal-guide"><strong>급식도 함께 점검하기</strong><p>학교를 연결하고 한 줄에 날짜와 끼니를 적으세요. 메뉴는 ‘4월 16일 중식 메뉴: 카레라이스’처럼 한 가지씩 확인할 수 있어요.</p>'+(level==="middle"?'<a href="/web/notice-checks.html" target="_blank" rel="noopener">실제 통신문과 나이스 대조 보기 ↗</a>':"")+'</div>';
  if(page==="memo")fields+=anchor("공식 마감일 <small>선택</small>",true);
  $("fields").innerHTML=fields;
- if(page==="worksheet")worksheetView.bind();
+ if(isPaper())worksheetView.bind();
  if($("pdf"))$("pdf").onchange=readPDF;
  if($("required")){
   const step=n=>{$("required").value=Math.min(50,Math.max(1,Number($("required").value)+n));dirty()};
@@ -160,7 +164,7 @@ async function readPDF(){
  }catch(err){toast(err.message)}
 }
 function dirty(){
- if(page==="worksheet"){delete forms.sheetDraft;worksheetView.hint()}
+ if(isPaper()){delete forms[draftKey()];worksheetView.hint()}
  $("caseHint").hidden=true;
  updateAll();version++;busy=false;
  $("aiRun").disabled=!info.available.ai;$("localRun").disabled=false;
@@ -180,7 +184,7 @@ function resultHTML(r){
    inside+='<p class="small">반별 막대를 누르면 후보 날짜와 교시를 볼 수 있습니다.</p>';
   }else{
    inside='<h3>'+esc(s.label)+'</h3>';
-   inside+=s.items.map(it=>'<div class="item '+it.tone+'">'+(it.label||it.tag?'<div class="flex"><strong>'+esc(it.label)+'</strong>'+(it.tag?'<span class="pill '+it.tone+'">'+esc(it.tag)+'</span>':'')+'</div>':'')+(it.body?'<p>'+esc(it.body)+'</p>':'')+'</div>').join("");
+   inside+=s.items.map(it=>'<div class="item '+it.tone+'">'+(it.label||it.tag?'<div class="flex"><strong>'+esc(it.label)+'</strong>'+(it.tag?'<span class="pill '+it.tone+'">'+esc(it.tag)+'</span>':'')+'</div>':'')+(it.body?'<p>'+(page==="plan"?mathText(it.body):esc(it.body))+'</p>':'')+'</div>').join("");
   }
   blocks+='<div class="set '+s.kind+'">'+inside+'</div>';
  }
@@ -197,17 +201,21 @@ async function execute(ai=false,auto=false){
  if(v.scope&&!v.scope.length)return showError("비교할 반을 하나 이상 선택하세요.");
  if(ai&&page==="plan"&&!v.topic.trim())return showError("공동 수업안의 학습 목표를 입력해 주세요.");
  if(v.anchor==="")v.anchor=null;
- if(page==="worksheet"&&!worksheetView.validate(v))return;
+ if(isPaper()&&!worksheetView.validate(v))return;
  const token=++version;
  busy=true;$("formError").hidden=true;
  $("aiRun").disabled=true;$("localRun").disabled=true;
  clearResult();
- const message=page==="worksheet"?"학년과 난이도에 맞춰 문항을 구성하고 있습니다.":ai?"근거와 입력 내용을 대조하고 있습니다.":"공개 자료와 교사 입력을 확인하고 있습니다.";
+ const message=isPaper()?"학년과 난이도에 맞춰 문항을 구성하고 있습니다.":ai?"근거와 입력 내용을 대조하고 있습니다.":"공개 자료와 교사 입력을 확인하고 있습니다.";
  $("out").innerHTML='<div class="empty"><span class="spin"></span>'+message+'</div>';
  try{
-  const response=page==="worksheet"?await call("worksheet",{...v,level,ai}):await call("run",{...ctx,...v,service:page,ai});
+  const {layout,...request}=v;
+  const response=isPaper()?await call(page,{...request,level,ai}):await call("run",{...ctx,...v,service:page,ai});
   if(token!==version)return;
-  if(page==="worksheet")forms.sheetDraft=response;
+  if(isPaper()){
+   if(page==="exam")response.settings.layout=layout;
+   forms[draftKey()]=response;
+  }
   showResult(response);
   if(!auto&&window.innerWidth<796)document.querySelector(".result").scrollIntoView({block:"start"});
  }catch(err){
@@ -216,11 +224,11 @@ async function execute(ai=false,auto=false){
 }
 function showResult(response){
  result=response;
- if(page==="worksheet")worksheetView.show();
+ if(isPaper())worksheetView.show();
  else $("out").innerHTML=resultHTML(response);
- $("resultBadge").hidden=false;$("resultBadge").textContent=response.ai==="ok"?"AI 초안":response.ai==="local"?(page==="worksheet"?"기본 문항":"로컬 계산"):"확인 필요";
+ $("resultBadge").hidden=false;$("resultBadge").textContent=response.ai==="manual"?"직접 출제":response.ai==="ok"?"AI 초안":response.ai==="local"?(isPaper()?"기본 문항":"로컬 계산"):"확인 필요";
  $("resultBadge").className="pill "+(response.ai==="ok"?"":response.ai==="local"?"muted":"warm");
- ["download","copy","print"].forEach(k=>$(k).disabled=false);
+ ["download","copy","print"].forEach(k=>$(k).disabled=k==="print"&&!!$("wsPrint")?.disabled);
  if($("shareCopy")){
   $("shareCopy").onclick=()=>copyText(response.letter);
   $("shareFile").onclick=()=>download(response.letter,"배포용");
@@ -233,10 +241,10 @@ async function copyText(t){
 }
 function download(t,kind){
  const url=URL.createObjectURL(new Blob(["\uFEFF",t],{type:"text/plain;charset=utf-8"}));
- const a=document.createElement("a");a.href=url;a.download=(page==="worksheet"?kind:pages[page][0]+"_"+kind+"_"+ctx.start)+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),8000)
+ const a=document.createElement("a");a.href=url;a.download=(isPaper()?kind:pages[page][0]+"_"+kind+"_"+ctx.start)+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),8000)
 }
 $("copy").onclick=()=>result&&copyText(result.plain);
-$("download").onclick=()=>result&&download(result.plain,page==="worksheet"?worksheetView.filename():"검토용");
+$("download").onclick=()=>result&&download(result.plain,isPaper()?worksheetView.filename():"검토용");
 $("print").onclick=()=>result&&window.print();
 $("editor").onsubmit=e=>{e.preventDefault();execute(true)};
 $("localRun").onclick=()=>execute(false);
@@ -268,7 +276,7 @@ function handleNav(next,keep=true){
  document.querySelectorAll("[data-page]").forEach(el=>{if(el.dataset.page===page)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")});
  toggleMenu(false);window.scrollTo(0,0);
  const calendar=page==="calendar";
- worksheetView.toolbar(page==="worksheet");
+ worksheetView.toolbar(isPaper());
  $("toolsPane").hidden=calendar;$("calendar").hidden=!calendar;
  $("localRun").disabled=false;
  if(calendar){
@@ -278,11 +286,11 @@ function handleNav(next,keep=true){
  }
  calendarView.leave();
  renderForm();
- if(page==="worksheet"&&forms.sheetDraft)showResult(forms.sheetDraft);
- else if((ctx.mode==="demo"&&(page!=="worksheet"||!forms.worksheet))||page==="plan"||page==="week")execute(false,true);
+ if(isPaper()&&forms[draftKey()])showResult(forms[draftKey()]);
+ else if(((ctx.mode==="demo"||page==="exam")&&(!isPaper()||!forms[page]))||page==="plan"||page==="week")execute(false,true);
 }
 $("services").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b&&doc&&page!==b.dataset.page)handleNav(b.dataset.page)});
-$("reset").onclick=()=>{delete forms[page];if(page==="worksheet")delete forms.sheetDraft;handleNav(page,false)};
+$("reset").onclick=()=>{delete forms[page];if(isPaper())delete forms[draftKey()];handleNav(page,false)};
 function niceError(e){
  if($("dialogError"))$("dialogError").textContent=e.message||String(e);
 }
@@ -415,7 +423,7 @@ function guide(){
  const links=[["학교기본정보","17020190531110010104913"],["학급정보","15320190408174919197546"],[LEVELS[level].title+" 시간표",level==="elementary"?"15020190408160341416743":"15120190408165334348844"],["학사일정","17220190722175038389180"],["급식식단정보","17320190722180924242823"]];
  openModal("사용법과 자료 출처",'<div class="details">'+
  '<h3>1. 학교를 연결하세요</h3><p>학교명과 주소를 확인한 뒤 학년, 반, 기간을 고르세요. 반 이름은 숫자와 문자 모두 지원합니다. 같은 학교·학년을 다시 조회하면 최신 자료를 확인합니다. 수업이나 일정이 비어 있으면 시간표·일정 보기에서 직접 보완할 수 있습니다.</p>'+
- '<h3>2. 수업 또는 학급 업무를 고르세요</h3><p>반별 시수는 선택한 기간의 시간표에 등장한 교시 기준입니다. 학습지 학년은 현재 학급과 별도로 정할 수 있습니다. 주요 내용을 쉼표나 줄바꿈으로 구분하고, 문항을 검토한 뒤 학생용과 정답·해설을 각각 인쇄하거나 PDF로 저장하세요. 문서에서 날짜를 찾지 못하면 네 자리 연도로 보완해 주세요.</p>'+
+ '<h3>2. 수업 또는 학급 업무를 고르세요</h3><p>반별 시수는 선택한 기간의 시간표에 등장한 교시 기준입니다. 학습지와 시험지의 학년은 현재 학급과 별도로 정할 수 있습니다. 시험지에서 과목별 예시를 고르고 선택형과 단답형 수를 정하면 남은 문항은 서술형이 됩니다. 주요 내용을 쉼표나 줄바꿈으로 구분하고, 문항을 검토한 뒤 학생용과 정답·해설을 각각 인쇄하거나 PDF로 저장하세요. 문서에서 날짜를 찾지 못하면 네 자리 연도로 보완해 주세요.</p>'+
  '<h3>3. 학사일정과 급식을 대조하세요</h3><p>학사일정 달력은 업무 조회 기간과 독립적으로 월별 일정을 보여 줍니다. 전교 일정과 선택 학년을 바꿔 보고, 날짜를 선택해 시간표와 주간 안내장을 확인하세요. 일정이 없거나 학교에서 아직 등록하지 않은 경우도 있습니다.</p>'+
  '<p>가정통신문의 급식 날짜와 끼니는 같은 줄에 적고, 하루에 여러 끼니를 먹을 때는 끼니마다 한 줄씩 나누세요. 메뉴명을 확인할 때는 ‘4월 16일 중식 메뉴: 카레라이스’ 형식으로 적으세요. 식단 표기 차이는 학교의 최신 공지로 확인하세요.</p>'+
  '<h3>4. 교사가 검토한 후 사용하세요</h3><p>AI 버튼만 OpenAI API를 호출하며 사용료가 발생할 수 있습니다. 나이스에는 학교·학년·날짜 등 공개자료 조회 조건만 요청합니다. 실명과 개인 상담 내용, 비공개 문서는 입력하지 마세요. 검토한 초안은 복사하거나 TXT로 저장할 수 있습니다. 자동 발송하거나 나이스 기록을 변경하지 않습니다.</p>'+
@@ -500,7 +508,7 @@ async function enterLevel(kind,preset="",push=false,view=""){
    const data=saved?.doc||await call("context",next);
    if(token!==navigation)return;
    ctx=next;doc=data;forms=saved?.forms||{};
-   header();handleNav(["calendar","worksheet"].includes(view)?view:saved?.page||"plan",false);
+   header();handleNav(["calendar","worksheet","exam"].includes(view)?view:saved?.page||"plan",false);
   }
   $("chooser").hidden=true;$("workspace").hidden=false;
   if(push)history.pushState(null,"","/?level="+kind);

@@ -75,8 +75,29 @@ class WorksheetDraft(Closed):
     questions: list[WorksheetItem]
 
 
-SCHEMAS = dict(plan=Plan, concept=Review, memo=Memo, notice=Letter, week=Bulletin, worksheet=WorksheetDraft)
+class ExamItem(WorksheetItem):
+    material: str
+    statements: list[str]
+    choices: list[str]
+
+
+class ExamDraft(Closed):
+    questions: list[ExamItem]
+
+
+SCHEMAS = dict(exam=ExamDraft, plan=Plan, concept=Review, memo=Memo, notice=Letter, week=Bulletin, worksheet=WorksheetDraft)
 REQUEST = {
+    "exam": (
+        "한국 학교의 실제 시험지용으로 교과, 학년, 범위, 주요 내용을 반영해 모두 다른 문제를 출제한다. "
+        "문항 계획에 명시된 순서, 유형, 난이도, 문제 수를 정확히 따른다. 기초는 확인, 표준은 적용, 심화는 추론이다. "
+        "question에는 번호·배점·정답 없이 문제만 쓴다. material에는 지문, 상황, 실험, 자료 등 문제 해결에 필요한 "
+        "내용을 독립적으로 넣는다. 내용이 필요 없으면 빈 문자열이다. 표는 첫 행에 열 이름을 쓰고 열은 |, 행은 줄바꿈으로 "
+        "구분한다. statements는 <보기> 안에 제시할 별도 문장 배열이며 필요 없으면 []이다. ㄱ과 ㄴ 등 기호는 자동으로 붙는다. "
+        "선택형은 choices에 번호 없는 서로 다른 매력적인 선택지 5개를 쓰고 정확히 한 개만 옳게 한다. "
+        "이때 answer는 1~5 중 정답 번호 한 자리 문자열이다. 단답형과 서술형은 choices가 []이며 answer에 답안 예시를 쓴다. "
+        "explanation은 근거, 풀이 또는 채점 기준이다. 실제 시험에 들어갈 수 있게 내용과 답을 검산한다. "
+        "외부 지문·그림·음원이나 다른 문제가 필요하지 않도록 구성한다. 학교명, 시험 날짜, 이름을 포함하지 않는다. "
+        "표시할 분수는 1/2, □/5처럼 쓰고 곱셈은 ×, 나눗셈은 ÷로 쓴다. 마크다운 없이 간결한 평문으로 작성한다."),
     "worksheet": (
         "수업에 바로 배포할 한국어 주관식 학습지를 출제한다. 학년, 교과, 단원, 주요 내용을 모두 반영한다. "
         "문항별 난이도 배열의 순서와 길이를 지켜 정확히 요청한 전체 문제 수만큼 서로 다른 문제를 만든다. "
@@ -84,7 +105,7 @@ REQUEST = {
         "자료나 지문이 필요하면 문항 안에 넣는다. 외부 교재, 그림, 앞 문제를 전제하지 않는다. "
         "question에는 번호나 정답 없이 문제만 110자 이내로 쓴다. answer에는 답 또는 모범 답안만 50자 이내, "
         "explanation에는 검산한 풀이 또는 채점 기준을 80자 이내로 쓴다. 평문으로 쓰고 수식은 LaTeX 대신 "
-        "일반 기호로 표기한다. 항목마다 한 줄로 작성하고 마크다운, 지면 제목, 쪽 번호는 생략한다."),
+        "일반 기호로 표기한다. 분수는 1/2 또는 □/5 형식, 나눗셈은 ÷, 곱셈은 ×로 쓴다. 항목마다 한 줄로 작성하고 마크다운, 지면 제목, 쪽 번호는 생략한다."),
     "plan": (
         "반별 공개 수업 후보 수와 교사의 학습 목표로 교과 공동 진도를 설계한다. core 배열은 지정한 '공통안 개수'와 "
         "정확히 같은 길이로 핵심 활동과 확인 질문을 차시당 한 문장씩 쓴다. extension은 시간이 더 있는 반용 "
@@ -164,7 +185,8 @@ def resolve(service, context, *, backend=None, level="middle"):
                         timeout=65.0, max_retries=0) as client:
                 out = client.responses.create(
                     model=model, input=messages, store=False,
-                    max_output_tokens=(2200 + 230 * context["전체 문제 수"] if service == "worksheet"
+                    max_output_tokens=(2500 + 440 * context["전체 문제 수"] if service == "exam"
+                                       else 2200 + 230 * context["전체 문제 수"] if service == "worksheet"
                                        else 4200 if service in ("notice", "concept") else 2200),
                     text={"format": {"name": service + "_draft", "type": "json_schema",
                                      "strict": True, "schema": expected.model_json_schema()}})

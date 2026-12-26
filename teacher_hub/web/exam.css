@@ -1,0 +1,127 @@
+/* 분수의 가로선은 배경 인쇄 설정과 무관하게 출력한다. */
+.math-frac{display:inline-grid;grid-template-columns:auto;grid-template-rows:auto auto;vertical-align:middle;align-items:center;text-align:center;white-space:nowrap;margin:.08em .14em;line-height:1.14;font-size:.93em;letter-spacing:0;font-variant-numeric:lining-nums;break-inside:avoid}
+.math-frac>span{display:block;min-width:1.22em;padding:0 .16em}
+.math-frac>span:first-child{border-bottom:.082em solid currentColor;padding-bottom:.09em}
+.math-frac>span:last-child{padding-top:.09em}
+.answer-settings{display:flex;align-items:center;gap:8px;margin:0 0 9px}
+.answer-settings label{margin:0;color:#52665f;font-size:12.5px}
+.answer-settings select{width:auto;font-size:12.5px;padding:4px 9px;line-height:1.45}
+.answer-grid{display:grid;grid-template-rows:1fr 1fr;border:1px solid #48514f;margin-top:2mm;flex:1;min-height:16mm}
+.answer-grid>div{display:grid;grid-template-columns:5em 1fr}
+.answer-grid>div+div{border-top:1px solid #48514f}
+.answer-grid b{font:550 .84em/1.1 var(--font);border-right:1px solid #48514f;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.ex-item .answer-grid{min-height:25mm;border-color:#222;color:#111}
+@media print{
+ .answer-settings{display:none}
+ .ws-item.dense .answer-grid{min-height:12mm}
+ .ws-item:has(.answer-grid){padding-top:2mm}
+}
+.ws-question>.math-frac{align-self:flex-start}
+#examExamples{display:flex;align-items:center;justify-content:space-between;margin:-3px 0 14px;font-size:12px;color:var(--muted)}
+#exampleFill{color:var(--green);font-weight:690;text-decoration:underline;text-underline-offset:3px}
+#customSubject{margin-top:6px}
+.exam-meta{margin:-3px 0 14px;font-size:13px;background:#f3f7f4;border-radius:8px;padding:9px 12px}
+.exam-meta summary{cursor:pointer;color:var(--green);font-weight:620}
+.exam-meta[open] summary{margin-bottom:10px}
+.exam-meta .field{margin-bottom:8px}
+.exam-meta input,.exam-meta select{padding:7px}
+.exam-types{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
+.exam-types .field{margin:0!important}
+.exam-types output{display:block;background:#f2f5f3;padding:11px;border-radius:8px;color:var(--green)}
+#examPoints{color:var(--muted);font-size:12px}
+#manualExam{margin-bottom:12px;font-size:13px;min-height:36px}
+.exam .form .field{margin-bottom:10px}
+.exam .result .ws-stack{background:#e8eeeb;position:relative}
+#exZoom{color:var(--green);font-size:13px;font-weight:650}
+#mathPreview{margin:9px 0 20px;padding:12px;border-radius:8px;background:#f1f6f3;overflow-wrap:anywhere}
+#mathPreview small{color:#49675f;margin-right:8px}
+#mathPreview>div+div{margin-top:9px}
+.exam .result .ws-pager{margin-top:7px}
+#ex-error,.ex-warning{color:var(--red);margin-bottom:12px}
+.exam-edit textarea{min-height:54px}
+.ex-choice{display:flex;gap:8px;align-items:center;margin-bottom:7px}
+.ex-choice label{font-size:16px;margin:0}
+.ex-choice+.field{margin-top:14px}
+#ex-figure{margin-top:10px}
+#ex-figure img{max-height:170px}
+.exam-frame{width:100%;margin:0 auto}
+.exam-frame .exam-paper{background:white;color:#141414;box-sizing:border-box;width:210mm;height:296mm;min-height:0;padding:11mm 12mm 8mm;display:flex;flex-direction:column;letter-spacing:-.012em;font:var(--ex-size,11.5pt)/1.44 "Batang","바탕","Noto Serif CJK KR","Malgun Gothic",serif;word-break:normal;overflow-wrap:anywhere}
+.exam-paper.school{outline:1.3px solid #161616;outline-offset:-7mm}
+.ex-domain,.ex-school,.ex-foot,.ex-graph{font-family:var(--font)}
+.ex-name{text-align:center;font-weight:580;font-size:11pt;margin-bottom:1.6mm}
+.ex-title{display:grid;grid-template-columns:1fr minmax(0,2.7fr) 1fr;align-items:center;padding:0 0 2.2mm;border-bottom:2.2px solid}
+.ex-title h3{font:800 23pt/1.18 var(--font);text-align:center;letter-spacing:.035em;margin:0}
+.ex-title>span{border:1.2px solid;padding:.8mm 2.3mm;font-size:10pt;font-weight:690;justify-self:start;border-radius:6mm}
+.ex-title>b{font:700 21pt/1.2 Georgia,serif;justify-self:end}
+.ex-line,.ex-id,.ex-foot{display:flex;gap:4mm;justify-content:space-between;align-items:center}
+.ex-line,.ex-id{font-size:10pt;line-height:1.45;font-weight:600;padding:1.3mm 0;border-bottom:1px solid}
+.ex-line span:last-child{white-space:nowrap}
+.ex-line:last-child{font-size:9pt}
+.ex-school{text-align:center;font-size:10pt;border:1.5px solid}
+.ex-banner{font-weight:740;font-size:16pt;padding:1.5mm}
+.ex-gridhead{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:stretch}
+.ex-gridhead>*{display:flex;align-items:center;justify-content:center;padding:1mm;border-top:1px solid;font-weight:590}
+.ex-gridhead>*:not(:nth-child(3n)){border-right:1px solid}
+.ex-gridhead strong{font-size:13pt;font-weight:800}
+.ex-id{border-top:1px solid;border-bottom:none;padding:1mm 3mm}
+.ex-body{display:flex;flex:1;min-height:0;margin-top:3mm}
+.ex-col{display:flex;flex:1;min-width:0;flex-direction:column;gap:3mm}
+.ex-col:first-child:not(:only-child){border-right:1px solid #222;padding-right:4mm}
+.ex-col+.ex-col{padding-left:4mm}
+.ex-item{position:relative;flex:1 0 auto;min-height:min-content;break-inside:avoid;padding:1.1mm .6mm;white-space:pre-line}
+.ex-item:has(.ex-write.long){flex-grow:1.45}
+.ex-number{font:800 1.18em/1.2 Georgia,serif;letter-spacing:0}
+.ex-stem{font-weight:600;line-height:1.48}
+.ex-stem small,.ex-key small{font:560 .85em var(--font);white-space:nowrap}
+.ex-source,.ex-view{border:1px solid #353535;padding:2mm 2.5mm;margin:1.6mm 0 2mm;font-size:.95em;line-height:1.48}
+.ex-source>div+div{margin-top:.7mm}
+.ex-source>b,.ex-view>b{font-family:var(--font);font-weight:700;font-size:.94em}
+.ex-source>b{display:block;margin-bottom:1mm}
+.ex-view{margin-top:3.7mm}
+.ex-view>b{display:table;margin:-4.5mm auto 1mm;background:#fff;padding:0 1.7mm}
+.ex-source table{table-layout:fixed;border-collapse:collapse;font:inherit;font-size:.94em;margin:1.5mm 0 .4mm}
+.ex-source th,.ex-source td{padding:.8mm;border:1px solid #333;background:white;color:#111;text-align:center}
+.ex-source th{background:#f2f2f2;font-weight:bold}
+.ex-graph,.ex-photo{display:block;margin:1mm auto;max-height:31mm;height:auto;width:auto;max-width:100%;object-fit:contain}
+.ex-graph{height:30mm;font-size:12px}
+.ex-options{display:flex;flex-direction:column;gap:.75mm;padding:.7mm 0 .5mm 1mm;line-height:1.36}
+.ex-options.compact{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:1mm 2mm}
+.ex-options>div{display:flex;gap:1.2mm;align-items:baseline}
+.ex-options.compact>div{align-items:center}
+.ex-options i{font:normal 1.04em/1.1 "Malgun Gothic",sans-serif}
+.ex-write{display:flex;color:#333;gap:3mm;margin:4mm 1mm 0;font:500 .9em var(--font);white-space:nowrap}
+.ex-write span{flex:1;border-bottom:1px solid #777}
+.ex-write.long span{height:11mm;border-bottom:1px solid #999}
+.ex-key strong{display:block;margin:2mm 0 1.5mm;font-weight:bold}
+.ex-foot{font-size:9pt;font-weight:610;padding:1.8mm 0 0;border-top:1px solid #222;margin-top:2mm}
+.ex-foot span{flex:1}
+.ex-foot span:last-child{text-align:right}
+.ex-foot b{display:flex;justify-content:space-between;width:13mm;height:6mm;padding:0 .7mm;border:1px solid;position:relative}
+.ex-foot b:after{position:absolute;content:"";height:1px;background:#333;top:50%;left:-4%;right:-4%;transform:rotate(-24deg)}
+.ex-foot i{font:600 8pt Georgia,serif}
+.ex-foot i+i{align-self:end}
+@media screen{
+ .exam .ws-stack{overflow-x:auto}
+ .exam-frame{overflow:hidden;box-shadow:0 2px 6px #23372821;background:white}
+ .exam-frame:not(.on){position:absolute;visibility:hidden;top:0;left:0;pointer-events:none;width:1px;height:1px!important}
+ .exam-frame .exam-paper{transform-origin:0 0;transform:scale(var(--preview,1));box-shadow:none}
+ .ex-item button[data-edit]{position:absolute;top:0;right:0;z-index:1;font:650 10pt var(--font);padding:1mm 1.6mm;color:#116451;background:#e9f5ee;border-radius:1.3mm}
+ .ex-item .ex-stem:first-of-type,.ex-key>div:first-of-type{padding-right:10mm}
+ .ex-item:hover{outline:1px dashed #4d9882;outline-offset:1mm}
+ .ex-item button[data-edit]:hover{background:#146651;color:white}
+ .exam .ws-stack.overflowing .exam-frame{overflow:auto}
+ .exam .ws-stack.overflowing .ex-col{overflow-y:auto}
+}
+@media screen and (max-width:620px){
+ .exam .ws-stack{padding:6px}
+ .exam .ws-pager{font-size:12px;gap:4px}
+ #exZoom{font-size:12px;padding:4px}
+}
+@media print{
+ .exam-frame{width:210mm!important;height:296mm!important;break-after:page;break-inside:avoid}
+ .exam-frame:last-child{break-after:auto}
+ .exam-frame .exam-paper{break-after:auto;margin:0;box-shadow:none}
+ .ex-item button[data-edit]{display:none!important}
+ .exam .ws-stack.overflowing{display:none}
+ .exam .ws-note.ex-warning{display:block!important}
+}
