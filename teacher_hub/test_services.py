@@ -148,6 +148,56 @@ class ServiceTests(TestCase):
         self.assertIn("존재하지 않는",s)
         self.assertIn("목요일",s)
 
+    def test_notice_single_neis_date(self):
+        text = "3학년 현장체험학습은 2026년 4월 16일에 실시합니다.\n참가 동의서 제출 마감은 2026년 4월 15일입니다."
+        sample = build(Form(level="elementary", mode="manual", grade=3))
+        sample.update(mode="neis", fetched=neis.now(), classes=["1"], events=[
+            dict(day="2026-04-17", title="현장체험학습", grades=[1,2,3,4,5,6], applies="yes", source="NEIS", kind="")])
+        ai = fake(mentions=[dict(number=i+1, role=role, title=title, grade_quote="3학년" if not i else "",
+                                 quote=text.splitlines()[i], question="")
+                            for i,(role,title) in enumerate([("행사","현장체험학습"), ("제출","동의서 제출")])])
+        for use_ai in (False,True):
+            p = Task(level="elementary", mode="neis", grade=3, service="notice", text=text, ai=use_ai)
+            r = run(p, public=sample, backend=ai)
+            self.assertEqual(r["ai"], "ok" if use_ai else "local")
+            first, deadline = r["sections"][0]["items"]
+            self.assertEqual(first["tone"], "bad")
+            self.assertEqual(first["tag"], "수정 필요")
+            self.assertEqual(first["correction"]["replacement"], "2026년 4월 17일")
+            self.assertIn("통신문 4월 16일(목) → 나이스 학사일정 4월 17일(금)",r["plain"])
+            self.assertIn("하루 빠릅니다",r["plain"])
+            self.assertNotIn("미등록·별칭",r["plain"])
+            self.assertNotIn("correction",deadline)
+            self.assertEqual(r["stats"][1:], [["수정 필요","1건"],["원문 확인","1건"]])
+
+    def test_notice_preserves_date_format_and_counts_once(self):
+        for before, after in [("2026. 04. 16. (수요일)", "2026. 04. 17. (금요일)"),
+                              ("04/16(목)","04/17(금)"), ("4월 16일", "4월 17일")]:
+            text = f"2학년 현장체험학습은 {before}에 실시합니다. 동의서는 4월 15일까지 제출하세요."
+            r = run(direct(service="notice", text=text, manual_events="2026-04-17 | 현장체험학습 | 2"))
+            items = r["sections"][0]["items"]
+            self.assertEqual(items[0]["correction"]["replacement"], after)
+            self.assertEqual(items[0]["correction"]["source"], "교사 입력 일정")
+            self.assertEqual(r["stats"][1][1],"1건")
+            self.assertNotIn("correction",items[1])
+
+    def test_notice_ambiguous_candidates_are_not_corrections(self):
+        event = "2026-04-17 | 현장체험학습 | 2"
+        for text, events in [
+                ("현장체험학습은 4월 16일입니다.", event+"\n2026-04-21 | 현장체험학습 | 2"),
+                ("현장체험학습은 4월 16일입니다.", event.replace("| 2","| 미정")),
+                ("현장체험학습은 4월 16일입니다.", event.replace("| 2","| 1")),
+                ("3학년 현장체험학습은 4월 16일입니다.", event),
+                ("현장체험학습 신청 마감은 4월 16일입니다.", event),
+                ("현장체험학습 사전 교육은 4월 16일입니다.", event),
+                ("현장체험학습은 4월 16일~17일입니다.", event),
+                ("현장체험학습은 4월 17일입니다.", event),
+                ("현장체험학습은 5월 16일입니다.", event)]:
+            with self.subTest(text=text, events=events):
+                r = run(direct(service="notice", text=text, manual_events=events))
+                self.assertNotIn("수정 필요",r["plain"])
+                self.assertFalse(any("correction" in x for x in r["sections"][0]["items"]))
+
     def test_no_false_event(self):
         r=run(Task(service="notice",text="4월 22일(수) 과학경진대회"))
         self.assertIn("미등록",r["plain"])

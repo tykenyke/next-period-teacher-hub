@@ -441,11 +441,69 @@ def check_meals(out, entries):
                    "식단 등록 여부와 실제 제공 여부는 다를 수 있습니다. 일반 일정은 시작일과 종료일을 점검합니다.")
 
 
+def _notice_sentence(x, text):
+    """한 줄에 행사와 기한이 별도 문장으로 있으면 각자의 날짜로 대조한다."""
+    line = x["line"]
+    if len(DATE_RX.findall(line)) < 2:
+        return line
+    start = text.rfind("\n", 0, x["start"]) + 1
+    boundary = r"(?<=[다요][.!?])\s+"
+    left = re.split(boundary, text[start:x["start"]])[-1]
+    right = re.split(boundary, text[x["start"]:].split("\n", 1)[0], maxsplit=1)[0]
+    return (left + right).strip()
+
+
+def _replace_date(hit, day):
+    """연월일 구분자와 요일 표기 형식을 보존한다."""
+    raw = hit[0]
+    for name, value in (("dow", DAYS[day.weekday()]), ("day", day.day),
+                        ("month", day.month), ("year", day.year)):
+        if hit[name]:
+            a, b = hit.span(name)
+            raw = raw[:a] + str(value).zfill(b-a) + raw[b:]
+    return raw
+
+
+def _event_correction(p, x, line, candidates, role):
+    # 제시한 학년의 행사일이 단 하나일 때만 원문을 고칠 수 있게 한다.
+    hit = DATE_RX.fullmatch(x["raw"])
+    if not hit or role not in ("일정", "행사") or DEADLINE.search(line):
+        return None
+    if (len(extract_dates(line, p.start)) != 1 or
+            re.search(r"사전\s*(교육|답사|안내)|준비물|연습|예비일|취소|연기|변경|정정|예정일\s*미정", line)):
+        return None
+    keys = {(e["day"], clip_space(e["title"])) for e in candidates}
+    if len(keys) != 1 or not all(e["applies"] == "yes" for e in candidates):
+        return None
+    event = candidates[0]
+    title = event["title"]
+    # 짧은 행사명이 다른 말의 일부로 등장하면 참고 후보로만 표시한다.
+    pattern = r"\s*".join(map(re.escape, clip_space(title)))
+    if not re.search(r"(?<![가-힣a-zA-Z])" + pattern +
+                     r"(?=$|[\s:,.()\[\]·-]|은|는|이|가|을|를|의|에|일정|일시|입니다)", line):
+        return None
+    old, new = x["date"], date.fromisoformat(event["day"])
+    source = {"NEIS": "나이스 학사일정", "예시": "예시 학사일정", "교사": "교사 입력 일정"}[event["source"]]
+    gap = abs((new-old).days)
+    distance = "하루" if gap == 1 else f"{gap}일"
+    direction = "빠릅니다" if old < new else "늦습니다"
+
+    def label(day):
+        year = f"{day.year}년 " if old.year != new.year else ""
+        return f"{year}{day.month}월 {day.day}일({DAYS[day.weekday()]})"
+
+    return dict(event=title, source=source, before=label(old), after=label(new),
+                reason=f"통신문의 {p.grade}학년 {title} 날짜가 {source}보다 {distance} {direction}.",
+                action=f"발송 전에 행사일을 {new.month}월 {new.day}일로 수정하세요.",
+                raw=x["raw"], start=x["start"], replacement=_replace_date(hit, new))
+
+
 def notice(out):
     p,d = out.p,out.d
     if not p.text:
         raise ValueError("가정통신문의 점검할 본문을 붙여넣어 주세요.")
-    entries = extract_dates(meals.date_text(p.text),p.start)
+    masked = meals.date_text(p.text)
+    entries = extract_dates(masked, p.start)
     check_dates(out, entries)
     ai = out.ask(선택학년=p.grade, 가정통신문=p.text, 날짜목록=marks(entries)) if entries else None
     verified = {}
@@ -462,9 +520,10 @@ def notice(out):
         if len(verified) != len(entries):
             out.uncertain()
     rows, questions = [], []
-    errors = reviews = 0
+    errors = reviews = conflicts = 0
     for x in entries:
-        day, line, part = x["date"], x["line"], verified.get(x["number"])
+        day, line, part = x["date"], _notice_sentence(x, masked), verified.get(x["number"])
+        correction = None
         role = part.role if part else ("기한 관련" if DEADLINE.search(line) else "일정")
         notes = []
         problem = weekday_error(x)
@@ -491,13 +550,18 @@ def notice(out):
                         notes.append("같은 이름의 행사가 다른 학년으로 표시돼 있습니다.")
                     if match:
                         notes.append("동일한 행사명과 해당 학년 표기를 찾았습니다. 시각·장소는 별도 확인하세요.")
-                if not match:
-                    notes.append("일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.")
+                same = []
                 if not titles:
-                    same = [e for e in d["events"] if e["day"] != day.isoformat() and e["applies"] == "yes"
+                    same = [e for e in d["events"] if e["day"] != day.isoformat() and e["applies"] != "no"
                             and len(clip_space(e["title"])) >= 3 and clip_space(e["title"]) in clip_space(line)]
+                    if same and target <= {p.grade} and grade_targets(line) <= {p.grade}:
+                        correction = _event_correction(p, x, line, same, role)
+                if not match and not correction:
+                    notes.append("일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.")
                     if same:
-                        notes.append("같은 행사명 후보 " + ", ".join(dayname(e["day"]) for e in same[:4]))
+                        days = list(dict.fromkeys(dayname(e["day"]) for e in same if e["applies"] == "yes"))
+                        if days:
+                            notes.append("같은 행사명 후보 " + ", ".join(days[:4]))
             context = current + [e for e in titles if e["applies"] == "no"]
             if context:
                 notes.append("당일 자료 · " + " / ".join(_event_tag(e) for e in context))
@@ -511,6 +575,16 @@ def notice(out):
                     notes.append(f"{num}교시 시간표 미확인")
         elif day:
             notes.append("학교 자료 조회 기간 밖입니다.")
+        if correction:
+            conflicts += 1
+            # 한 표기에 날짜·요일 오류가 겹쳐도 수정할 곳은 한 곳이다.
+            if not problem:
+                errors += 1
+            c = correction
+            title = f"{x['number']}. {c['event']} 날짜 오류"
+            body = [f"통신문 {c['before']} → {c['source']} {c['after']}", c["reason"], c["action"], *notes]
+            rows.append(row(title, "\n".join(body), "수정 필요", "bad", correction=c, details=notes))
+            continue
         flag = "달력 오류" if problem else "일부 일치" if match and (not target or p.grade in target) else "원문 확인"
         if flag == "원문 확인":
             reviews += 1
@@ -524,6 +598,10 @@ def notice(out):
     if rows:
         out.sections.append(section("날짜별 대조 결과",rows))
     check_meals(out, entries)
+    if conflicts:
+        out.title = f"발송 전 수정 필요 · 행사일 오류 {conflicts}건"
+        out.caption = "학교의 최신 변경 공지를 확인하고, 잘못 적힌 행사일을 바로잡은 뒤 발송하세요."
+        out.stats[1] = ["수정 필요", f"{errors}건"]
     if questions:
         out.sections.append(section("AI가 남긴 확인 질문",questions))
 

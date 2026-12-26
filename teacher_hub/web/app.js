@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shapes = {
+ warning:"M10.25 4.05a2 2 0 0 1 3.5 0l8.1 14.1A1.9 1.9 0 0 1 20.2 21H3.8a1.9 1.9 0 0 1-1.65-2.85zM12 9v5m0 3v.15",
  exam:"M5 3h14v18H5zM8 8h8M8 12h2m3 0h3m-8 4h2m3 0h3",
  switch:"M4 8h16l-4-4M20 16H4l4 4",forward:"M4 12h16m-7-7 7 7-7 7",left:"m15 6-6 6 6 6",
  bars:"M4 4v16h16 M8 15h10 M8 10h7 M8 5h12",
@@ -180,7 +181,47 @@ function dirty(){
  if(result||$("out").querySelector(".spin"))clearResult("입력이 바뀌었습니다. 다시 실행하세요.");
 }
 $("fields").addEventListener("input",dirty);
+function correctionHTML(item,index){
+ const c=item.correction;
+ return `<div class="item bad date-error">
+   <div class="flex"><strong>${icon("warning")}${esc(item.label)}</strong><span class="pill bad">${esc(item.tag)}</span></div>
+   <div class="date-compare">
+    <div><span>통신문에 적힌 날짜</span><del>${esc(c.before)}</del></div>
+    ${icon("forward")}
+    <div><span>${esc(c.source)}</span><b>${esc(c.after)}</b></div>
+   </div>
+   <p>${esc(c.reason)} <strong>${esc(c.action)}</strong></p>
+   ${item.details.length?'<p class="date-details">'+esc(item.details.join("\n"))+'</p>':""}
+   <div class="date-actions">
+    <button type="button" class="btn" data-fix-date="${index}">날짜 수정 후 다시 점검</button>
+    <button type="button" class="btn ghost" data-view-schedule>${icon("calendar")}학사일정 확인</button>
+   </div>
+  </div>`;
+}
+
+function bindCorrections(response){
+ const corrections=response.sections.flatMap(s=>s.items).filter(it=>it.correction);
+ for(const b of $("out").querySelectorAll("[data-fix-date]")){
+  b.onclick=()=>{
+   const c=corrections[Number(b.dataset.fixDate)].correction;
+   const field=$("text"),text=field.value;
+   // 서버가 앞뒤 공백을 뺀 유니코드 문자 수로 보낸 위치를 입력란의 UTF-16 위치로 바꾼다.
+   const trimmed=text.trimStart();
+   const start=text.length-trimmed.length+Array.from(trimmed).slice(0,c.start).join("").length;
+   if(text!==forms.notice.text||!text.startsWith(c.raw,start)){
+    dirty();return showError("본문이 달라졌습니다. 다시 점검한 후 수정하세요.");
+   }
+   field.setRangeText(c.replacement,start,start+c.raw.length,"select");
+   dirty();
+   toast("입력란의 행사일만 수정했습니다. 공개 자료로 다시 점검합니다.");
+   execute(false);
+  };
+ }
+ for(const b of $("out").querySelectorAll("[data-view-schedule]"))b.onclick=()=>openData("events");
+}
+
 function resultHTML(r){
+ const fixes=[];
  const stats=r.stats.map(([name,value])=>'<div><span>'+esc(name)+'</span><b class="'+(value.length>6?'long':'')+'">'+esc(value)+'</b></div>').join("");
  let blocks="";
  for(const s of r.sections){
@@ -191,14 +232,19 @@ function resultHTML(r){
    inside+=s.items.map(x=>'<details class="bar"><summary><span>'+esc(x.label)+'</span><span class="track"><b class="'+x.tone+'" style="width:'+x.amount/x.max*100+'%"></b><i style="left:calc('+x.goal/x.max*100+'% - 1px)"></i></span><span>'+esc(x.tag)+'</span>'+icon("down")+'</summary><p>'+esc(x.body)+'</p></details>').join("");
    inside+='<p class="small">반별 막대를 누르면 후보 날짜와 교시를 볼 수 있습니다.</p>';
   }else{
+   const rest=s.items.filter(it=>!it.correction);
+   fixes.push(...s.items.filter(it=>it.correction));
+   if(!rest.length)continue;
    inside='<h3>'+esc(s.label)+'</h3>';
-   inside+=s.items.map(it=>'<div class="item '+it.tone+'">'+(it.label||it.tag?'<div class="flex"><strong>'+esc(it.label)+'</strong>'+(it.tag?'<span class="pill '+it.tone+'">'+esc(it.tag)+'</span>':'')+'</div>':'')+(it.body?'<p>'+(page==="plan"?mathText(it.body):esc(it.body))+'</p>':'')+'</div>').join("");
+   inside+=rest.map(it=>'<div class="item '+it.tone+'">'+(it.label||it.tag?'<div class="flex"><strong>'+esc(it.label)+'</strong>'+(it.tag?'<span class="pill '+it.tone+'">'+esc(it.tag)+'</span>':'')+'</div>':'')+(it.body?'<p>'+(page==="plan"?mathText(it.body):esc(it.body))+'</p>':'')+'</div>').join("");
   }
   blocks+='<div class="set '+s.kind+'">'+inside+'</div>';
  }
  const warnings=r.warnings.length?'<div class="notes">'+r.warnings.map(w=>'<p>'+esc(w)+'</p>').join("")+'</div>':'';
  const printHeading='<div class="printOnly">'+esc(doc.school.name+" · "+ctx.grade+"학년 · "+ctx.start+" ~ "+ctx.end)+'</div>';
- return printHeading+'<h3 class="result-title">'+esc(r.title)+'</h3><p class="caption">'+esc(r.caption)+'</p><div class="stats">'+stats+'</div>'+warnings+blocks+
+ const heading=fixes.length?'<h3 class="result-title urgent" role="alert">'+esc(r.title)+'</h3>':'<h3 class="result-title">'+esc(r.title)+'</h3>';
+ const details=fixes.length?fixes.map(correctionHTML).join("")+blocks+warnings:warnings+blocks;
+ return printHeading+heading+'<p class="caption">'+esc(r.caption)+'</p><div class="stats'+(fixes.length?' with-errors':'')+'">'+stats+'</div>'+details+
   (r.letter?'<div class="share"><button class="btn outline" id="shareCopy">'+icon("copy")+"안내문만 복사"+'</button><button class="btn outline" id="shareFile">'+icon("save")+'배포용 TXT</button></div>':'')+
   '<div class="source">'+icon("info")+esc(r.source)+'</div>';
 }
@@ -234,6 +280,7 @@ function showResult(response){
  result=response;
  if(isPaper())worksheetView.show();
  else $("out").innerHTML=resultHTML(response);
+ if(page==="notice")bindCorrections(response);
  $("resultBadge").hidden=false;$("resultBadge").textContent=response.ai==="manual"?"직접 출제":response.ai==="ok"?"AI 초안":response.ai==="local"?(isPaper()?"기본 문항":"로컬 계산"):"확인 필요";
  $("resultBadge").className="pill "+(response.ai==="ok"?"":response.ai==="local"?"muted":"warm");
  ["download","copy","print"].forEach(k=>$(k).disabled=k==="print"&&!!$("wsPrint")?.disabled);
