@@ -1,0 +1,186 @@
+"use strict";
+// 업무 화면의 조회 기간을 그대로 두고, 달력을 넘길 때에는 학사일정만 조회한다.
+const calendarView=(()=>{
+ let mon="",focusDay="",filter="all",rows=[],meta,stamp="",ticket=0,scope="";
+ const pad=n=>String(n).padStart(2,"0");
+ const key=d=>d.slice(0,7);
+ const first=()=>mon+"-01";
+ const end=()=>iso(new Date(Date.UTC(Number(mon.slice(0,4)),Number(mon.slice(5)),0)));
+ const prettyMonth=()=>mon.slice(0,4)+"년 "+Number(mon.slice(5))+"월";
+ const describe=e=>e.applies==="unknown"?"대상 학년 확인 필요":e.grades.length===info.max_grade?"전교생":e.grades.join("·")+"학년";
+ const type=e=>/휴업|공휴|휴교|휴무|대체휴일|방학중/.test(e.kind+e.title)?"holiday":e.applies==="unknown"?"unsure":e.applies==="no"?"other":"mine";
+ const visible=()=>rows.filter(e=>filter==="all"||e.applies!=="no");
+ const btn=(id,label,ico)=>'<button type="button" class="cal-icon" id="'+id+'" title="'+label+'" aria-label="'+label+'">'+icon(ico)+'</button>';
+ const selectDay=(day,jump=false)=>{
+  focusDay=day;
+  for(const b of $("monthCells").querySelectorAll("[data-date]")){
+   b.setAttribute("aria-pressed",String(b.dataset.date===day));b.tabIndex=b.dataset.date===day?0:-1;
+   if(jump&&b.dataset.date===day)b.focus({preventScroll:true});
+  }
+  details();
+ };
+ function showForm(){
+  $("calendar").innerHTML='<div class="cal-page">'+
+  '<div class="cal-bar"><div class="cal-step">'+btn("monthPrev","이전 달","left")+
+  '<label class="cal-picker" for="monthPicker"><strong id="monthHeading"></strong>'+icon("down")+'<input type="month" aria-label="연도와 월 선택" id="monthPicker" min="1900-01" max="2199-12"></label>'+
+  btn("monthNext","다음 달","right")+'<button id="today" class="cal-action">오늘</button><button id="workMonth" class="cal-action">조회 기간</button></div>'+
+  '<div class="cal-buttons"><div class="cal-filters" role="group" aria-label="대상 필터"><button data-scope="all">전교 일정</button><button data-scope="grade">'+ctx.grade+'학년</button></div>'+
+  (ctx.mode==="neis"?btn("monthRefresh","학사일정 새로고침","reset"):"")+btn("exportCal","표시된 학사일정 저장 (.ics)","save")+btn("printCal","학사일정 인쇄","print")+'</div></div>'+
+  '<div class="cal-meta" id="calMeta" role="status"></div>'+
+  '<div class="cal-area"><div class="cal-surface"><div class="cal-days" aria-hidden="true">'+Array.from("일월화수목금토",x=>'<span>'+x+'</span>').join("")+'</div>'+
+  '<div id="monthCells" class="cal-cells" role="group" aria-labelledby="monthHeading"></div>'+
+  '<div class="cal-legend"><span class="mine">우리 학년</span><span class="other">다른 학년</span><span class="holiday">휴일·휴업</span><span class="unsure">학년 미정</span></div></div>'+
+  '<div class="cal-detail" id="dayDetails" aria-live="polite"></div></div>'+
+  '<div class="cal-foot" id="monthSource"></div></div>';
+  $("monthPrev").onclick=()=>move(-1);$("monthNext").onclick=()=>move(1);
+  $("today").onclick=()=>go(info.date);
+  $("workMonth").onclick=()=>go(ctx.start);
+  $("monthPicker").onchange=ev=>{if(ev.target.validity.valid&&/^\d{4}-\d{2}$/.test(ev.target.value))go(ev.target.value+"-01");else ev.target.value=mon};
+  $("monthPicker").onclick=ev=>{try{ev.target.showPicker()}catch{}};
+  if($("monthRefresh"))$("monthRefresh").onclick=()=>draw(true);
+  $("exportCal").onclick=downloadCalendar;
+  $("printCal").onclick=()=>window.print();
+  for(const b of $("calendar").querySelectorAll("[data-scope]"))b.onclick=()=>{filter=b.dataset.scope;paint()};
+  $("monthCells").onclick=ev=>{
+   const b=ev.target.closest("[data-date]");if(!b)return;selectDay(b.dataset.date)
+  };
+  $("monthCells").onkeydown=ev=>{
+   const offset={ArrowRight:1,ArrowLeft:-1,ArrowUp:-7,ArrowDown:7}[ev.key];
+   if(!offset||!ev.target.closest("[data-date]"))return;
+   ev.preventDefault();const next=plus(focusDay,offset);
+   if(key(next)===mon)selectDay(next,true);else go(next,true)
+  };
+ }
+ function go(day,jump=false){
+  if(key(day)<"1900-01"||key(day)>"2199-12")return;
+  if(key(day)===mon){selectDay(day,jump);return}
+  mon=key(day);focusDay=day;draw(false,jump)
+ }
+ function move(delta){
+  const d=new Date(first()+"T00:00:00Z");
+  d.setUTCMonth(d.getUTCMonth()+delta);
+  go(iso(d));
+ }
+ function sourceMessage(){
+  if(ctx.mode==="demo")return "가상 학사일정은 2026년 4월 13~24일만 제공됩니다.";
+  if(ctx.mode==="manual")return "직접 입력한 일정만 표시합니다. 업무 조회 기간을 바꾸려면 상단 날짜를 누르세요.";
+  if(!meta)return "나이스에서 학사일정을 조회하고 있습니다.";
+  if(meta.status==="empty")return "이달의 나이스 학사일정이 등록되어 있지 않습니다.";
+  if(meta.status!=="ok")return "나이스 학사일정을 가져오지 못했습니다. "+(statusLabels[meta.status]||"연결 확인 필요")+" · 새로고침하거나 직접 보완해 주세요.";
+  return "나이스 학사일정 "+meta.rows+"건"+(meta.invalid?" 중 형식이 불완전한 "+meta.invalid+"건 제외":"");
+ }
+ function detailLine(e){
+  const note=e.note&&e.note!==e.title?'<p>'+esc(e.note)+'</p>':"";
+  return '<li class="'+type(e)+'"><strong>'+esc(e.title)+'</strong><small>'+esc(describe(e))+(e.kind&&e.kind!=="해당없음"?" · "+esc(e.kind):"")+' · '+esc(e.source)+'</small>'+note+'</li>';
+ }
+ function details(){
+  const day=focusDay;
+  const current=visible().filter(e=>e.day===day);
+  const outside=day<ctx.start||day>ctx.end;
+  const lessons=outside?[]:doc.lessons.filter(r=>r.day===day&&r.room===ctx.room);
+  const dayLabel=md(day).replace(" (","일 (").replace("/","월 ");
+  const otherCount=rows.filter(e=>e.day===day).length-current.length;
+  let html='<div class="selected-head"><h2>'+esc(dayLabel)+'</h2>'+(day===info.date?'<span class="pill">오늘</span>':"")+'</div>'+
+    '<h3>학사일정 <b>'+current.length+'</b></h3>'+
+    (current.length?'<ul class="cal-events">'+current.map(detailLine).join("")+'</ul>':'<p class="cal-muted">'+(!meta&&ctx.mode==="neis"?"조회 중입니다.":outside&&ctx.mode!=="neis"?"입력한 기간 밖입니다.":"표시할 일정이 없습니다.")+'</p>')+
+    (otherCount?'<p class="cal-muted">필터로 숨긴 다른 학년 일정 '+otherCount+'건</p>':"");
+  html+='<div class="day-periods"><h3>'+esc(ctx.grade+"학년 "+room(ctx.room))+' 시간표</h3>';
+  if(lessons.length){
+   html+='<ol>'+lessons.map(l=>'<li><b>'+l.period+'교시</b><span>'+esc(l.subject)+'</span>'+(l.hold.length?'<small>확인 필요</small>':"")+'</li>').join("")+'</ol>';
+  }else html+='<p class="cal-muted">'+(outside?'시간표 조회 기간 밖입니다.':'조회된 교시가 없습니다.')+'</p>';
+  if(!outside)html+='<button id="startWeek" class="btn outline block">'+icon("send")+'이날부터 주간 안내장</button>';
+  else if(ctx.mode==="neis")html+='<button class="btn outline block" id="useDate">이 날짜로 조회 설정</button>';
+  else if(ctx.mode==="demo")html+='<button class="btn outline block" id="backDemo">예시 기간으로 이동</button>';
+  html+='</div>';
+  $("dayDetails").innerHTML=html;
+  if($("startWeek"))$("startWeek").onclick=()=>{
+   const prior=forms.week??(ctx.mode==="demo"?LEVELS[level].examples.week:{});
+   forms.week={...prior,anchor:day};handleNav("week")
+  };
+  if($("useDate"))$("useDate").onclick=()=>{
+   openContext("neis");$("from").value=day;
+   const t=plus(day,6);const march=new Date(day+"T00:00:00Z").getUTCFullYear()+"-03-01";
+   $("to").value=day<march&&t>=march?plus(march,-1):t;
+  };
+  if($("backDemo"))$("backDemo").onclick=()=>go(ctx.start)
+ }
+ function paint(){
+  const list=visible(),slots=new Map();
+  for(const e of list){if(!slots.has(e.day))slots.set(e.day,[]);slots.get(e.day).push(e)}
+  const left=new Date(first()+"T00:00:00Z").getUTCDay(),days=Number(end().slice(8));
+  let html="";
+  for(let i=0;i<Math.ceil((days+left)/7)*7;i++){
+   const n=i-left+1;
+   if(n<1||n>days){html+='<span class="out-month" aria-hidden="true">'+Number(plus(first(),n-1).slice(8))+'</span>';continue}
+   const day=mon+"-"+pad(n),events=slots.get(day)||[],today=day===info.date;
+   const sub=events.map((e,i)=>'<span class="cal-badge '+type(e)+(i>=2?' print-extra':'')+'" title="'+esc(e.title)+'">'+esc(e.title)+'</span>').join("");
+   const label=md(day)+(today?" 오늘":"")+(events.length?" "+events.map(e=>e.title+" "+describe(e)).join(", "):"");
+   html+='<button type="button" data-date="'+day+'" aria-label="'+esc(label)+'" '+(today?'aria-current="date" ':"")+'aria-pressed="'+(day===focusDay)+'" tabindex="'+(day===focusDay?0:-1)+'"><b>'+n+'</b><span class="cal-chips">'+sub+(events.length>2?'<span class="cal-more">+'+(events.length-2)+'</span>':"")+'</span></button>';
+  }
+  $("monthCells").innerHTML=html;
+  for(const b of $("calendar").querySelectorAll("[data-scope]"))b.setAttribute("aria-pressed",String(filter===b.dataset.scope));
+  $("calMeta").textContent=doc.school.name+"  ·  "+sourceMessage()+(meta||ctx.mode!=="neis"?"  ·  "+list.length+"건 표시":"");
+  $("calMeta").classList.toggle("cal-warn",!!meta&&meta.status!=="ok");
+  $("exportCal").disabled=!list.length;$("printCal").disabled=ctx.mode==="neis"&&!meta;
+  $("monthSource").textContent=(ctx.mode==="neis"?"SchoolSchedule"+(stamp?" · "+stamp.slice(0,16).replace("T"," ")+" 조회 (한국 시각)":"")+(meta?.loaded?" · "+labelDate(meta.loaded)+" 적재":"")+"  |  ":"")+
+   "등록 내역이 없어도 행사가 있을 수 있습니다. 학년 미정 일정은 두 필터에 모두 표시됩니다.";
+  details();
+ }
+ async function draw(fresh=false,jump=false){
+  const seq=++ticket;
+  rows=doc.events.filter(e=>key(e.day)===mon&&(ctx.mode!=="neis"||e.source==="교사"));
+  meta=null;stamp="";
+  $("monthHeading").textContent=prettyMonth();$("monthPicker").value=mon;
+  $("monthPrev").disabled=mon==="1900-01";$("monthNext").disabled=mon==="2199-12";
+  if($("monthRefresh"))$("monthRefresh").disabled=true;
+  paint();if(jump)selectDay(focusDay,true);
+  if(ctx.mode!=="neis")return;
+  try{
+   const response=await call("calendar"+(fresh?"?fresh=true":""),{level,school_id:ctx.school_id,grade:ctx.grade,month:mon});
+   if(seq!==ticket)return;
+   if(response.month!==mon||response.school.id!==ctx.school_id||response.level!==level||response.grade!==ctx.grade)throw Error("학교 및 기간 확인");
+   rows=[...rows,...response.events];meta=response.sources.SchoolSchedule;stamp=response.fetched;
+  }catch{if(seq===ticket)meta={status:"network"}}
+  if(seq!==ticket)return;
+  const keep=$("monthCells").contains(document.activeElement);
+  $("monthRefresh").disabled=false;paint();if(keep)selectDay(focusDay,true)
+ }
+ function downloadCalendar(){
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Next Period//School Dates//KO","CALSCALE:GREGORIAN"];
+  const safe=v=>String(v).replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/[,;]/g,"\\$&");
+  const compact=s=>s.replaceAll("-","");
+  const now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  const occurrence=new Map();
+  for(const e of visible()){
+   const day=compact(e.day);
+   const basis=[day,doc.school.id||doc.school.name,e.title,e.grades,e.source,e.note||""].join("|");
+   let code=0;
+   for(const c of basis)code=(Math.imul(code,31)+c.codePointAt(0))>>>0;
+   const num=(occurrence.get(code)||0)+1;occurrence.set(code,num);
+   lines.push("BEGIN:VEVENT","UID:"+level+"-"+day+"-"+code+"-"+num+"@nextperiod.local","DTSTAMP:"+now,
+    "DTSTART;VALUE=DATE:"+day,"DTEND;VALUE=DATE:"+compact(plus(e.day,1)),
+    "SUMMARY:"+safe((ctx.mode==="demo"?"[예시] ":"")+e.title),
+    "DESCRIPTION:"+safe(doc.school.name+" · "+describe(e)+" · "+e.source+(e.note?"\n"+e.note:"")),"END:VEVENT");
+  }
+  lines.push("END:VCALENDAR");
+  const bytes=new TextEncoder();
+  const folded=lines.map(line=>{
+   let str="",len=0;
+   for(const c of line){const n=bytes.encode(c).length;if(len+n>75){str+="\r\n ";len=1}str+=c;len+=n}
+   return str;
+  }).join("\r\n")+"\r\n";
+  const url=URL.createObjectURL(new Blob([folded],{type:"text/calendar;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download=doc.school.name+"_학사일정_"+mon+".ics";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),8000)
+ }
+ function leave(){ticket++;$("calendar").replaceChildren()}
+ function reset(){leave();scope="";mon="";filter="all"}
+ function open(){
+  const next=[level,ctx.mode,ctx.school_id,ctx.grade,ctx.start,ctx.end].join("|");
+  if(!mon||scope!==next){
+   scope=next;filter="all";focusDay=ctx.start<=info.date&&info.date<=ctx.end?info.date:ctx.start;mon=key(focusDay);
+  }
+  showForm();draw()
+ }
+ return {open,leave,reset};
+})();

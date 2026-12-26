@@ -1,0 +1,1633 @@
+{
+  "checked": "2026-12-19T09:47:47+09:00",
+  "week": "2026-12-14",
+  "next_week": "2026-12-21",
+  "current_math": 84,
+  "next_math": 82,
+  "current": {
+    "ok": 85
+  },
+  "next": {
+    "ok": 85
+  },
+  "events": {
+    "ok": 85
+  },
+  "items": [
+    {
+      "school": "B10-7130191",
+      "current": {
+        "status": "ok",
+        "rows": 352,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 352,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "B10-7021135",
+      "current": {
+        "status": "ok",
+        "rows": 165,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 165,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "B10-7081500",
+      "current": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 217,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "B10-7132152",
+      "current": {
+        "status": "ok",
+        "rows": 95,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 155,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "B10-7051212",
+      "current": {
+        "status": "ok",
+        "rows": 147,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "C10-7201210",
+      "current": {
+        "status": "ok",
+        "rows": 248,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "C10-7201033",
+      "current": {
+        "status": "ok",
+        "rows": 279,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 279,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 3
+      }
+    },
+    {
+      "school": "C10-7181074",
+      "current": {
+        "status": "ok",
+        "rows": 169,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 211,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "C10-7201030",
+      "current": {
+        "status": "ok",
+        "rows": 155,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 155,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 4
+      }
+    },
+    {
+      "school": "C10-7201025",
+      "current": {
+        "status": "ok",
+        "rows": 341,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 352,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "D10-7271042",
+      "current": {
+        "status": "ok",
+        "rows": 264,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 264,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "D10-7251302",
+      "current": {
+        "status": "ok",
+        "rows": 192,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 192,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "D10-7251017",
+      "current": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "D10-7251031",
+      "current": {
+        "status": "ok",
+        "rows": 160,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 105,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 4
+      }
+    },
+    {
+      "school": "D10-7281004",
+      "current": {
+        "status": "ok",
+        "rows": 276,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 266,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "E10-7361076",
+      "current": {
+        "status": "ok",
+        "rows": 150,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 160,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "E10-7351037",
+      "current": {
+        "status": "ok",
+        "rows": 57,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 45,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "E10-7361101",
+      "current": {
+        "status": "ok",
+        "rows": 252,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 360,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "E10-7361090",
+      "current": {
+        "status": "ok",
+        "rows": 253,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 341,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "E10-7321077",
+      "current": {
+        "status": "ok",
+        "rows": 156,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 180,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "F10-7402274",
+      "current": {
+        "status": "ok",
+        "rows": 165,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 155,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "F10-7402285",
+      "current": {
+        "status": "ok",
+        "rows": 200,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 256,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "F10-7402278",
+      "current": {
+        "status": "ok",
+        "rows": 150,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 192,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "F10-7392180",
+      "current": {
+        "status": "ok",
+        "rows": 125,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 155,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 3
+      }
+    },
+    {
+      "school": "F10-7392199",
+      "current": {
+        "status": "ok",
+        "rows": 594,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 486,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "G10-7451011",
+      "current": {
+        "status": "ok",
+        "rows": 25,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 32,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "G10-7441043",
+      "current": {
+        "status": "ok",
+        "rows": 320,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 240,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 4
+      }
+    },
+    {
+      "school": "G10-7441013",
+      "current": {
+        "status": "ok",
+        "rows": 192,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 192,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "G10-7451039",
+      "current": {
+        "status": "ok",
+        "rows": 252,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 217,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "G10-7441041",
+      "current": {
+        "status": "ok",
+        "rows": 32,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 32,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "H10-7491161",
+      "current": {
+        "status": "ok",
+        "rows": 42,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 64,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 3
+      }
+    },
+    {
+      "school": "H10-7491152",
+      "current": {
+        "status": "ok",
+        "rows": 96,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 96,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 3
+      }
+    },
+    {
+      "school": "H10-7491166",
+      "current": {
+        "status": "ok",
+        "rows": 200,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 256,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "H10-7491197",
+      "current": {
+        "status": "ok",
+        "rows": 155,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 190,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "H10-7501028",
+      "current": {
+        "status": "ok",
+        "rows": 264,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 352,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "I10-9300049",
+      "current": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "I10-9300050",
+      "current": {
+        "status": "ok",
+        "rows": 44,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 66,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "I10-9300106",
+      "current": {
+        "status": "ok",
+        "rows": 192,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 264,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "I10-9300215",
+      "current": {
+        "status": "ok",
+        "rows": 330,
+        "days": 5,
+        "math": false
+      },
+      "next": {
+        "status": "ok",
+        "rows": 320,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "I10-9300045",
+      "current": {
+        "status": "ok",
+        "rows": 320,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 330,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "J10-7541010",
+      "current": {
+        "status": "ok",
+        "rows": 226,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 219,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "J10-7581010",
+      "current": {
+        "status": "ok",
+        "rows": 208,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 248,
+        "days": 5,
+        "math": false
+      },
+      "events": {
+        "status": "ok",
+        "rows": 6
+      }
+    },
+    {
+      "school": "J10-7611187",
+      "current": {
+        "status": "ok",
+        "rows": 320,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 320,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "J10-7541049",
+      "current": {
+        "status": "ok",
+        "rows": 248,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 240,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "J10-7581017",
+      "current": {
+        "status": "ok",
+        "rows": 75,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 93,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "K10-7863058",
+      "current": {
+        "status": "ok",
+        "rows": 305,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 308,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "K10-7942031",
+      "current": {
+        "status": "ok",
+        "rows": 64,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 64,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "K10-7832081",
+      "current": {
+        "status": "ok",
+        "rows": 315,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 315,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "K10-7812096",
+      "current": {
+        "status": "ok",
+        "rows": 337,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 340,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "K10-7882065",
+      "current": {
+        "status": "ok",
+        "rows": 32,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 32,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 4
+      }
+    },
+    {
+      "school": "M10-8092008",
+      "current": {
+        "status": "ok",
+        "rows": 84,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 90,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "M10-8011017",
+      "current": {
+        "status": "ok",
+        "rows": 220,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 320,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "M10-8011010",
+      "current": {
+        "status": "ok",
+        "rows": 184,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 256,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "M10-8011081",
+      "current": {
+        "status": "ok",
+        "rows": 256,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 256,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "M10-8071010",
+      "current": {
+        "status": "ok",
+        "rows": 33,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 33,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "N10-8171007",
+      "current": {
+        "status": "ok",
+        "rows": 160,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 170,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "N10-8151033",
+      "current": {
+        "status": "ok",
+        "rows": 363,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 363,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "N10-8281007",
+      "current": {
+        "status": "ok",
+        "rows": 66,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 68,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "N10-8271012",
+      "current": {
+        "status": "ok",
+        "rows": 68,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 68,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "N10-8222007",
+      "current": {
+        "status": "ok",
+        "rows": 31,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 32,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "P10-8352162",
+      "current": {
+        "status": "ok",
+        "rows": 132,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 204,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "P10-8342135",
+      "current": {
+        "status": "ok",
+        "rows": 320,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 330,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 3
+      }
+    },
+    {
+      "school": "P10-8382080",
+      "current": {
+        "status": "ok",
+        "rows": 152,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 144,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "P10-8332204",
+      "current": {
+        "status": "ok",
+        "rows": 192,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 288,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "P10-8342140",
+      "current": {
+        "status": "ok",
+        "rows": 33,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 33,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "Q10-8582004",
+      "current": {
+        "status": "ok",
+        "rows": 96,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 96,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "Q10-8502014",
+      "current": {
+        "status": "ok",
+        "rows": 260,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 331,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "Q10-8612011",
+      "current": {
+        "status": "ok",
+        "rows": 33,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 33,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "Q10-8712007",
+      "current": {
+        "status": "ok",
+        "rows": 132,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 132,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "Q10-8532011",
+      "current": {
+        "status": "ok",
+        "rows": 33,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 33,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "R10-8941061",
+      "current": {
+        "status": "ok",
+        "rows": 33,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 33,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "R10-8881030",
+      "current": {
+        "status": "ok",
+        "rows": 28,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 34,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 4
+      }
+    },
+    {
+      "school": "R10-8771135",
+      "current": {
+        "status": "ok",
+        "rows": 101,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 200,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "R10-8781080",
+      "current": {
+        "status": "ok",
+        "rows": 125,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 150,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "R10-8921030",
+      "current": {
+        "status": "ok",
+        "rows": 35,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 33,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "S10-9022157",
+      "current": {
+        "status": "ok",
+        "rows": 96,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 96,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "S10-9151151",
+      "current": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "S10-9101036",
+      "current": {
+        "status": "ok",
+        "rows": 68,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 74,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "S10-9171022",
+      "current": {
+        "status": "ok",
+        "rows": 96,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 96,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "S10-9022171",
+      "current": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "T10-9299017",
+      "current": {
+        "status": "ok",
+        "rows": 93,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 93,
+        "days": 5,
+        "math": false
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "T10-9296032",
+      "current": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 224,
+        "days": 5,
+        "math": false
+      },
+      "events": {
+        "status": "ok",
+        "rows": 1
+      }
+    },
+    {
+      "school": "T10-9296174",
+      "current": {
+        "status": "ok",
+        "rows": 330,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 340,
+        "days": 5,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 2
+      }
+    },
+    {
+      "school": "T10-9296030",
+      "current": {
+        "status": "ok",
+        "rows": 33,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 23,
+        "days": 4,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 6
+      }
+    },
+    {
+      "school": "T10-9299012",
+      "current": {
+        "status": "ok",
+        "rows": 90,
+        "days": 5,
+        "math": true
+      },
+      "next": {
+        "status": "ok",
+        "rows": 63,
+        "days": 4,
+        "math": true
+      },
+      "events": {
+        "status": "ok",
+        "rows": 6
+      }
+    }
+  ]
+}

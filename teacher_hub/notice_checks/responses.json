@@ -1,0 +1,406 @@
+{
+  "fetched": "2026-12-19T11:27:29+09:00",
+  "data": {
+    "X01-1": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=J10&SD_SCHUL_CODE=7581034&MLSV_YMD=20260630&MMEAL_SC_CODE=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "J10",
+          "SD_SCHUL_CODE": "7581034",
+          "MLSV_YMD": "20260630",
+          "MMEAL_SC_CODE": "2",
+          "SCHUL_NM": "심원중학교",
+          "MMEAL_SC_NM": "중식",
+          "DDISH_NM": "카레덮밥 (2.5.6.10.12.13.16.18)<br/>콩나물무침* (5.6)<br/>치킨퀘사디아 (2.5.6.12.13.15)<br/>배추김치* (9)<br/>비타민음료 (13)",
+          "CAL_INFO": "648.4 Kcal",
+          "LOAD_DTM": "20260707"
+        }
+      ]
+    },
+    "X01-2": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=J10&SD_SCHUL_CODE=7581034&MLSV_YMD=20260701&MMEAL_SC_CODE=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "J10",
+          "SD_SCHUL_CODE": "7581034",
+          "MLSV_YMD": "20260701",
+          "MMEAL_SC_CODE": "2",
+          "SCHUL_NM": "심원중학교",
+          "MMEAL_SC_NM": "중식",
+          "DDISH_NM": "스팸마요덮밥 (1.2.5.6.10.13.15.16)<br/>어묵무국* (1.5.6)<br/>참나물초무침 (5.6.13)<br/>어묵떡볶이* (1.5.6.13)<br/>깍두기* (9)<br/>요구르트 (2)",
+          "CAL_INFO": "1179.3 Kcal",
+          "LOAD_DTM": "20260708"
+        }
+      ]
+    },
+    "X01-3": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=J10&SD_SCHUL_CODE=7581034&MLSV_YMD=20260702&MMEAL_SC_CODE=2",
+      "code": "INFO-200",
+      "rows": []
+    },
+    "X01-4": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=J10&SD_SCHUL_CODE=7581034&MLSV_YMD=20260703&MMEAL_SC_CODE=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "J10",
+          "SD_SCHUL_CODE": "7581034",
+          "MLSV_YMD": "20260703",
+          "MMEAL_SC_CODE": "2",
+          "SCHUL_NM": "심원중학교",
+          "MMEAL_SC_NM": "중식",
+          "DDISH_NM": "혼합12잡곡밥 (5)<br/>쵸코케익 (1.2.5.6)<br/>쇠고기미역국* (5.6.16)<br/>가지튀김 (1.2.5.6.13.18)<br/>고추장제육오븐구이 (5.6.10.13)<br/>배추김치* (9)",
+          "CAL_INFO": "746.3 Kcal",
+          "LOAD_DTM": "20260710"
+        }
+      ]
+    },
+    "X02-1": {
+      "url": "https://open.neis.go.kr/hub/SchoolSchedule?Type=json&ATPT_OFCDC_SC_CODE=J10&SD_SCHUL_CODE=7621015&AA_YMD=20261120",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "J10",
+          "SD_SCHUL_CODE": "7621015",
+          "AA_YMD": "20261120",
+          "SCHUL_NM": "대화중학교",
+          "EVENT_NM": "2차 정기시험(1,2,3학년)",
+          "ONE_GRADE_EVENT_YN": "Y",
+          "TW_GRADE_EVENT_YN": "Y",
+          "THREE_GRADE_EVENT_YN": "Y",
+          "LOAD_DTM": "20261219"
+        }
+      ]
+    },
+    "X02-2": {
+      "url": "https://open.neis.go.kr/hub/SchoolSchedule?Type=json&ATPT_OFCDC_SC_CODE=J10&SD_SCHUL_CODE=7621015&AA_YMD=20261123",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "J10",
+          "SD_SCHUL_CODE": "7621015",
+          "AA_YMD": "20261123",
+          "SCHUL_NM": "대화중학교",
+          "EVENT_NM": "2차 정기시험(1,2,3학년)",
+          "ONE_GRADE_EVENT_YN": "Y",
+          "TW_GRADE_EVENT_YN": "Y",
+          "THREE_GRADE_EVENT_YN": "Y",
+          "LOAD_DTM": "20261219"
+        }
+      ]
+    },
+    "X02-3": {
+      "url": "https://open.neis.go.kr/hub/SchoolSchedule?Type=json&ATPT_OFCDC_SC_CODE=J10&SD_SCHUL_CODE=7621015&AA_YMD=20261124",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "J10",
+          "SD_SCHUL_CODE": "7621015",
+          "AA_YMD": "20261124",
+          "SCHUL_NM": "대화중학교",
+          "EVENT_NM": "2차 정기시험(1,2,3학년)",
+          "ONE_GRADE_EVENT_YN": "Y",
+          "TW_GRADE_EVENT_YN": "Y",
+          "THREE_GRADE_EVENT_YN": "Y",
+          "LOAD_DTM": "20261219"
+        }
+      ]
+    },
+    "X02-4": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=J10&SD_SCHUL_CODE=7621015&MLSV_YMD=20261120&MMEAL_SC_CODE=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "J10",
+          "SD_SCHUL_CODE": "7621015",
+          "MLSV_YMD": "20261120",
+          "MMEAL_SC_CODE": "2",
+          "SCHUL_NM": "대화중학교",
+          "MMEAL_SC_NM": "중식",
+          "DDISH_NM": "삼각주먹밥- (1.2.5.6.10)<br/>잔치국수- (1.5.6.9)<br/>우리쌀호떡군만두- (1.5.6.10.16.18)<br/>배추겉절이- (9)<br/>블루베리앤포도쥬스- (13)",
+          "CAL_INFO": "652.9 Kcal",
+          "LOAD_DTM": "20261127"
+        }
+      ]
+    },
+    "X02-5": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=J10&SD_SCHUL_CODE=7621015&MLSV_YMD=20261123&MMEAL_SC_CODE=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "J10",
+          "SD_SCHUL_CODE": "7621015",
+          "MLSV_YMD": "20261123",
+          "MMEAL_SC_CODE": "2",
+          "SCHUL_NM": "대화중학교",
+          "MMEAL_SC_NM": "중식",
+          "DDISH_NM": "카레라이스- (2.5.6.10.12.13.16.18)<br/>불고기퀘사디아- (2.5.6.12.13.16)<br/>배추김치- (9)<br/>제주청귤쥬스- (13)",
+          "CAL_INFO": "714.1 Kcal",
+          "LOAD_DTM": "20261130"
+        }
+      ]
+    },
+    "X02-6": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=J10&SD_SCHUL_CODE=7621015&MLSV_YMD=20261124&MMEAL_SC_CODE=2",
+      "code": "INFO-200",
+      "rows": []
+    },
+    "X02-7": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=J10&SD_SCHUL_CODE=7621015&MLSV_YMD=20261125&MMEAL_SC_CODE=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "J10",
+          "SD_SCHUL_CODE": "7621015",
+          "MLSV_YMD": "20261125",
+          "MMEAL_SC_CODE": "2",
+          "SCHUL_NM": "대화중학교",
+          "MMEAL_SC_NM": "중식",
+          "DDISH_NM": "콩나물밥/달래양념장- (5.6.13.16)<br/>청국장찌개(중) (5.6.9.13.16)<br/>순살양념닭강정- (1.2.5.6.12.13.15)<br/>김구이(중/수정불판구이김) <br/>배추김치- (9)<br/>딸바라떼/ 100 - (13)",
+          "CAL_INFO": "810.5 Kcal",
+          "LOAD_DTM": "20261202"
+        }
+      ]
+    },
+    "X03-1": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=G10&SD_SCHUL_CODE=7451342&MLSV_YMD=20260921&MMEAL_SC_CODE=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "G10",
+          "SD_SCHUL_CODE": "7451342",
+          "MLSV_YMD": "20260921",
+          "MMEAL_SC_CODE": "2",
+          "SCHUL_NM": "대전원신흥중학교",
+          "MMEAL_SC_NM": "중식",
+          "DDISH_NM": "홍국산수유밥 <br/>근대감자된장국 (5.6)<br/>분모자마라찜닭 (2.5.6.12.13.15.16.18)<br/>#삼치카레구이 (2.5.6.12.13.16.18)<br/>배추김치(자) (9)<br/>사과(홍로) (13)",
+          "CAL_INFO": "787.5 Kcal",
+          "LOAD_DTM": "20260928"
+        }
+      ]
+    },
+    "X04-1": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9221031&MLSV_YMD=20261006&MMEAL_SC_CODE=1",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "S10",
+          "SD_SCHUL_CODE": "9221031",
+          "MLSV_YMD": "20261006",
+          "MMEAL_SC_CODE": "1",
+          "SCHUL_NM": "대병중학교",
+          "MMEAL_SC_NM": "조식",
+          "DDISH_NM": "친환경쌀밥 <br/>얼큰한김치어묵국 (1.5.6.9)<br/>사과치커리채무침 (5.6.13)<br/>치킨텐더&허니머스터드S (1.2.5.6.15.18)<br/>깍두기 (9)<br/>생크림케이크 (1.2.5.6)",
+          "CAL_INFO": "681.2 Kcal",
+          "LOAD_DTM": "20261013"
+        }
+      ]
+    },
+    "X05-1": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9101039&MLSV_YMD=20241205&MMEAL_SC_CODE=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "S10",
+          "SD_SCHUL_CODE": "9101039",
+          "MLSV_YMD": "20241205",
+          "MMEAL_SC_CODE": "2",
+          "SCHUL_NM": "밀양동강중학교",
+          "MMEAL_SC_NM": "중식",
+          "DDISH_NM": "친환경혼합잡곡밥 (5)<br/>손수제비 (5.6)<br/>톳콩나물무침 (5)<br/>모둠산채쌈+쌈장 (5.6.13)<br/>김치제육볶음 (5.6.9.10.13)<br/>두부구이+양념장 (5.6)<br/>총각김치 (9)<br/>동강매실차 (13)",
+          "CAL_INFO": "759.6 Kcal",
+          "LOAD_DTM": "20241212"
+        }
+      ]
+    },
+    "X05-2": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9101039&MLSV_YMD=20241206&MMEAL_SC_CODE=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "S10",
+          "SD_SCHUL_CODE": "9101039",
+          "MLSV_YMD": "20241206",
+          "MMEAL_SC_CODE": "2",
+          "SCHUL_NM": "밀양동강중학교",
+          "MMEAL_SC_NM": "중식",
+          "DDISH_NM": "소보로비빔밥1 (1.5.6.13.16)<br/>부추순두부탕 (5.9)<br/>돌나물사과겉절이 (13)<br/>꽈리고추멸치볶음 (13)<br/>메이플피칸파이 (1.2.5.6.14)<br/>동강배추김치 (9.13)<br/>아이스홍시 ",
+          "CAL_INFO": "778.1 Kcal",
+          "LOAD_DTM": "20241213"
+        }
+      ]
+    },
+    "X06-1": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9221031&MLSV_YMD=20261026&MMEAL_SC_CODE=1",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "S10",
+          "SD_SCHUL_CODE": "9221031",
+          "MLSV_YMD": "20261026",
+          "MMEAL_SC_CODE": "1",
+          "SCHUL_NM": "대병중학교",
+          "MMEAL_SC_NM": "조식",
+          "DDISH_NM": "양송이크림스프 (2.5.6.13.16)<br/>핫도그샌드위치 (1.2.5.6.10.12.13.15.16)<br/>양상추샐러드/블루베리소스 (2.13)<br/>주스(감귤주스) (13)<br/>바나나 ",
+          "CAL_INFO": "856.3 Kcal",
+          "LOAD_DTM": "20261102"
+        }
+      ]
+    },
+    "X07-1": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9161056&MLSV_YMD=20261022&MMEAL_SC_CODE=1",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "S10",
+          "SD_SCHUL_CODE": "9161056",
+          "MLSV_YMD": "20261022",
+          "MMEAL_SC_CODE": "1",
+          "SCHUL_NM": "소가야중학교",
+          "MMEAL_SC_NM": "조식",
+          "DDISH_NM": "친환경쌀밥 <br/>참치김치찌개 (5.6.9.18)<br/>순살데리야끼닭조림 (5.6.13.15)<br/>콩나물무침 (5.6.18)<br/>맛김 <br/>총각김치 (9)<br/>마시는요구르트(급식) (2)<br/>우유크림카스테라 (1.2.5.6)",
+          "CAL_INFO": "884.9 Kcal",
+          "LOAD_DTM": "20261029"
+        }
+      ]
+    },
+    "X90-1": {
+      "url": "https://open.neis.go.kr/hub/SchoolSchedule?Type=json&ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9211030&AA_YMD=20250617",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "S10",
+          "SD_SCHUL_CODE": "9211030",
+          "AA_YMD": "20250617",
+          "SCHUL_NM": "샛별중학교",
+          "EVENT_NM": "공개수업",
+          "ONE_GRADE_EVENT_YN": "Y",
+          "TW_GRADE_EVENT_YN": "Y",
+          "THREE_GRADE_EVENT_YN": "Y",
+          "LOAD_DTM": "20261219"
+        }
+      ]
+    },
+    "X90-2": {
+      "url": "https://open.neis.go.kr/hub/misTimetable?Type=json&ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9211030&ALL_TI_YMD=20250617&GRADE=2&CLASS_NM=1&PERIO=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "S10",
+          "SD_SCHUL_CODE": "9211030",
+          "ALL_TI_YMD": "20250617",
+          "GRADE": "2",
+          "CLASS_NM": "1",
+          "PERIO": "2",
+          "SCHUL_NM": "샛별중학교",
+          "ITRT_CNTNT": "역사",
+          "LOAD_DTM": "20250622"
+        }
+      ]
+    },
+    "X90-3": {
+      "url": "https://open.neis.go.kr/hub/misTimetable?Type=json&ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9211030&ALL_TI_YMD=20250617&GRADE=2&CLASS_NM=1&PERIO=3",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "S10",
+          "SD_SCHUL_CODE": "9211030",
+          "ALL_TI_YMD": "20250617",
+          "GRADE": "2",
+          "CLASS_NM": "1",
+          "PERIO": "3",
+          "SCHUL_NM": "샛별중학교",
+          "ITRT_CNTNT": "미술",
+          "LOAD_DTM": "20250622"
+        }
+      ]
+    },
+    "X90-4": {
+      "url": "https://open.neis.go.kr/hub/misTimetable?Type=json&ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9211030&ALL_TI_YMD=20250617&GRADE=3&CLASS_NM=1&PERIO=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "S10",
+          "SD_SCHUL_CODE": "9211030",
+          "ALL_TI_YMD": "20250617",
+          "GRADE": "3",
+          "CLASS_NM": "1",
+          "PERIO": "2",
+          "SCHUL_NM": "샛별중학교",
+          "ITRT_CNTNT": "체육",
+          "LOAD_DTM": "20250622"
+        }
+      ]
+    },
+    "X90-5": {
+      "url": "https://open.neis.go.kr/hub/misTimetable?Type=json&ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9211030&ALL_TI_YMD=20250617&GRADE=3&CLASS_NM=1&PERIO=3",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "S10",
+          "SD_SCHUL_CODE": "9211030",
+          "ALL_TI_YMD": "20250617",
+          "GRADE": "3",
+          "CLASS_NM": "1",
+          "PERIO": "3",
+          "SCHUL_NM": "샛별중학교",
+          "ITRT_CNTNT": "국어",
+          "LOAD_DTM": "20250622"
+        }
+      ]
+    },
+    "X90-6": {
+      "url": "https://open.neis.go.kr/hub/misTimetable?Type=json&ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9211030&ALL_TI_YMD=20250617&GRADE=3&CLASS_NM=2&PERIO=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "S10",
+          "SD_SCHUL_CODE": "9211030",
+          "ALL_TI_YMD": "20250617",
+          "GRADE": "3",
+          "CLASS_NM": "2",
+          "PERIO": "2",
+          "SCHUL_NM": "샛별중학교",
+          "ITRT_CNTNT": "과학",
+          "LOAD_DTM": "20250622"
+        }
+      ]
+    },
+    "X90-7": {
+      "url": "https://open.neis.go.kr/hub/misTimetable?Type=json&ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9211030&ALL_TI_YMD=20250617&GRADE=3&CLASS_NM=2&PERIO=3",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "S10",
+          "SD_SCHUL_CODE": "9211030",
+          "ALL_TI_YMD": "20250617",
+          "GRADE": "3",
+          "CLASS_NM": "2",
+          "PERIO": "3",
+          "SCHUL_NM": "샛별중학교",
+          "ITRT_CNTNT": "기술·가정",
+          "LOAD_DTM": "20250622"
+        }
+      ]
+    },
+    "X91-1": {
+      "url": "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=G10&SD_SCHUL_CODE=7451342&MLSV_YMD=20260820&MMEAL_SC_CODE=2",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "ATPT_OFCDC_SC_CODE": "G10",
+          "SD_SCHUL_CODE": "7451342",
+          "MLSV_YMD": "20260820",
+          "MMEAL_SC_CODE": "2",
+          "SCHUL_NM": "대전원신흥중학교",
+          "MMEAL_SC_NM": "중식",
+          "DDISH_NM": "홍국산수유밥 <br/>육개장 (5.6.16)<br/>골뱅이야채초무침 (5.6.13)<br/>미역다시마김자반 (5)<br/>궁중떡갈비+브라운소스(수제) (1.2.5.6.10.12.13.16)<br/>배추김치(자) (9)<br/>파인애플(1쪽) ",
+          "CAL_INFO": "739.2 Kcal",
+          "LOAD_DTM": "20260827"
+        }
+      ]
+    }
+  }
+}

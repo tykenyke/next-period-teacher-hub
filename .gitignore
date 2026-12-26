@@ -1,0 +1,25 @@
+# Local configuration and credentials
+.env
+.env.*
+.env~*
+*.env
+
+# Development environment and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+node_modules/
+poetry.lock
+*.zip
+*.log
+*.tmp
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

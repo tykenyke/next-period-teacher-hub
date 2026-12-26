@@ -1,0 +1,176 @@
+[
+  {
+    "id": "N10-C035902",
+    "name": "국립공주대학교사범대학부설중학교",
+    "grade": 2,
+    "start": "2026-04-13",
+    "end": "2026-04-24",
+    "sources": {
+      "classInfo": {
+        "status": "ok",
+        "rows": 2,
+        "invalid": 0,
+        "loaded": "20261201"
+      },
+      "SchoolSchedule": {
+        "status": "ok",
+        "rows": 2,
+        "invalid": 0,
+        "loaded": "20261219"
+      },
+      "misTimetable": {
+        "status": "ok",
+        "rows": 132,
+        "invalid": 0,
+        "loaded": "20260426"
+      }
+    },
+    "days": 10,
+    "observed": "2026-12-19T09:49:36+09:00"
+  },
+  {
+    "id": "S10-C020715",
+    "name": "경상국립대학교사범대학부설중학교",
+    "grade": 2,
+    "start": "2026-04-13",
+    "end": "2026-04-24",
+    "sources": {
+      "classInfo": {
+        "status": "ok",
+        "rows": 6,
+        "invalid": 0,
+        "loaded": "20261201"
+      },
+      "SchoolSchedule": {
+        "status": "ok",
+        "rows": 6,
+        "invalid": 0,
+        "loaded": "20261219"
+      },
+      "misTimetable": {
+        "status": "ok",
+        "rows": 366,
+        "invalid": 0,
+        "loaded": "20260426"
+      }
+    },
+    "days": 11,
+    "observed": "2026-12-19T09:49:37+09:00"
+  },
+  {
+    "id": "B10-7031272",
+    "name": "아현중학교부설방송통신중학교",
+    "grade": 2,
+    "start": "2026-04-13",
+    "end": "2026-04-24",
+    "sources": {
+      "classInfo": {
+        "status": "ok",
+        "rows": 6,
+        "invalid": 0,
+        "loaded": "20261201"
+      },
+      "SchoolSchedule": {
+        "status": "ok",
+        "rows": 1,
+        "invalid": 0,
+        "loaded": "20261219"
+      },
+      "misTimetable": {
+        "status": "ok",
+        "rows": 360,
+        "invalid": 0,
+        "loaded": "20260426"
+      }
+    },
+    "days": 10,
+    "observed": "2026-12-19T09:49:38+09:00"
+  },
+  {
+    "id": "N10-8291052",
+    "name": "당진중학교대호지분교장",
+    "grade": 1,
+    "start": "2026-04-01",
+    "end": "2026-04-30",
+    "sources": {
+      "classInfo": {
+        "status": "ok",
+        "rows": 1,
+        "invalid": 0,
+        "loaded": "20261201"
+      },
+      "SchoolSchedule": {
+        "status": "ok",
+        "rows": 4,
+        "invalid": 0,
+        "loaded": "20261219"
+      },
+      "misTimetable": {
+        "status": "ok",
+        "rows": 196,
+        "invalid": 0,
+        "loaded": "20260503"
+      }
+    },
+    "days": 26,
+    "observed": "2026-12-19T09:49:39+09:00"
+  },
+  {
+    "id": "Q10-8722031",
+    "name": "가거도초등학교신안흑산중학교가거도분교장",
+    "grade": 3,
+    "start": "2026-04-01",
+    "end": "2026-04-30",
+    "sources": {
+      "classInfo": {
+        "status": "ok",
+        "rows": 1,
+        "invalid": 0,
+        "loaded": "20261201"
+      },
+      "SchoolSchedule": {
+        "status": "ok",
+        "rows": 10,
+        "invalid": 0,
+        "loaded": "20261219"
+      },
+      "misTimetable": {
+        "status": "empty",
+        "rows": 0,
+        "invalid": 0,
+        "loaded": ""
+      }
+    },
+    "days": 0,
+    "observed": "2026-12-19T09:49:40+09:00"
+  },
+  {
+    "id": "E10-7361101",
+    "name": "인천당하중학교",
+    "grade": 2,
+    "start": "2026-04-01",
+    "end": "2026-04-30",
+    "sources": {
+      "classInfo": {
+        "status": "ok",
+        "rows": 12,
+        "invalid": 0,
+        "loaded": "20261201"
+      },
+      "SchoolSchedule": {
+        "status": "ok",
+        "rows": 4,
+        "invalid": 0,
+        "loaded": "20261219"
+      },
+      "misTimetable": {
+        "status": "ok",
+        "rows": 1740,
+        "invalid": 0,
+        "loaded": "20260503"
+      }
+    },
+    "days": 26,
+    "observed": "2026-12-19T09:49:42+09:00"
+  }
+]

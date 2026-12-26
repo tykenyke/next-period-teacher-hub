@@ -1,0 +1,85 @@
+/* 학습지 설정 */
+.worksheet .form .panel-top{margin-bottom:13px}
+.worksheet .field{margin-bottom:14px}
+.worksheet #content{min-height:78px}
+.worksheet .field small{margin-top:4px}
+.ws-level{border:0;padding:0;margin:0 0 14px;min-width:0}
+.ws-level legend{font-size:13px;font-weight:650;padding:0;margin-bottom:7px}
+.ws-level>div,.ws-tabs{display:flex;background:#eff3f1;border-radius:10px;gap:4px;padding:4px}
+.ws-level label,.ws-tabs button{position:relative;margin:0;flex:1}
+.ws-level input{width:1px;height:1px;opacity:0;position:absolute}
+.ws-level span,.ws-tabs button{display:block;white-space:nowrap;font-size:13px;font-weight:600;text-align:center;padding:7px 9px;line-height:1.55;border-radius:7px;color:#526761;cursor:pointer}
+.ws-level input:focus-visible+span{outline:2px solid var(--green)}
+.ws-level input:checked+span,.ws-tabs [aria-pressed="true"]{background:white;color:#006552;font-weight:730;box-shadow:0 1px 4px #203e3423}
+.worksheet .ws-counts .field{margin-bottom:6px}
+#distribution,.ws-note,.ws-help{font-size:12px;line-height:1.6;color:#506761}
+#distribution{color:var(--green);font-weight:550}
+#distribution.bad{color:var(--red)}
+.ws-help{margin:10px 0 12px}
+.ws-help summary{cursor:pointer;color:#465d54;font-weight:600}
+.ws-help p{margin-top:5px}
+.worksheet .privacy{padding-bottom:12px}
+/* 화면에서는 한 쪽씩, 인쇄할 때는 선택한 종류의 모든 쪽을 표시한다. */
+.ws-controls,.ws-pager,.ws-pager>div,.ws-strap,.ws-byline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ws-controls,.ws-strap,.ws-byline{flex-wrap:wrap}
+.ws-tabs button{padding-inline:14px}
+.ws-controls .btn{font-size:13px;min-height:41px;padding:9px 14px}
+.ws-pager{font-size:13px;margin:10px 0 7px;color:#52665f}
+.ws-pager strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.ws-pager button{width:28px;height:28px;border:1px solid var(--line)}
+.ws-pager button:disabled{opacity:.35}
+.ws-pager svg{width:16px;height:16px}
+.ws-stack{padding:15px;border-radius:11px;background:#edf2ef}
+.ws-paper{--accent:#116353;display:none;background:#fff;box-shadow:0 1px 5px #1f38231c;min-width:0;padding:6% 6% 4%;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.ws-paper.active{display:block}
+.ws-paper.answers{--accent:#78531a}
+.ws-strap{font-size:12px;color:var(--accent);font-weight:700}
+.ws-strap span:last-child{font-size:11px;letter-spacing:.035em;white-space:nowrap}
+.ws-paper h3{font-size:23px;margin:7px 0 11px;line-height:1.35;letter-spacing:-.04em}
+.ws-head{padding-bottom:13px;border-bottom:2px solid var(--accent)}
+.ws-byline{font-size:12px;color:#425450}
+.ws-items{display:grid;grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+.ws-item{display:flex;gap:12px;align-items:start;padding:19px 0 8px}
+.ws-item>b{font-size:15px;color:var(--accent);font-weight:770;line-height:1.5;font-variant-numeric:tabular-nums}
+.ws-question{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;font-weight:550}
+.ws-question strong{color:var(--accent)}
+.ws-question p{font-size:13px;color:#405751;margin-top:6px;font-weight:430}
+.ws-item [data-edit]{border-radius:5px;padding:3px 6px;font-size:11px;color:#49695f;background:#f1f6f3;white-space:nowrap}
+.ws-item [data-edit]:hover{color:white;background:var(--green)}
+.ws-space{min-height:42px;flex:1;border-bottom:1px dashed #b4c5be}
+.ws-page-no{text-align:center;font-size:12px;margin-top:24px;color:#55665e}
+.ws-note{margin-top:12px}
+@media screen and (min-width:526px){
+ .ws-stack{container-type:inline-size}
+ .ws-paper.active{display:flex;flex-direction:column;min-height:130cqw}
+ .ws-items{flex:1}
+}
+@media screen and (max-width:960px){
+ .ws-stack{padding:10px}.ws-paper{padding:5%}.ws-tabs button{padding-inline:10px}.ws-controls .btn{padding-inline:10px}
+}
+@media screen and (max-width:450px){
+ .ws-controls .btn{width:100%}.ws-tabs{flex:1}.ws-paper h3{font-size:19px}.ws-item{gap:8px}
+ .ws-stack{padding:6px}.ws-items{grid-template-rows:auto}
+ .worksheet .result .panel-top{gap:5px;flex-wrap:wrap}.worksheet .panel-top .pill{font-size:10px}
+}
+@page worksheet{size:A4 portrait;margin:0}
+@media print{
+ body:has(#workspace:not([hidden]) .worksheet .ws-paper){page:worksheet;margin:0!important;padding:0!important}
+ body:has(.worksheet .ws-paper) #workspace,body:has(.worksheet .ws-paper) #frame,body:has(.worksheet .ws-paper) #stage,.worksheet,.worksheet .result,.worksheet #out,.ws-stack{width:auto;max-width:none;min-height:0;margin:0!important;padding:0!important;border:none;box-shadow:none;background:#fff}
+ .ws-controls,.ws-pager,.ws-note,.ws-item [data-edit]{display:none!important}
+ .ws-paper,.ws-paper.active{page:worksheet;box-sizing:border-box;box-shadow:none;padding:15mm 16mm 11mm;width:210mm;height:296mm;display:flex;flex-direction:column;break-inside:avoid;break-after:page;font-size:12pt;line-height:1.45;color:#101c1a}
+ .ws-paper:last-child{break-after:auto}
+ .ws-head{padding-bottom:4mm}
+ .ws-paper h3{font-size:19pt;margin:3mm 0}
+ .ws-byline,.ws-strap,.ws-strap span:last-child{font-size:10pt}
+ .ws-page-no{margin-top:4mm;font-size:10pt}
+ .ws-items{flex:1;min-height:0}
+ .ws-item{gap:4mm;padding:4mm 0 2mm}
+ .ws-item>b{font-size:12pt}
+ .ws-question p{font-size:10pt;margin-top:1mm;line-height:1.35}
+ .ws-space{min-height:5mm;border-bottom:1px solid #8c9d97}
+ .ws-paper.junior .ws-item{font-size:14pt}
+ .ws-paper.answers .ws-item{font-size:10.5pt}
+ .ws-paper .ws-item.dense{font-size:10pt;line-height:1.35;padding-top:2.5mm}
+ .ws-paper.answers .ws-item.dense,.ws-paper.answers .ws-item.dense p{font-size:9pt;line-height:1.3}
+}

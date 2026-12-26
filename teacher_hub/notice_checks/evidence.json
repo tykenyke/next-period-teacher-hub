@@ -1,0 +1,801 @@
+{
+  "documents": {
+    "swo": {
+      "url": "https://www.goebc.kr/shimwon-m/na/ntt/selectNttInfo.do?mi=5508&bbsId=3041&nttSn=1217349",
+      "fetched": "2026-12-19T10:43:30+09:00"
+    },
+    "sworig": {
+      "url": "https://www.goebc.kr/dext5editordata/2026/06/20260604_163436482_86211.jpg",
+      "fetched": "2026-12-19T10:44:00+09:00",
+      "sha256": "68da53d2c7b333473e8fc7e17a7ceaa74e5df343993a0b09cee3334809764501"
+    },
+    "sw": {
+      "url": "https://www.goebc.kr/shimwon-m/na/ntt/selectNttInfo.do?bbsId=3041&mi=5508&nttSn=1218346",
+      "fetched": "2026-12-19T10:41:31+09:00"
+    },
+    "sw1": {
+      "url": "https://www.goebc.kr/dext5editordata/2026/06/20260611_085842298_08890.jpg",
+      "fetched": "2026-12-19T10:42:04+09:00",
+      "sha256": "71352f065bc982ffe153d6ec628d105d0a8f1ee8ea83158d164443ae2d792927"
+    },
+    "swm": {
+      "url": "https://www.goebc.kr/shimwon-m/na/ntt/selectNttInfo.do?mi=5511&bbsId=3042&nttSn=1221609",
+      "fetched": "2026-12-19T10:43:14+09:00"
+    },
+    "swmp": {
+      "url": "https://www.goebc.kr/upload/shimwon-m/na/bbs_3042/2026/06/2DF5289A-93BA-B2DD-FE25-D1CFB5C11DCB.pdf",
+      "fetched": "2026-12-19T10:43:48+09:00",
+      "sha256": "12813b318f6049751d28dabca3fa9b8cb35352adb110370adb1652d8e7cdda33"
+    },
+    "dho": {
+      "url": "https://kgdaehwa-m.goegy.kr/kgdaehwa-m/na/ntt/selectNttInfo.do?mi=16970&bbsId=9675&nttSn=1237856",
+      "fetched": "2026-12-19T10:49:33+09:00"
+    },
+    "dho0": {
+      "url": "https://kgdaehwa-m.goegy.kr/dext5editordata/2026/10/20261029_101855980_35113.png",
+      "fetched": "2026-12-19T10:49:35+09:00",
+      "sha256": "ee65386c18262f656380f9c50a988577f7a59ffce7d46cb2c131c79ec6f6e630"
+    },
+    "dhc": {
+      "url": "https://kgdaehwa-m.goegy.kr/kgdaehwa-m/na/ntt/selectNttInfo.do?mi=16970&bbsId=9675&nttSn=1241345",
+      "fetched": "2026-12-19T10:48:45+09:00"
+    },
+    "dhc0": {
+      "url": "https://kgdaehwa-m.goegy.kr/dext5editordata/2026/11/20261113_112415075_23827.png",
+      "fetched": "2026-12-19T10:49:34+09:00",
+      "sha256": "7a8684bc186f1a1aaa0fc80e055668aebf6a81093fe58e9732c8a4fc7c748e39"
+    },
+    "whhs": {
+      "url": "https://wshms.djsch.kr/boardCnts/view.do?action=view&boardID=127372&boardSeq=9803554&lev=0&m=0203",
+      "fetched": "2026-12-19T10:43:30+09:00"
+    },
+    "whhsp": {
+      "url": "https://wshms.djsch.kr/boardCnts/fileDown.do?m=0203&s=wshms&fileSeq=f6d12186b06ceef817de7e6af40b2400",
+      "fetched": "2026-12-19T10:43:47+09:00",
+      "sha256": "397ab6dacf416581805d53ef30af2221e208b0611a189c599a6bc13e011e5c73"
+    },
+    "whco": {
+      "url": "https://wshms.djsch.kr/boardCnts/view.do?action=view&boardID=128729&boardSeq=9821817&lev=0&m=020501",
+      "fetched": "2026-12-19T10:42:22+09:00"
+    },
+    "whha": {
+      "url": "https://wshms.djsch.kr/boardCnts/view.do?action=view&boardID=127372&boardSeq=9768021&lev=0&m=0203",
+      "fetched": "2026-12-19T10:43:29+09:00"
+    },
+    "whhap": {
+      "url": "https://wshms.djsch.kr/boardCnts/fileDown.do?m=0203&s=wshms&fileSeq=3878b39f7b741b6300c0c6cbd8d5ae52",
+      "fetched": "2026-12-19T10:43:47+09:00",
+      "sha256": "806d372a3c9ed0ae89a5fe93907462fd5e45132bab7f7dfde19c81da5446b5fa"
+    },
+    "whc": {
+      "url": "https://wshms.djsch.kr/boardCnts/view.do?action=view&boardID=128729&boardSeq=9797646&lev=0&m=020501",
+      "fetched": "2026-12-19T10:42:22+09:00"
+    },
+    "dbo": {
+      "url": "https://daebyung-m.gne.go.kr/daebyung-m/na/ntt/selectNttInfo.do?nttSn=100542493&mi=159847",
+      "fetched": "2026-12-19T11:09:43+09:00"
+    },
+    "dbofile": {
+      "url": "https://daebyung-m.gne.go.kr/common/nttFileDownload.do?fileKey=49ec5e625094fc4173a0b8be5a6e3b94",
+      "fetched": "2026-12-19T11:09:44+09:00",
+      "sha256": "e33d7c3eadd8bc4c07525bf341461e4dbff369b6e13c962f6797d7b5aebffbc5",
+      "ref": "https://daebyung-m.gne.go.kr/daebyung-m/na/ntt/selectNttInfo.do?nttSn=100542493&mi=159847"
+    },
+    "db0": {
+      "url": "https://daebyung-m.gne.go.kr/daebyung-m/na/ntt/selectNttInfo.do?nttSn=100557907&mi=159847",
+      "fetched": "2026-12-19T11:09:19+09:00"
+    },
+    "db0file": {
+      "url": "https://daebyung-m.gne.go.kr/common/nttFileDownload.do?fileKey=29d15fb7d5ec841ab2cb34d2344c8bea",
+      "fetched": "2026-12-19T11:09:44+09:00",
+      "sha256": "d98103946040d4ab62ca91ad78bbbab594a30a91b79edd5e595c8ddd53c5c57a",
+      "ref": "https://daebyung-m.gne.go.kr/daebyung-m/na/ntt/selectNttInfo.do?nttSn=100557907&mi=159847"
+    },
+    "staro": {
+      "url": "https://saetbyeol-m.gne.go.kr/saetbyeol-m/na/ntt/selectNttInfo.do?nttSn=90289005&mi=119334",
+      "fetched": "2026-12-19T11:04:08+09:00"
+    },
+    "staroa": {
+      "url": "https://saetbyeol-m.gne.go.kr/common/nttFileDownload.do?fileKey=13b0bc2c8b54893c30be3ba4ac3cea70",
+      "fetched": "2026-12-19T11:05:21+09:00",
+      "sha256": "a276149b8f7ba629e8f5b1c5802c1e4612689debd13ff09620ea6afae666c3c2",
+      "ref": "https://saetbyeol-m.gne.go.kr/saetbyeol-m/na/ntt/selectNttInfo.do?nttSn=90289005&mi=119334"
+    },
+    "starc": {
+      "url": "https://saetbyeol-m.gne.go.kr/saetbyeol-m/na/ntt/selectNttInfo.do?nttSn=90297059&mi=119334",
+      "fetched": "2026-12-19T11:03:51+09:00"
+    },
+    "starca": {
+      "url": "https://saetbyeol-m.gne.go.kr/common/nttFileDownload.do?fileKey=f946e57ceef3e752429079e0ffbe57af",
+      "fetched": "2026-12-19T11:05:22+09:00",
+      "sha256": "2cd02540f5ab25308017a1e924859bc981330ec0f3a4a2074e1c001a73165892",
+      "ref": "https://saetbyeol-m.gne.go.kr/saetbyeol-m/na/ntt/selectNttInfo.do?nttSn=90297059&mi=119334"
+    },
+    "sog0": {
+      "url": "https://sogaya-m.gne.go.kr/sogaya-m/na/ntt/selectNttInfo.do?nttSn=100593823&mi=243592",
+      "fetched": "2026-12-19T11:22:13+09:00"
+    },
+    "sogm3": {
+      "url": "https://sogaya-m.gne.go.kr/sogaya-m/na/ntt/selectNttInfo.do?nttSn=100539146&mi=243592",
+      "fetched": "2026-12-19T11:23:29+09:00"
+    },
+    "sogpdf": {
+      "url": "https://sogaya-m.gne.go.kr/common/nttFileDownload.do?fileKey=cd43c8bacb4500ec812b731864eb35e9",
+      "fetched": "2026-12-19T11:23:52+09:00",
+      "sha256": "b22dac45b1c1780947a917ec9b2dfa471c68a34506ea57992e74c4055f140d82",
+      "ref": "https://sogaya-m.gne.go.kr/sogaya-m/na/ntt/selectNttInfo.do?nttSn=100539146&mi=243592"
+    },
+    "sogm2": {
+      "url": "https://sogaya-m.gne.go.kr/sogaya-m/na/ntt/selectNttInfo.do?nttSn=100539152&mi=243592",
+      "fetched": "2026-12-19T11:23:27+09:00"
+    },
+    "sogsrc": {
+      "url": "https://sogaya-m.gne.go.kr/common/nttFileDownload.do?fileKey=16f745dd8613287bdbc90436e762d49a",
+      "fetched": "2026-12-19T11:23:54+09:00",
+      "sha256": "9cf7432e0d2ed2cd6d6e2a7318531e12baa9aa37fb21ca27924e5d01108de364",
+      "ref": "https://sogaya-m.gne.go.kr/sogaya-m/na/ntt/selectNttInfo.do?nttSn=100539152&mi=243592"
+    },
+    "mydorigh": {
+      "url": "https://donggang-m.gne.go.kr/tongkang-m/na/ntt/selectNttInfo.do?nttSn=89826479&mi=103736",
+      "fetched": "2026-12-19T11:26:20+09:00"
+    },
+    "mydorighf": {
+      "url": "https://donggang-m.gne.go.kr/common/nttFileDownload.do?fileKey=adac313a8c9a7c0cba39b24f56e7013a",
+      "fetched": "2026-12-19T11:26:22+09:00",
+      "sha256": "0544b10bca592aad034f65910bbdad7383e37e1a133fe5ed6d5aded129d5161c",
+      "ref": "https://donggang-m.gne.go.kr/tongkang-m/na/ntt/selectNttInfo.do?nttSn=89826479&mi=103736"
+    },
+    "myd0": {
+      "url": "https://donggang-m.gne.go.kr/tongkang-m/na/ntt/selectNttInfo.do?nttSn=89842654&mi=131719",
+      "fetched": "2026-12-19T11:25:44+09:00"
+    }
+  },
+  "cases": [
+    {
+      "id": "X01",
+      "group": "correction",
+      "region": "경기 부천",
+      "school_id": "J10-7581034",
+      "name": "심원중학교",
+      "published": "2026-06-04",
+      "corrected": "2026-06-11",
+      "date": "2026. 7. 2.",
+      "title": "시험 마지막 날의 급식 여부",
+      "where": "1학기 2차 정기시험 안내 1쪽 · 시간표 아래",
+      "prior": "6월 30일부터 7월 2일까지 사흘 모두 급식한다고 안내했습니다.",
+      "replacement": "7월 1일까지만 급식합니다. 7월 2일은 미급식으로 정정했고, 6월 29일에 공개한 7월 식단표에도 미급식으로 표시했습니다.",
+      "neis": "6월 30일에는 카레덮밥, 7월 1일에는 스팸마요덮밥이 등록됐습니다. 7월 2일 중식은 0건이고 3일에는 혼합12잡곡밥이 있습니다.",
+      "inference": "다른 날은 식단이 있는데 하루만 비어 있어 확인한 경우입니다. 미급식의 결정적인 근거는 학교의 정정 공지와 월간 식단표입니다.",
+      "sources": [
+        [
+          "최초 게시물",
+          "swo"
+        ],
+        [
+          "원문 이미지",
+          "sworig"
+        ],
+        [
+          "정정 공지",
+          "sw"
+        ],
+        [
+          "수정 이미지",
+          "sw1"
+        ],
+        [
+          "7월 식단 게시물",
+          "swm"
+        ],
+        [
+          "식단 PDF",
+          "swmp"
+        ]
+      ],
+      "checks": [
+        {
+          "kind": "meal",
+          "day": "20260630",
+          "meal": "2",
+          "includes": [
+            "카레덮밥"
+          ]
+        },
+        {
+          "kind": "meal",
+          "day": "20260701",
+          "meal": "2",
+          "includes": [
+            "스팸마요덮밥"
+          ]
+        },
+        {
+          "kind": "meal",
+          "day": "20260702",
+          "meal": "2",
+          "empty": true
+        },
+        {
+          "kind": "meal",
+          "day": "20260703",
+          "meal": "2",
+          "includes": [
+            "혼합12잡곡밥"
+          ]
+        }
+      ],
+      "preset": {
+        "level": "middle",
+        "service": "notice",
+        "mode": "neis",
+        "grade": 2,
+        "room": "1",
+        "start": "2026-06-30",
+        "end": "2026-07-03",
+        "text": "2026년 6월 30일 ~ 7월 2일 정기시험 기간에 급식을 실시합니다."
+      }
+    },
+    {
+      "id": "X02",
+      "group": "correction",
+      "region": "경기 고양",
+      "school_id": "J10-7621015",
+      "name": "대화중학교",
+      "published": "2026-10-29",
+      "corrected": "2026-11-13",
+      "date": "2026. 11. 24.",
+      "title": "시험은 진행하지만 중식 없이 하교",
+      "where": "2학기 2차 정기시험 안내 1쪽 · 시간표 비고",
+      "prior": "11월 20일과 23일, 24일 모두 시험을 치른 뒤 급식한다고 안내했습니다.",
+      "replacement": "학교가 급식 일정 표기의 오류를 공지했습니다. 20일과 23일은 급식하고 24일은 중식 없이 하교합니다.",
+      "neis": "학사일정에는 세 날짜 모두 1·2·3학년 정기시험이 있습니다. 중식은 20일과 23일에 등록돼 있고 24일은 0건, 25일에는 다시 등록돼 있습니다.",
+      "inference": "시험일만 확인하면 통과할 문장입니다. 학사일정과 급식 정보를 분리해 조회한 뒤 학교가 밝힌 정정 내용을 확인했습니다.",
+      "sources": [
+        [
+          "최초 게시물",
+          "dho"
+        ],
+        [
+          "원문 이미지",
+          "dho0"
+        ],
+        [
+          "정정 공지",
+          "dhc"
+        ],
+        [
+          "정정 이미지",
+          "dhc0"
+        ]
+      ],
+      "checks": [
+        {
+          "kind": "school",
+          "day": "20261120",
+          "includes": [
+            "2차정기시험"
+          ]
+        },
+        {
+          "kind": "school",
+          "day": "20261123",
+          "includes": [
+            "2차정기시험"
+          ]
+        },
+        {
+          "kind": "school",
+          "day": "20261124",
+          "includes": [
+            "2차정기시험"
+          ]
+        },
+        {
+          "kind": "meal",
+          "day": "20261120",
+          "meal": "2",
+          "includes": [
+            "삼각주먹밥"
+          ]
+        },
+        {
+          "kind": "meal",
+          "day": "20261123",
+          "meal": "2",
+          "includes": [
+            "카레라이스"
+          ]
+        },
+        {
+          "kind": "meal",
+          "day": "20261124",
+          "meal": "2",
+          "empty": true
+        },
+        {
+          "kind": "meal",
+          "day": "20261125",
+          "meal": "2",
+          "includes": [
+            "콩나물밥"
+          ]
+        }
+      ],
+      "preset": {
+        "level": "middle",
+        "service": "notice",
+        "mode": "neis",
+        "grade": 2,
+        "room": "1",
+        "start": "2026-11-20",
+        "end": "2026-11-25",
+        "text": "2026년 11월 20일 정기시험 후 급식 실시\n2026년 11월 23일 정기시험 후 급식 실시\n2026년 11월 24일 정기시험 후 급식 실시"
+      }
+    },
+    {
+      "id": "X03",
+      "group": "correction",
+      "region": "대전 유성",
+      "school_id": "G10-7451342",
+      "name": "대전원신흥중학교",
+      "published": "2026-08-27",
+      "corrected": "2026-09-17",
+      "date": "2026. 9. 21.",
+      "title": "월간 식단에 잘못 들어간 반찬",
+      "where": "9월 급식 가정통신문 1쪽 · 21일 칸과 정정 공지 3항",
+      "prior": "9월 21일 중식에 자율 배식 반찬으로 비름나물무침을 적었습니다.",
+      "replacement": "학교는 식단 오기입을 정정하면서 해당 반찬을 삭제했습니다. 같은 공지의 17일·29일 식단 교환은 별도 운영 변경으로 제외했습니다.",
+      "neis": "중식은 1건입니다. 홍국산수유밥, 근대감자된장국, 분모자마라찜닭 등 6개 항목에 비름나물무침은 없습니다.",
+      "inference": "식단 전체가 비어 있는 날과 다릅니다. 등록된 다른 음식과 삭제된 반찬을 함께 확인했습니다.",
+      "sources": [
+        [
+          "가정통신문 게시물",
+          "whhs"
+        ],
+        [
+          "원문 PDF",
+          "whhsp"
+        ],
+        [
+          "학교 정정 공지",
+          "whco"
+        ]
+      ],
+      "checks": [
+        {
+          "kind": "meal",
+          "day": "20260921",
+          "meal": "2",
+          "includes": [
+            "홍국산수유밥",
+            "근대감자된장국",
+            "분모자마라찜닭",
+            "삼치카레구이",
+            "배추김치",
+            "사과"
+          ],
+          "excludes": [
+            "비름나물"
+          ]
+        }
+      ],
+      "preset": {
+        "level": "middle",
+        "service": "notice",
+        "mode": "neis",
+        "grade": 1,
+        "room": "1",
+        "start": "2026-09-21",
+        "end": "2026-09-21",
+        "text": "2026년 9월 21일 중식 메뉴: 비름나물무침"
+      }
+    },
+    {
+      "id": "X04",
+      "group": "correction",
+      "region": "경남 합천",
+      "school_id": "S10-9221031",
+      "name": "대병중학교",
+      "published": "2026-09-28",
+      "corrected": "2026-10-02",
+      "sources": [
+        [
+          "최초 게시물",
+          "dbo"
+        ],
+        [
+          "최초 PDF",
+          "dbofile"
+        ],
+        [
+          "입력 오류 공지",
+          "db0"
+        ],
+        [
+          "수정 PDF",
+          "db0file"
+        ]
+      ],
+      "date": "2026. 10. 6.",
+      "title": "죽으로 안내했지만 나이스에는 쌀밥이 등록",
+      "where": "제2026-129호 10월 식단계획표 1쪽 · 6일 조식",
+      "prior": "건강한닭야채죽과 스크램블 등이 아침 메뉴로 안내됐습니다.",
+      "replacement": "학교가 메뉴 입력 오류를 공지했습니다. 수정본에는 친환경쌀밥과 얼큰한김치어묵국, 치킨텐더 등이 있습니다.",
+      "neis": "조식 코드 1에 친환경쌀밥·얼큰한김치어묵국·치킨텐더가 등록돼 있습니다. 최초 식단의 닭야채죽은 없습니다.",
+      "inference": "같은 날의 점심이나 저녁을 섞지 않고 조식만 대조했습니다. 10월 26일 항목과 같은 통신문에서 발견한 오류입니다.",
+      "checks": [
+        {
+          "kind": "meal",
+          "day": "20261006",
+          "meal": "1",
+          "includes": [
+            "친환경쌀밥",
+            "얼큰한김치어묵국",
+            "치킨텐더"
+          ],
+          "excludes": [
+            "닭야채죽"
+          ]
+        }
+      ],
+      "preset": {
+        "level": "middle",
+        "service": "notice",
+        "mode": "neis",
+        "grade": 1,
+        "room": "1",
+        "start": "2026-10-06",
+        "end": "2026-10-06",
+        "text": "2026년 10월 6일 조식 메뉴: 건강한닭야채죽"
+      }
+    },
+    {
+      "id": "X05",
+      "group": "correction",
+      "region": "경남 밀양",
+      "school_id": "S10-9101039",
+      "name": "밀양동강중학교",
+      "published": "2024-11-29",
+      "corrected": "2024-12-05",
+      "date": "2024. 12. 5. ~ 6.",
+      "title": "이틀간의 후식이 서로 바뀐 식단표",
+      "where": "12월~1월 식단표 및 영양·식생활 교육 안내 · 12월 첫째 주 목·금요일",
+      "prior": "가정통신문에 5일은 아이스홍시, 6일은 동강매실차로 적었습니다.",
+      "replacement": "학교가 급식 안내장 작성 오류를 공지하고 두 후식의 날짜를 바꿨습니다. 5일은 동강매실차, 6일은 아이스홍시입니다.",
+      "neis": "5일에는 손수제비와 동강매실차가, 6일에는 소보로비빔밥과 아이스홍시가 각각 중식으로 등록돼 있습니다.",
+      "inference": "두 후식 모두 같은 주에 있습니다. 날짜별로 국이나 밥이 그대로인지 확인한 뒤 후식만 서로 뒤바뀌었음을 확인했습니다.",
+      "sources": [
+        [
+          "가정통신문 게시물",
+          "mydorigh"
+        ],
+        [
+          "원문 HWP",
+          "mydorighf"
+        ],
+        [
+          "변경 전·후 공지",
+          "myd0"
+        ]
+      ],
+      "checks": [
+        {
+          "kind": "meal",
+          "day": "20241205",
+          "meal": "2",
+          "includes": [
+            "손수제비",
+            "동강매실차"
+          ],
+          "excludes": [
+            "아이스홍시"
+          ]
+        },
+        {
+          "kind": "meal",
+          "day": "20241206",
+          "meal": "2",
+          "includes": [
+            "소보로비빔밥",
+            "아이스홍시"
+          ],
+          "excludes": [
+            "동강매실차"
+          ]
+        }
+      ],
+      "preset": {
+        "level": "middle",
+        "service": "notice",
+        "mode": "neis",
+        "grade": 1,
+        "room": "1",
+        "start": "2024-12-05",
+        "end": "2024-12-06",
+        "text": "2024년 12월 5일 중식 메뉴: 아이스홍시\n2024년 12월 6일 중식 메뉴: 동강매실차"
+      }
+    },
+    {
+      "id": "X06",
+      "group": "related",
+      "region": "경남 합천",
+      "school_id": "S10-9221031",
+      "name": "대병중학교",
+      "published": "2026-09-28",
+      "corrected": "2026-10-02",
+      "sources": [
+        [
+          "최초 게시물",
+          "dbo"
+        ],
+        [
+          "최초 PDF",
+          "dbofile"
+        ],
+        [
+          "입력 오류 공지",
+          "db0"
+        ],
+        [
+          "수정 PDF",
+          "db0file"
+        ]
+      ],
+      "date": "2026. 10. 26.",
+      "title": "조식의 밥·국이 스프·샌드위치로 정정",
+      "where": "제2026-129호 10월 식단계획표 3쪽 · 26일 조식",
+      "prior": "친환경쌀밥과 얼큰한김치어묵국이 아침 메뉴로 안내됐습니다.",
+      "replacement": "10월 2일에 공지한 두 번째 입력 오류입니다. 수정본은 양송이크림스프와 핫도그샌드위치 등으로 바뀌었습니다.",
+      "neis": "조식 코드 1에서 양송이크림스프와 핫도그샌드위치가 모두 확인됩니다. 그날 조식에 얼큰한김치어묵국은 없습니다.",
+      "inference": "6일 정정본에 있는 메뉴가 26일 최초본에도 나옵니다. 학교·날짜·끼니를 모두 맞춰야 차이가 드러납니다.",
+      "checks": [
+        {
+          "kind": "meal",
+          "day": "20261026",
+          "meal": "1",
+          "includes": [
+            "양송이크림스프",
+            "핫도그샌드위치"
+          ],
+          "excludes": [
+            "얼큰한김치어묵국"
+          ]
+        }
+      ],
+      "preset": {
+        "level": "middle",
+        "service": "notice",
+        "mode": "neis",
+        "grade": 1,
+        "room": "1",
+        "start": "2026-10-26",
+        "end": "2026-10-26",
+        "text": "2026년 10월 26일 조식 메뉴: 얼큰한김치어묵국"
+      }
+    },
+    {
+      "id": "X07",
+      "group": "supplement",
+      "region": "경남 고성",
+      "name": "소가야중학교",
+      "school_id": "S10-9161056",
+      "published": "2026-09-23",
+      "corrected": "2026-10-21",
+      "date": "2026. 10. 22.",
+      "title": "조식 빵의 식품코드 입력 오류",
+      "where": "10월 소가야 급식소식 4쪽 · 22일 조식과 영양표시제 3쪽",
+      "prior": "학교가 배포한 월간 식단계획표의 22일 조식과 영양표시제 모두 미니십원빵을 기재했습니다.",
+      "replacement": "학교가 식품코드 입력 오류를 밝히고 미니십원빵을 우유크림카스테라로 바꾼다고 공지했습니다.",
+      "neis": "10월 22일 조식에는 우유크림카스테라가 있고 미니십원빵은 없습니다. 같은 날의 중식·석식은 제외했습니다.",
+      "inference": "학교가 급식소식 게시판에 올린 식단계획표(안내장)입니다. 제목이 ‘급식소식’인 자료로, 가정통신문 5건과 구분했습니다.",
+      "sources": [
+        [
+          "최초 게시물",
+          "sogm3"
+        ],
+        [
+          "안내장 PDF",
+          "sogpdf"
+        ],
+        [
+          "영양표시 게시물",
+          "sogm2"
+        ],
+        [
+          "영양표시 PDF",
+          "sogsrc"
+        ],
+        [
+          "학교 정정 공지",
+          "sog0"
+        ]
+      ],
+      "checks": [
+        {
+          "kind": "meal",
+          "day": "20261022",
+          "meal": "1",
+          "includes": [
+            "우유크림카스테라"
+          ],
+          "excludes": [
+            "미니십원빵"
+          ]
+        }
+      ],
+      "preset": {
+        "level": "middle",
+        "service": "notice",
+        "mode": "neis",
+        "grade": 1,
+        "room": "1",
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "text": "2026년 10월 22일 조식 메뉴: 미니십원빵"
+      }
+    },
+    {
+      "id": "X90",
+      "group": "change",
+      "region": "경남 거창",
+      "school_id": "S10-9211030",
+      "name": "샛별중학교",
+      "published": "2025-06-09",
+      "corrected": "2025-06-12",
+      "date": "2025. 6. 17.",
+      "title": "공개수업 세 학급의 2·3교시 순서 변경",
+      "where": "2025-60호와 62호 · 공개수업 시간표",
+      "prior": "2학년 1반 미술·역사, 3학년 1반 국어·체육, 3학년 2반 기가·과학 순서로 공지했습니다.",
+      "replacement": "세 반 모두 순서가 바뀌었습니다. 2학년 1반은 역사·미술, 3학년 1반은 체육·국어, 3학년 2반은 과학·기가입니다.",
+      "neis": "학사일정의 공개수업을 확인하고 중학교 시간표 6개 교시를 대조했습니다. 기가를 기술·가정으로 읽으면 모두 변경본과 일치합니다.",
+      "inference": "학교가 당일 수업 시간표의 변경을 이유로 밝혔습니다. 구버전을 쓰면 혼동할 수 있지만 최초 작성 오류 사례에는 포함하지 않았습니다. 앱에서는 2학년 1반을 예시로 엽니다.",
+      "sources": [
+        [
+          "최초 게시물",
+          "staro"
+        ],
+        [
+          "60호 HWP",
+          "staroa"
+        ],
+        [
+          "변경 공지",
+          "starc"
+        ],
+        [
+          "62호 HWP",
+          "starca"
+        ]
+      ],
+      "checks": [
+        {
+          "kind": "school",
+          "day": "20250617",
+          "includes": [
+            "공개수업"
+          ]
+        },
+        {
+          "kind": "lesson",
+          "day": "20250617",
+          "grade": "2",
+          "room": "1",
+          "period": "2",
+          "includes": [
+            "역사"
+          ]
+        },
+        {
+          "kind": "lesson",
+          "day": "20250617",
+          "grade": "2",
+          "room": "1",
+          "period": "3",
+          "includes": [
+            "미술"
+          ]
+        },
+        {
+          "kind": "lesson",
+          "day": "20250617",
+          "grade": "3",
+          "room": "1",
+          "period": "2",
+          "includes": [
+            "체육"
+          ]
+        },
+        {
+          "kind": "lesson",
+          "day": "20250617",
+          "grade": "3",
+          "room": "1",
+          "period": "3",
+          "includes": [
+            "국어"
+          ]
+        },
+        {
+          "kind": "lesson",
+          "day": "20250617",
+          "grade": "3",
+          "room": "2",
+          "period": "2",
+          "includes": [
+            "과학"
+          ]
+        },
+        {
+          "kind": "lesson",
+          "day": "20250617",
+          "grade": "3",
+          "room": "2",
+          "period": "3",
+          "includes": [
+            "기술·가정"
+          ]
+        }
+      ],
+      "preset": {
+        "level": "middle",
+        "service": "notice",
+        "mode": "neis",
+        "grade": 2,
+        "room": "1",
+        "start": "2025-06-17",
+        "end": "2025-06-17",
+        "text": "2025년 6월 17일 2학년 1반 공개수업은 2교시 미술, 3교시 역사 순서입니다."
+      }
+    },
+    {
+      "id": "X91",
+      "group": "counter",
+      "region": "대전 유성",
+      "school_id": "G10-7451342",
+      "name": "대전원신흥중학교",
+      "published": "2026-06-26",
+      "corrected": "2026-08-20",
+      "date": "2026. 8. 20.",
+      "title": "학교가 정정했지만 나이스에 남은 파인애플",
+      "where": "7·8월 급식 가정통신문과 8월 20일 식단 오기입 정정 공지",
+      "prior": "8월 20일 중식에 파인애플을 포함했습니다.",
+      "replacement": "학교는 식단에 잘못 기재한 파인애플을 정정했습니다.",
+      "neis": "재조회한 8월 20일 중식에는 파인애플이 여전히 포함돼 있었습니다. 나이스 자료와 최초 통신문이 일치합니다.",
+      "inference": "원문과 API만 비교하면 차이가 드러나지 않는 반례입니다. 학교의 최신 공지를 확인해야 하며 실제 배식 여부는 이 자료만으로 알 수 없습니다.",
+      "sources": [
+        [
+          "가정통신문 게시물",
+          "whha"
+        ],
+        [
+          "원문 PDF",
+          "whhap"
+        ],
+        [
+          "학교 정정 공지",
+          "whc"
+        ]
+      ],
+      "checks": [
+        {
+          "kind": "meal",
+          "day": "20260820",
+          "meal": "2",
+          "includes": [
+            "파인애플"
+          ]
+        }
+      ],
+      "preset": {
+        "level": "middle",
+        "service": "notice",
+        "mode": "neis",
+        "grade": 1,
+        "room": "1",
+        "start": "2026-08-20",
+        "end": "2026-08-20",
+        "text": "2026년 8월 20일 중식 메뉴: 파인애플"
+      }
+    }
+  ]
+}

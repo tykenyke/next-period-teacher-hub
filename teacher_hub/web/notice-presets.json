@@ -1,0 +1,101 @@
+{
+  "X01": {
+    "level": "middle",
+    "service": "notice",
+    "mode": "neis",
+    "grade": 2,
+    "room": "1",
+    "start": "2026-06-30",
+    "end": "2026-07-03",
+    "text": "2026년 6월 30일 ~ 7월 2일 정기시험 기간에 급식을 실시합니다.",
+    "school_id": "J10-7581034"
+  },
+  "X02": {
+    "level": "middle",
+    "service": "notice",
+    "mode": "neis",
+    "grade": 2,
+    "room": "1",
+    "start": "2026-11-20",
+    "end": "2026-11-25",
+    "text": "2026년 11월 20일 정기시험 후 급식 실시\n2026년 11월 23일 정기시험 후 급식 실시\n2026년 11월 24일 정기시험 후 급식 실시",
+    "school_id": "J10-7621015"
+  },
+  "X03": {
+    "level": "middle",
+    "service": "notice",
+    "mode": "neis",
+    "grade": 1,
+    "room": "1",
+    "start": "2026-09-21",
+    "end": "2026-09-21",
+    "text": "2026년 9월 21일 중식 메뉴: 비름나물무침",
+    "school_id": "G10-7451342"
+  },
+  "X04": {
+    "level": "middle",
+    "service": "notice",
+    "mode": "neis",
+    "grade": 1,
+    "room": "1",
+    "start": "2026-10-06",
+    "end": "2026-10-06",
+    "text": "2026년 10월 6일 조식 메뉴: 건강한닭야채죽",
+    "school_id": "S10-9221031"
+  },
+  "X05": {
+    "level": "middle",
+    "service": "notice",
+    "mode": "neis",
+    "grade": 1,
+    "room": "1",
+    "start": "2024-12-05",
+    "end": "2024-12-06",
+    "text": "2024년 12월 5일 중식 메뉴: 아이스홍시\n2024년 12월 6일 중식 메뉴: 동강매실차",
+    "school_id": "S10-9101039"
+  },
+  "X06": {
+    "level": "middle",
+    "service": "notice",
+    "mode": "neis",
+    "grade": 1,
+    "room": "1",
+    "start": "2026-10-26",
+    "end": "2026-10-26",
+    "text": "2026년 10월 26일 조식 메뉴: 얼큰한김치어묵국",
+    "school_id": "S10-9221031"
+  },
+  "X07": {
+    "level": "middle",
+    "service": "notice",
+    "mode": "neis",
+    "grade": 1,
+    "room": "1",
+    "start": "2026-10-22",
+    "end": "2026-10-22",
+    "text": "2026년 10월 22일 조식 메뉴: 미니십원빵",
+    "school_id": "S10-9161056"
+  },
+  "X90": {
+    "level": "middle",
+    "service": "notice",
+    "mode": "neis",
+    "grade": 2,
+    "room": "1",
+    "start": "2025-06-17",
+    "end": "2025-06-17",
+    "text": "2025년 6월 17일 2학년 1반 공개수업은 2교시 미술, 3교시 역사 순서입니다.",
+    "school_id": "S10-9211030"
+  },
+  "X91": {
+    "level": "middle",
+    "service": "notice",
+    "mode": "neis",
+    "grade": 1,
+    "room": "1",
+    "start": "2026-08-20",
+    "end": "2026-08-20",
+    "text": "2026년 8월 20일 중식 메뉴: 파인애플",
+    "school_id": "G10-7451342"
+  }
+}

@@ -1,0 +1,9 @@
+# Python 3.11. Uses OpenAI Responses via LangChain Core.
+fastapi==0.141.1
+uvicorn==0.52.4
+pydantic==2.13.5
+python-dotenv==1.2.3
+openai==1.109.1
+langchain-core==0.3.63
+langsmith==0.1.147
+pymupdf==1.28.2

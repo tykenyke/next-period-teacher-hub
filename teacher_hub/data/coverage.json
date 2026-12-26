@@ -1,0 +1,3467 @@
+{
+  "fetched": "2026-12-19T09:33:47+09:00",
+  "seed": 20261219,
+  "school_info_time": "2026-12-19T09:33:33+09:00",
+  "ids_match_current_snapshot": true,
+  "registry": {
+    "total": 3343,
+    "kinds": {
+      "중학교": 3319,
+      "방송통신중학교": 24
+    },
+    "names_shared": 311,
+    "records_with_shared_names": 711
+  },
+  "sample_size": 85,
+  "api": {
+    "classInfo": {
+      "ok": 85
+    },
+    "SchoolSchedule": {
+      "ok": 84,
+      "empty": 1
+    },
+    "misTimetable": {
+      "ok": 75,
+      "empty": 10
+    }
+  },
+  "by_region": {
+    "서울": {
+      "registry": 391,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "부산": {
+      "registry": 172,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "대구": {
+      "registry": 129,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "인천": {
+      "registry": 148,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "광주": {
+      "registry": 93,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 0
+    },
+    "대전": {
+      "registry": 91,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "울산": {
+      "registry": 65,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "세종": {
+      "registry": 28,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "경기": {
+      "registry": 696,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "강원": {
+      "registry": 163,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "충북": {
+      "registry": 132,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "충남": {
+      "registry": 191,
+      "classInfo": 5,
+      "SchoolSchedule": 4,
+      "misTimetable": 5
+    },
+    "전북": {
+      "registry": 207,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "전남": {
+      "registry": 258,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 0
+    },
+    "경북": {
+      "registry": 261,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "경남": {
+      "registry": 272,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    },
+    "제주": {
+      "registry": 46,
+      "classInfo": 5,
+      "SchoolSchedule": 5,
+      "misTimetable": 5
+    }
+  },
+  "comparable_math": 64,
+  "math_difference": 34,
+  "complete_math": 63,
+  "complete_difference": 34,
+  "difference_after_holds": 34,
+  "grade_specific": 15,
+  "grade_2_event_schools": 26,
+  "first_room_follow_up": 75,
+  "first_room_two_days": 75,
+  "local_cases_passed": 425,
+  "local_cases_total": 425,
+  "classes": 485,
+  "timetable_rows": 29728,
+  "distinct_periods": 28994,
+  "same_rows_merged": 734,
+  "saturday_rows": 1612,
+  "events": 167,
+  "manual_demo": 10,
+  "examples": [
+    {
+      "school": "송파중학교",
+      "region": "서울",
+      "id": "B10-7130191",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 11,
+      "timetable_rows": 748,
+      "distinct_periods": 748,
+      "same_rows_merged": 0,
+      "events": 3,
+      "saturday_rows": 44,
+      "grade_specific": false,
+      "actual_grade_events": 2,
+      "rooms_with_math": 11,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "영란여자중학교",
+      "region": "서울",
+      "id": "B10-7021135",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 5,
+      "timetable_rows": 345,
+      "distinct_periods": 345,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 20,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 5,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "수명중학교",
+      "region": "서울",
+      "id": "B10-7081500",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 7,
+      "timetable_rows": 483,
+      "distinct_periods": 476,
+      "same_rows_merged": 7,
+      "events": 7,
+      "saturday_rows": 28,
+      "grade_specific": true,
+      "actual_grade_events": 3,
+      "rooms_with_math": 7,
+      "math_counts": [
+        6,
+        6,
+        5,
+        5,
+        6,
+        6,
+        6
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 3,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "인헌중학교",
+      "region": "서울",
+      "id": "B10-7132152",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 5,
+      "timetable_rows": 340,
+      "distinct_periods": 340,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 20,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 5,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "한천중학교",
+      "region": "서울",
+      "id": "B10-7051212",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 7,
+      "timetable_rows": 483,
+      "distinct_periods": 483,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 28,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 7,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        7,
+        8,
+        7
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "신호중학교",
+      "region": "부산",
+      "id": "C10-7201210",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 8,
+      "timetable_rows": 544,
+      "distinct_periods": 544,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 32,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 8,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "용수중학교",
+      "region": "부산",
+      "id": "C10-7201033",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 9,
+      "timetable_rows": 605,
+      "distinct_periods": 603,
+      "same_rows_merged": 2,
+      "events": 1,
+      "saturday_rows": 36,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 9,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "경남여자중학교",
+      "region": "부산",
+      "id": "C10-7181074",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 5,
+      "timetable_rows": 335,
+      "distinct_periods": 310,
+      "same_rows_merged": 25,
+      "events": 3,
+      "saturday_rows": 20,
+      "grade_specific": true,
+      "actual_grade_events": 2,
+      "rooms_with_math": 5,
+      "math_counts": [
+        8,
+        7,
+        7,
+        8,
+        7
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "신덕중학교",
+      "region": "부산",
+      "id": "C10-7201030",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 6,
+      "timetable_rows": 340,
+      "distinct_periods": 340,
+      "same_rows_merged": 0,
+      "events": 4,
+      "saturday_rows": 20,
+      "grade_specific": true,
+      "actual_grade_events": 2,
+      "rooms_with_math": 5,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "명호중학교",
+      "region": "부산",
+      "id": "C10-7201025",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 11,
+      "timetable_rows": 671,
+      "distinct_periods": 671,
+      "same_rows_merged": 0,
+      "events": 5,
+      "saturday_rows": 44,
+      "grade_specific": true,
+      "actual_grade_events": 3,
+      "rooms_with_math": 11,
+      "math_counts": [
+        8,
+        6,
+        7,
+        8,
+        7,
+        7,
+        7,
+        7,
+        8,
+        8,
+        7
+      ],
+      "math_spread": 2,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "효성중학교",
+      "region": "대구",
+      "id": "D10-7271042",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 8,
+      "timetable_rows": 560,
+      "distinct_periods": 560,
+      "same_rows_merged": 0,
+      "events": 5,
+      "saturday_rows": 32,
+      "grade_specific": true,
+      "actual_grade_events": 3,
+      "rooms_with_math": 8,
+      "math_counts": [
+        7,
+        7,
+        8,
+        8,
+        7,
+        7,
+        8,
+        7
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "대구팔공중학교",
+      "region": "대구",
+      "id": "D10-7251302",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 6,
+      "timetable_rows": 432,
+      "distinct_periods": 432,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 36,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 6,
+      "math_counts": [
+        7,
+        7,
+        8,
+        7,
+        7,
+        7
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "범물중학교",
+      "region": "대구",
+      "id": "D10-7251017",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 7,
+      "timetable_rows": 476,
+      "distinct_periods": 476,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 28,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 7,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "노변중학교",
+      "region": "대구",
+      "id": "D10-7251031",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 5,
+      "timetable_rows": 340,
+      "distinct_periods": 340,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 20,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 5,
+      "math_counts": [
+        8,
+        7,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "경서중학교",
+      "region": "대구",
+      "id": "D10-7281004",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 7,
+      "timetable_rows": 952,
+      "distinct_periods": 476,
+      "same_rows_merged": 476,
+      "events": 2,
+      "saturday_rows": 28,
+      "grade_specific": false,
+      "actual_grade_events": 1,
+      "rooms_with_math": 7,
+      "math_counts": [
+        8,
+        7,
+        8,
+        6,
+        8,
+        6,
+        7
+      ],
+      "math_spread": 2,
+      "candidate_spread": 2,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "인천가좌여자중학교",
+      "region": "인천",
+      "id": "E10-7361076",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 5,
+      "timetable_rows": 320,
+      "distinct_periods": 320,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 20,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 5,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "동광중학교",
+      "region": "인천",
+      "id": "E10-7351037",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 1,
+      "timetable_rows": 109,
+      "distinct_periods": 70,
+      "same_rows_merged": 39,
+      "events": 1,
+      "saturday_rows": 4,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 1,
+      "math_counts": [
+        8
+      ],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "인천당하중학교",
+      "region": "인천",
+      "id": "E10-7361101",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 12,
+      "timetable_rows": 792,
+      "distinct_periods": 792,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 48,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 12,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "불로중학교",
+      "region": "인천",
+      "id": "E10-7361090",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 11,
+      "timetable_rows": 726,
+      "distinct_periods": 726,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 44,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 11,
+      "math_counts": [
+        8,
+        8,
+        8,
+        7,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "신흥여자중학교",
+      "region": "인천",
+      "id": "E10-7321077",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 6,
+      "timetable_rows": 402,
+      "distinct_periods": 402,
+      "same_rows_merged": 0,
+      "events": 6,
+      "saturday_rows": 24,
+      "grade_specific": true,
+      "actual_grade_events": 4,
+      "rooms_with_math": 6,
+      "math_counts": [
+        7,
+        6,
+        7,
+        7,
+        7,
+        7
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 4,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "광주효광중학교",
+      "region": "광주",
+      "id": "F10-7402274",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "empty"
+      },
+      "classes": 5,
+      "timetable_rows": 0,
+      "distinct_periods": 0,
+      "same_rows_merged": 0,
+      "events": 6,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 5,
+      "rooms_with_math": 0,
+      "math_counts": [],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": false,
+      "first_room_before_due": 0,
+      "manual_demo": true,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "하남중학교",
+      "region": "광주",
+      "id": "F10-7402285",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "empty"
+      },
+      "classes": 8,
+      "timetable_rows": 0,
+      "distinct_periods": 0,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 0,
+      "math_counts": [],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": false,
+      "first_room_before_due": 0,
+      "manual_demo": true,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "주월중학교",
+      "region": "광주",
+      "id": "F10-7402278",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "empty"
+      },
+      "classes": 6,
+      "timetable_rows": 0,
+      "distinct_periods": 0,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 0,
+      "math_counts": [],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": false,
+      "first_room_before_due": 0,
+      "manual_demo": true,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "문산중학교",
+      "region": "광주",
+      "id": "F10-7392180",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "empty"
+      },
+      "classes": 5,
+      "timetable_rows": 0,
+      "distinct_periods": 0,
+      "same_rows_merged": 0,
+      "events": 2,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 1,
+      "rooms_with_math": 0,
+      "math_counts": [],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": false,
+      "first_room_before_due": 0,
+      "manual_demo": true,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "금호중앙중학교",
+      "region": "광주",
+      "id": "F10-7392199",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "empty"
+      },
+      "classes": 9,
+      "timetable_rows": 0,
+      "distinct_periods": 0,
+      "same_rows_merged": 0,
+      "events": 2,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 1,
+      "rooms_with_math": 0,
+      "math_counts": [],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": false,
+      "first_room_before_due": 0,
+      "manual_demo": true,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "기성중학교",
+      "region": "대전",
+      "id": "G10-7451011",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 1,
+      "timetable_rows": 68,
+      "distinct_periods": 68,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 4,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 1,
+      "math_counts": [
+        8
+      ],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "충남중학교",
+      "region": "대전",
+      "id": "G10-7441043",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 10,
+      "timetable_rows": 680,
+      "distinct_periods": 680,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 40,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 10,
+      "math_counts": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "대전가오중학교",
+      "region": "대전",
+      "id": "G10-7441013",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 6,
+      "timetable_rows": 402,
+      "distinct_periods": 402,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 24,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 6,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "대전신계중학교",
+      "region": "대전",
+      "id": "G10-7451039",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 7,
+      "timetable_rows": 462,
+      "distinct_periods": 462,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 28,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 7,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "청란여자중학교",
+      "region": "대전",
+      "id": "G10-7441041",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 1,
+      "timetable_rows": 70,
+      "distinct_periods": 70,
+      "same_rows_merged": 0,
+      "events": 2,
+      "saturday_rows": 4,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 1,
+      "math_counts": [
+        7
+      ],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 5,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "연암중학교",
+      "region": "울산",
+      "id": "H10-7491161",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 2,
+      "timetable_rows": 136,
+      "distinct_periods": 136,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 8,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 2,
+      "math_counts": [
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "다운중학교",
+      "region": "울산",
+      "id": "H10-7491152",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 3,
+      "timetable_rows": 192,
+      "distinct_periods": 192,
+      "same_rows_merged": 0,
+      "events": 2,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 1,
+      "rooms_with_math": 3,
+      "math_counts": [
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "울산중학교",
+      "region": "울산",
+      "id": "H10-7491166",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 8,
+      "timetable_rows": 544,
+      "distinct_periods": 544,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 32,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 8,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "약사중학교",
+      "region": "울산",
+      "id": "H10-7491197",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 5,
+      "timetable_rows": 360,
+      "distinct_periods": 340,
+      "same_rows_merged": 20,
+      "events": 1,
+      "saturday_rows": 20,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 5,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "남창중학교",
+      "region": "울산",
+      "id": "H10-7501028",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 11,
+      "timetable_rows": 748,
+      "distinct_periods": 748,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 44,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 11,
+      "math_counts": [
+        6,
+        6,
+        7,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "math_spread": 2,
+      "candidate_spread": 2,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "금호중학교",
+      "region": "세종",
+      "id": "I10-9300049",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 7,
+      "timetable_rows": 476,
+      "distinct_periods": 476,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 28,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 7,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "전의중학교",
+      "region": "세종",
+      "id": "I10-9300050",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 2,
+      "timetable_rows": 140,
+      "distinct_periods": 140,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 8,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 2,
+      "math_counts": [
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "도담중학교",
+      "region": "세종",
+      "id": "I10-9300106",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 8,
+      "timetable_rows": 552,
+      "distinct_periods": 552,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 32,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 8,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        9,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "새움중학교",
+      "region": "세종",
+      "id": "I10-9300215",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 10,
+      "timetable_rows": 650,
+      "distinct_periods": 650,
+      "same_rows_merged": 0,
+      "events": 4,
+      "saturday_rows": 0,
+      "grade_specific": true,
+      "actual_grade_events": 0,
+      "rooms_with_math": 10,
+      "math_counts": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "조치원중학교",
+      "region": "세종",
+      "id": "I10-9300045",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 10,
+      "timetable_rows": 700,
+      "distinct_periods": 700,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 40,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 10,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        7
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "세류중학교",
+      "region": "경기",
+      "id": "J10-7541010",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 7,
+      "timetable_rows": 469,
+      "distinct_periods": 469,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 28,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 7,
+      "math_counts": [
+        8,
+        8,
+        9,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "계남중학교",
+      "region": "경기",
+      "id": "J10-7581010",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 8,
+      "timetable_rows": 544,
+      "distinct_periods": 544,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 32,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 8,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        9,
+        8
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "이호중학교",
+      "region": "경기",
+      "id": "J10-7611187",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 10,
+      "timetable_rows": 680,
+      "distinct_periods": 680,
+      "same_rows_merged": 0,
+      "events": 4,
+      "saturday_rows": 40,
+      "grade_specific": true,
+      "actual_grade_events": 2,
+      "rooms_with_math": 10,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "정천중학교",
+      "region": "경기",
+      "id": "J10-7541049",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 8,
+      "timetable_rows": 544,
+      "distinct_periods": 544,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 32,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 8,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "부천동여자중학교",
+      "region": "경기",
+      "id": "J10-7581017",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 3,
+      "timetable_rows": 198,
+      "distinct_periods": 198,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 12,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 3,
+      "math_counts": [
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "속초해랑중학교",
+      "region": "강원",
+      "id": "K10-7863058",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 7,
+      "timetable_rows": 478,
+      "distinct_periods": 448,
+      "same_rows_merged": 30,
+      "events": 1,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 7,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        7,
+        8,
+        7
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "사내중학교",
+      "region": "강원",
+      "id": "K10-7942031",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 2,
+      "timetable_rows": 136,
+      "distinct_periods": 136,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 8,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 2,
+      "math_counts": [
+        7,
+        8
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "강릉해람중학교",
+      "region": "강원",
+      "id": "K10-7832081",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 9,
+      "timetable_rows": 612,
+      "distinct_periods": 612,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 36,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 9,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "남춘천여자중학교",
+      "region": "강원",
+      "id": "K10-7812096",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 9,
+      "timetable_rows": 661,
+      "distinct_periods": 612,
+      "same_rows_merged": 49,
+      "events": 1,
+      "saturday_rows": 36,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 9,
+      "math_counts": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        8,
+        8,
+        9,
+        8
+      ],
+      "math_spread": 2,
+      "candidate_spread": 2,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "팔렬중학교",
+      "region": "강원",
+      "id": "K10-7882065",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 1,
+      "timetable_rows": 68,
+      "distinct_periods": 68,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 4,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 1,
+      "math_counts": [
+        6
+      ],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "괴산중학교",
+      "region": "충북",
+      "id": "M10-8092008",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 3,
+      "timetable_rows": 186,
+      "distinct_periods": 186,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 3,
+      "math_counts": [
+        6,
+        8,
+        8
+      ],
+      "math_spread": 2,
+      "candidate_spread": 2,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "서원중학교",
+      "region": "충북",
+      "id": "M10-8011017",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 10,
+      "timetable_rows": 680,
+      "distinct_periods": 680,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 40,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 10,
+      "math_counts": [
+        8,
+        8,
+        9,
+        8,
+        7,
+        7,
+        7,
+        7,
+        8,
+        7
+      ],
+      "math_spread": 2,
+      "candidate_spread": 2,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "경덕중학교",
+      "region": "충북",
+      "id": "M10-8011010",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 8,
+      "timetable_rows": 496,
+      "distinct_periods": 496,
+      "same_rows_merged": 0,
+      "events": 4,
+      "saturday_rows": 32,
+      "grade_specific": false,
+      "actual_grade_events": 3,
+      "rooms_with_math": 8,
+      "math_counts": [
+        6,
+        6,
+        8,
+        6,
+        7,
+        6,
+        6,
+        6
+      ],
+      "math_spread": 2,
+      "candidate_spread": 2,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 5,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "원평중학교",
+      "region": "충북",
+      "id": "M10-8011081",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 8,
+      "timetable_rows": 544,
+      "distinct_periods": 544,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 32,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 8,
+      "math_counts": [
+        8,
+        8,
+        8,
+        7,
+        8,
+        8,
+        7,
+        8
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "심천중학교",
+      "region": "충북",
+      "id": "M10-8071010",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 1,
+      "timetable_rows": 68,
+      "distinct_periods": 68,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 4,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 1,
+      "math_counts": [
+        8
+      ],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "대천여자중학교",
+      "region": "충남",
+      "id": "N10-8171007",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 5,
+      "timetable_rows": 360,
+      "distinct_periods": 340,
+      "same_rows_merged": 20,
+      "events": 1,
+      "saturday_rows": 20,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 5,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "천안백석중학교",
+      "region": "충남",
+      "id": "N10-8151033",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 11,
+      "timetable_rows": 770,
+      "distinct_periods": 770,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 44,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 11,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "원이중학교",
+      "region": "충남",
+      "id": "N10-8281007",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "empty",
+        "misTimetable": "ok"
+      },
+      "classes": 2,
+      "timetable_rows": 132,
+      "distinct_periods": 132,
+      "same_rows_merged": 0,
+      "events": 0,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 2,
+      "math_counts": [
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "대흥중학교",
+      "region": "충남",
+      "id": "N10-8271012",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 2,
+      "timetable_rows": 138,
+      "distinct_periods": 138,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 2,
+      "math_counts": [
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "노성중학교",
+      "region": "충남",
+      "id": "N10-8222007",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 1,
+      "timetable_rows": 70,
+      "distinct_periods": 70,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 4,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 1,
+      "math_counts": [
+        8
+      ],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "원광여자중학교",
+      "region": "전북",
+      "id": "P10-8352162",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 6,
+      "timetable_rows": 384,
+      "distinct_periods": 384,
+      "same_rows_merged": 0,
+      "events": 4,
+      "saturday_rows": 24,
+      "grade_specific": false,
+      "actual_grade_events": 3,
+      "rooms_with_math": 6,
+      "math_counts": [
+        5,
+        5,
+        6,
+        6,
+        6,
+        6
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "군산서흥중학교",
+      "region": "전북",
+      "id": "P10-8342135",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 10,
+      "timetable_rows": 510,
+      "distinct_periods": 510,
+      "same_rows_merged": 0,
+      "events": 5,
+      "saturday_rows": 40,
+      "grade_specific": false,
+      "actual_grade_events": 4,
+      "rooms_with_math": 10,
+      "math_counts": [
+        6,
+        5,
+        6,
+        5,
+        6,
+        6,
+        6,
+        5,
+        5,
+        6
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "한들중학교",
+      "region": "전북",
+      "id": "P10-8382080",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 4,
+      "timetable_rows": 252,
+      "distinct_periods": 252,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 1,
+      "rooms_with_math": 4,
+      "math_counts": [
+        8,
+        7,
+        8,
+        7
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "전주온고을중학교",
+      "region": "전북",
+      "id": "P10-8332204",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 8,
+      "timetable_rows": 560,
+      "distinct_periods": 560,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 32,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 8,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "나포중학교",
+      "region": "전북",
+      "id": "P10-8342140",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 1,
+      "timetable_rows": 70,
+      "distinct_periods": 70,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 4,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 1,
+      "math_counts": [
+        8
+      ],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "구례여자중학교",
+      "region": "전남",
+      "id": "Q10-8582004",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "empty"
+      },
+      "classes": 3,
+      "timetable_rows": 0,
+      "distinct_periods": 0,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 0,
+      "math_counts": [],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": false,
+      "first_room_before_due": 0,
+      "manual_demo": true,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "목포애향중학교",
+      "region": "전남",
+      "id": "Q10-8502014",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "empty"
+      },
+      "classes": 8,
+      "timetable_rows": 0,
+      "distinct_periods": 0,
+      "same_rows_merged": 0,
+      "events": 2,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 1,
+      "rooms_with_math": 0,
+      "math_counts": [],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": false,
+      "first_room_before_due": 0,
+      "manual_demo": true,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "화순동면중학교",
+      "region": "전남",
+      "id": "Q10-8612011",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "empty"
+      },
+      "classes": 1,
+      "timetable_rows": 0,
+      "distinct_periods": 0,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 0,
+      "math_counts": [],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": false,
+      "first_room_before_due": 0,
+      "manual_demo": true,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "진도중학교",
+      "region": "전남",
+      "id": "Q10-8712007",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "empty"
+      },
+      "classes": 4,
+      "timetable_rows": 0,
+      "distinct_periods": 0,
+      "same_rows_merged": 0,
+      "events": 8,
+      "saturday_rows": 0,
+      "grade_specific": true,
+      "actual_grade_events": 4,
+      "rooms_with_math": 0,
+      "math_counts": [],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": false,
+      "first_room_before_due": 0,
+      "manual_demo": true,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "나주봉황중학교",
+      "region": "전남",
+      "id": "Q10-8532011",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "empty"
+      },
+      "classes": 1,
+      "timetable_rows": 0,
+      "distinct_periods": 0,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 0,
+      "math_counts": [],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": false,
+      "first_room_before_due": 0,
+      "manual_demo": true,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "동명중학교",
+      "region": "경북",
+      "id": "R10-8941061",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 1,
+      "timetable_rows": 69,
+      "distinct_periods": 66,
+      "same_rows_merged": 3,
+      "events": 1,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 1,
+      "math_counts": [
+        9
+      ],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "청송여자중학교",
+      "region": "경북",
+      "id": "R10-8881030",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 1,
+      "timetable_rows": 66,
+      "distinct_periods": 66,
+      "same_rows_merged": 0,
+      "events": 2,
+      "saturday_rows": 0,
+      "grade_specific": false,
+      "actual_grade_events": 1,
+      "rooms_with_math": 1,
+      "math_counts": [
+        8
+      ],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "월성중학교",
+      "region": "경북",
+      "id": "R10-8771135",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 5,
+      "timetable_rows": 375,
+      "distinct_periods": 350,
+      "same_rows_merged": 25,
+      "events": 1,
+      "saturday_rows": 20,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 5,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "김천여자중학교",
+      "region": "경북",
+      "id": "R10-8781080",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 4,
+      "timetable_rows": 296,
+      "distinct_periods": 280,
+      "same_rows_merged": 16,
+      "events": 6,
+      "saturday_rows": 16,
+      "grade_specific": false,
+      "actual_grade_events": 5,
+      "rooms_with_math": 4,
+      "math_counts": [
+        8,
+        8,
+        7,
+        8
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "성산중학교",
+      "region": "경북",
+      "id": "R10-8921030",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 1,
+      "timetable_rows": 76,
+      "distinct_periods": 70,
+      "same_rows_merged": 6,
+      "events": 1,
+      "saturday_rows": 4,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 1,
+      "math_counts": [
+        7
+      ],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "웅동중학교",
+      "region": "경남",
+      "id": "S10-9022157",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 3,
+      "timetable_rows": 204,
+      "distinct_periods": 204,
+      "same_rows_merged": 0,
+      "events": 2,
+      "saturday_rows": 12,
+      "grade_specific": false,
+      "actual_grade_events": 1,
+      "rooms_with_math": 3,
+      "math_counts": [
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "금오중학교",
+      "region": "경남",
+      "id": "S10-9151151",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 7,
+      "timetable_rows": 420,
+      "distinct_periods": 420,
+      "same_rows_merged": 0,
+      "events": 4,
+      "saturday_rows": 28,
+      "grade_specific": true,
+      "actual_grade_events": 3,
+      "rooms_with_math": 7,
+      "math_counts": [
+        7,
+        7,
+        7,
+        9,
+        7,
+        8,
+        7
+      ],
+      "math_spread": 2,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "동명중학교",
+      "region": "경남",
+      "id": "S10-9101036",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 2,
+      "timetable_rows": 156,
+      "distinct_periods": 140,
+      "same_rows_merged": 16,
+      "events": 3,
+      "saturday_rows": 8,
+      "grade_specific": false,
+      "actual_grade_events": 2,
+      "rooms_with_math": 2,
+      "math_counts": [
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "남해중학교",
+      "region": "경남",
+      "id": "S10-9171022",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 3,
+      "timetable_rows": 204,
+      "distinct_periods": 204,
+      "same_rows_merged": 0,
+      "events": 3,
+      "saturday_rows": 12,
+      "grade_specific": true,
+      "actual_grade_events": 0,
+      "rooms_with_math": 3,
+      "math_counts": [
+        6,
+        7,
+        6
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "창원중학교",
+      "region": "경남",
+      "id": "S10-9022171",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 7,
+      "timetable_rows": 406,
+      "distinct_periods": 406,
+      "same_rows_merged": 0,
+      "events": 4,
+      "saturday_rows": 28,
+      "grade_specific": true,
+      "actual_grade_events": 3,
+      "rooms_with_math": 7,
+      "math_counts": [
+        7,
+        6,
+        7,
+        7,
+        6,
+        7,
+        8
+      ],
+      "math_spread": 2,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "남원중학교",
+      "region": "제주",
+      "id": "T10-9299017",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 3,
+      "timetable_rows": 204,
+      "distinct_periods": 204,
+      "same_rows_merged": 0,
+      "events": 3,
+      "saturday_rows": 12,
+      "grade_specific": true,
+      "actual_grade_events": 0,
+      "rooms_with_math": 3,
+      "math_counts": [
+        7,
+        8,
+        8
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "오현중학교",
+      "region": "제주",
+      "id": "T10-9296032",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 7,
+      "timetable_rows": 483,
+      "distinct_periods": 483,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 28,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 7,
+      "math_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 0,
+      "candidate_spread": 0,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "탐라중학교",
+      "region": "제주",
+      "id": "T10-9296174",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 10,
+      "timetable_rows": 700,
+      "distinct_periods": 700,
+      "same_rows_merged": 0,
+      "events": 3,
+      "saturday_rows": 40,
+      "grade_specific": true,
+      "actual_grade_events": 0,
+      "rooms_with_math": 10,
+      "math_counts": [
+        9,
+        8,
+        7,
+        8,
+        8,
+        7,
+        8,
+        8,
+        8,
+        8
+      ],
+      "math_spread": 2,
+      "candidate_spread": 2,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "우도중학교",
+      "region": "제주",
+      "id": "T10-9296030",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 1,
+      "timetable_rows": 66,
+      "distinct_periods": 66,
+      "same_rows_merged": 0,
+      "events": 3,
+      "saturday_rows": 0,
+      "grade_specific": true,
+      "actual_grade_events": 3,
+      "rooms_with_math": 1,
+      "math_counts": [
+        9
+      ],
+      "math_spread": null,
+      "candidate_spread": null,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "school": "효돈중학교",
+      "region": "제주",
+      "id": "T10-9299012",
+      "sources": {
+        "classInfo": "ok",
+        "SchoolSchedule": "ok",
+        "misTimetable": "ok"
+      },
+      "classes": 3,
+      "timetable_rows": 210,
+      "distinct_periods": 210,
+      "same_rows_merged": 0,
+      "events": 1,
+      "saturday_rows": 12,
+      "grade_specific": false,
+      "actual_grade_events": 0,
+      "rooms_with_math": 3,
+      "math_counts": [
+        8,
+        7,
+        8
+      ],
+      "math_spread": 1,
+      "candidate_spread": 1,
+      "first_room": "1",
+      "first_room_follow_up": true,
+      "first_room_before_due": 6,
+      "manual_demo": false,
+      "local_checks": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}
