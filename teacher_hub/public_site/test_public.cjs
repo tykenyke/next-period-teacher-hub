@@ -10,16 +10,30 @@ const origin=process.env.HUB_URL||"http://127.0.0.1:8796";
   const errors=[];
   let mocked=0;
   p.on("pageerror",err=>errors.push(err.message));
-  await p.context().route("https://api.openai.com/**",async r=>{
-   const headers={"access-control-allow-origin":"*","access-control-allow-headers":"authorization, content-type","access-control-allow-methods":"POST"};
-   if(r.request().method()==="OPTIONS")return r.fulfill({headers,status:204});
+  await p.context().route("**/api/draft",async r=>{
    const body=r.request().postDataJSON();
-   const n=JSON.parse(body.input[1].content.split("\n")[1])["공통안 개수"];
+   assert.equal(new URL(r.request().url()).origin,new URL(origin).origin);
+   assert.deepEqual(Object.keys(body).sort(),["context","level","service"]);
+   if(body.service==="exam"){
+    assert.equal(body.level,"high");
+    assert.equal(body.context["학년"],3);
+    assert.equal(body.context["과목"],"미적분");
+    const plan=Array.from({length:4},(_,i)=>(i+1)+"번 서술형 경시 수준");
+    assert.deepEqual(body.context["문항 계획"],plan);
+    const questions=plan.map((_,i)=>({question:"x의 "+(i+2)+"제곱을 미분하시오.",material:"",
+      statements:[],choices:[],answer:(i+2)+"x^"+(i+1),explanation:"거듭제곱의 미분법"}));
+    mocked++;
+    return r.fulfill({json:{text:JSON.stringify({questions})}});
+   }
+   assert.equal(body.service,"plan");
+   const n=body.context["공통안 개수"];
    const text=JSON.stringify({core:Array(n).fill("내용 확인"),extension:"활동",caution:"확인"});
    mocked++;
-   return r.fulfill({headers,json:{status:"completed",output:[{content:[{type:"output_text",text}]}]}});
+   return r.fulfill({json:{text}});
   });
   await p.goto(origin);
+  await p.waitForSelector('#lobbyAccess a[href^="/signin-with-chatgpt"]');
+  assert.equal(await p.locator('input[type="password"]').count(),0);
   for(const level of ["Elementary","Middle","High"]){
    await p.click("#choose"+level);
    await p.waitForSelector("#out .stats");
@@ -36,12 +50,36 @@ const origin=process.env.HUB_URL||"http://127.0.0.1:8796";
   await p.click('[data-page="plan"]');
   await p.waitForSelector("#out .stats");
   await p.click("#aiRun");
-  await p.fill("#ownKey","sk-local-test-0000000000000000");
-  await p.click(".ai-setup button[value=ok]");
+  await p.waitForSelector('#modalBody a[href^="/signin-with-chatgpt"]');
+  assert.equal(mocked,0);
+  assert.equal(await p.locator('input[type="password"]').count(),0);
+  await p.context().route("**/api/info",r=>r.fulfill({json:{available:{neis:true},ai:"ready"}}));
+  await p.goto(origin+"/?level=middle");
+  await p.waitForSelector('#status a[href^="/signout-with-chatgpt"]');
+  await p.waitForSelector("#out .stats");
+  await p.click("#aiRun");
   await p.waitForFunction(()=>document.getElementById("resultBadge").textContent==="AI 초안");
   assert.equal(mocked,1);
-  await p.click("#aiSetting");
-  console.log("AI mock OK");
+  console.log("Signed-out modal, owner mock, no key fields OK");
+  await p.goto(origin+"/?level=high&page=exam");
+  await p.waitForSelector('#status a[href^="/signout-with-chatgpt"]');
+  await p.waitForSelector(".ws-paper.active");
+  await p.selectOption("#sheetGrade","3");
+  await p.selectOption("#subject","미적분");
+  await p.fill("#unit","미적분과 수열의 종합 추론");
+  await p.fill("#content","정적분 부등식의 최적 상수와 등호 조건");
+  await p.click("#metaSummary");
+  await p.fill("#examMinutes","180");
+  await p.click('label:has(input[value="경시 수준"])');
+  for(const [name,value] of Object.entries({count:"4",pages:"4",choiceCount:"0",shortCount:"0"})){
+   await p.fill("#"+name,value);
+  }
+  await p.click("#aiRun");
+  await p.waitForSelector(".ws-paper.active .ex-stem");
+  await p.waitForFunction(()=>document.getElementById("out").textContent.includes("제곱을 미분하시오"));
+  assert.equal(await p.locator(".ws-paper").count(),4);
+  assert.equal(mocked,2);
+  console.log("High school exam, 4 written questions at highest level, 4 pages OK (mock)");
   const scratch=await browser.newPage();
   await scratch.setContent("<h1>Sample school calendar 2026</h1>");
   const pdf=await scratch.pdf();

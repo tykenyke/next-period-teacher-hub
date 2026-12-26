@@ -361,6 +361,8 @@ def ask_ai(service, context, p, backend):
     except Unavailable as err:
         msg = {"sensitive": "개인정보를 지워 주세요.", "missing": "OpenAI 키가 필요합니다.",
                "quota": "OpenAI 이용 한도나 요청 빈도를 확인하세요.", "auth": "OpenAI 키를 확인하세요.",
+               "signin": "AI 로그인이 필요합니다.", "denied": "사이트 소유자만 AI 기능을 사용할 수 있습니다.",
+               "unavailable": "현재 AI 연결을 사용할 수 없습니다.",
                "model": "설정된 AI 모델을 확인하세요.", "incomplete": "AI가 답변을 끝내지 못했습니다."}
         raise ValueError(msg.get(str(err), "AI 문항을 확인할 수 없습니다.") + " 기본 만들기도 이용할 수 있습니다.") from None
 

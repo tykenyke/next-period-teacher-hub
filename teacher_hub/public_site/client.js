@@ -1,6 +1,6 @@
 "use strict";
 window.publicHub=(()=>{
-  let worker, nextId=0, key="";
+  let worker, nextId=0, session="loading";
   const jobs=new Map();
   function reset(){
     worker?.terminate();
@@ -12,6 +12,7 @@ window.publicHub=(()=>{
     if(worker)return;
     worker=new Worker("/engine.js");
     worker.onmessage=({data})=>{
+      if(data.auth){refresh();return}
       const job=jobs.get(data.id);
       if(!job)return;
       jobs.delete(data.id);
@@ -26,44 +27,56 @@ window.publicHub=(()=>{
     return new Promise((resolve,reject)=>{
       const id=++nextId;
       jobs.set(id,{resolve,reject});
-      worker.postMessage({id,url,payload,key:payload?.ai?key:""});
+      worker.postMessage({id,url,payload});
     });
   }
   function status(el){
-    el.innerHTML='<span><b class="on"></b>나이스</span><button type="button" id="aiSetting"></button>';
-    const btn=document.getElementById("aiSetting");
-    btn.textContent=key?"AI 연결 해제":"AI 키 설정";
-    btn.onclick=()=>{
-      if(key){key="";status(el);toast("이 탭의 키를 지웠습니다.");}
-      else setup(false);
-    };
+    el.innerHTML='<span><b class="on"></b>나이스</span>';
+    el.append(entry());
   }
-  function setup(run){
-    const d=document.createElement("dialog");
-    d.className="ai-setup";
-    d.innerHTML='<form method="dialog" autocomplete="off"><h2>내 계정으로 AI 사용</h2>'+
-      '<p>기본 문항 만들기, 일정 조회와 문서 점검은 키 없이 이용할 수 있어요.</p>'+
-      '<label for="ownKey">개인 OpenAI API 키</label><input type="password" id="ownKey" autocomplete="off" required placeholder="sk-…" pattern="sk-[a-zA-Z0-9_\\-]{12,}">'+
-      '<p class="small">이 탭의 메모리에만 보관하며 새로고침하면 사라집니다. AI 실행 시 키와 필요한 입력 내용이 OpenAI로 직접 전송되고 본인 계정에 요금이 발생할 수 있습니다. 개인정보를 먼저 지워 주세요.</p>'+
-      '<div class="flex"><button class="btn neutral" value="cancel" formnovalidate>취소</button><button class="btn primary" value="ok">'+(run?"연결하고 실행":"이 탭에서 사용")+'</button></div></form>';
-    document.body.append(d);
-    d.onclose=()=>{
-      const ok=d.returnValue==="ok";
-      if(ok)key=d.querySelector("input").value.trim();
-      d.remove();
-      if(!ok)return;
-      status(document.getElementById("status"));
-      if(run)execute(true);
-    };
-    d.showModal();
+  function entry(){
+    const signIn=session==="signin", signOut=session==="ready"||session==="denied"||session==="unavailable";
+    const el=document.createElement(signIn||signOut?"a":"span");
+    if(signIn||signOut){
+      el.target="_top";
+      el.href=signIn?"/signin-with-chatgpt?return_to="+encodeURIComponent(location.pathname+location.search):"/signout-with-chatgpt?return_to=%2F";
+    }
+    el.className="owner-access";
+    el.textContent=({signin:"AI 로그인",ready:"AI 로그아웃",denied:"계정 변경",unavailable:"AI 연결 대기 · 로그아웃",loading:"확인 중",offline:"연결 확인 필요"})[session];
+    return el;
   }
-  window.addEventListener("pagehide",()=>{key="";reset()});
-  window.addEventListener("pageshow",e=>{if(e.persisted)status(document.getElementById("status"))});
+  async function refresh(){
+    try{
+      const r=await fetch("/api/info",{cache:"no-store"});
+      session=r.ok?(await r.json()).ai:"offline";
+    }catch{session="offline"}
+    document.getElementById("lobbyAccess").replaceChildren(entry());
+    status(document.getElementById("status"));
+  }
+  function readyForAI(){
+    if(session==="ready")return true;
+    if(["loading","unavailable","offline"].includes(session)){
+      toast(session==="unavailable"?"서버의 GPT 연결 설정이 필요합니다. 기본 기능은 계속 사용할 수 있어요.":"AI 연결을 확인 중입니다. 잠시 후 다시 눌러 주세요.");
+      refresh();
+      return false;
+    }
+    openModal("AI 기능은 소유자 전용입니다",
+      "<p>사이트 소유자의 ChatGPT 계정으로 로그인하면 AI를 사용할 수 있습니다. 일반 기능은 로그인 없이 열려 있습니다.</p>"+
+      "<p>로그인하면 화면이 새로 열립니다. 작성 중인 내용은 먼저 저장해 주세요.</p>");
+    const button=entry();
+    button.textContent=session==="signin"?"ChatGPT로 로그인":"현재 계정 로그아웃";
+    button.className="btn primary";
+    document.getElementById("modalBody").append(button);
+    return false;
+  }
+  window.addEventListener("pagehide",reset);
+  window.addEventListener("pageshow",e=>{if(e.persisted)refresh()});
   window.addEventListener("DOMContentLoaded",()=>{
     warm();
-    const note=document.createElement("small");
-    note.textContent="기본 기능은 바로 사용할 수 있어요. AI는 개인 OpenAI API 키가 필요합니다.";
-    document.getElementById("privacy").after(note);
+    const badge=document.createElement("div");
+    badge.id="lobbyAccess";
+    document.querySelector(".lobby-brand").append(badge);
+    refresh();
   },{once:true});
-  return {call,status,readyForAI(){if(key)return true;setup(true);return false}};
+  return {call,status,readyForAI};
 })();

@@ -58,6 +58,15 @@ def build(root):
     html = html.replace("</head>", '<link rel="stylesheet" href="/public.css">\n</head>')
     html = html.replace('<script defer src="/web/app.js">', '<script defer src="/client.js"></script>\n<script defer src="/web/app.js">')
     code = (root/"server.mjs").read_text(encoding="utf8")
+    # Keep the model's system messages, typed responses and limits under server control.
+    sys.path.insert(0, str(hub))
+    from language import DEFAULT_MODEL, system_rules, SCHEMAS, REQUEST
+    from worksheets import AI_BATCH
+    config = {"model": DEFAULT_MODEL,
+              "rules": {level: system_rules(level) for level in ("elementary","middle","high")},
+              "jobs": {job: {"prompt": REQUEST[job], "schema": schema.model_json_schema()}
+                       for job, schema in SCHEMAS.items()}, "batch": AI_BATCH}
+    code = code.replace("__AI_CONTRACT__", json.dumps(config, ensure_ascii=False))
     (server/"index.js").write_text(code.replace("__HUB_PAGE__", json.dumps(html,ensure_ascii=False)),encoding="utf8")
 
     def download(item):

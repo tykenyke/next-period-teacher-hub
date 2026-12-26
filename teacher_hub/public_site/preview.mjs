@@ -18,7 +18,9 @@ const env={NEIS_API_KEY:process.env.NEIS_API_KEY,ASSETS:{fetch(req){
 createServer(async(req,res)=>{
   try{
     const worker=(await import(entry)).default;
-    const r=await worker.fetch(new Request(host+req.url,{method:req.method,headers:req.headers}),env);
+    const options={method:req.method,headers:req.headers};
+    if(req.method==="POST"){options.body=req;options.duplex="half"}
+    const r=await worker.fetch(new Request(host+req.url,options),env);
     res.writeHead(r.status,Object.fromEntries(r.headers));
     res.end(Buffer.from(await r.arrayBuffer()));
   }catch{res.writeHead(500);res.end()}
