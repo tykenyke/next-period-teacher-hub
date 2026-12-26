@@ -126,7 +126,9 @@ function renderForm(){
  $("title").textContent=s[0];document.title=s[0]+" · "+LEVELS[level].title+" · 다음 교시";$("subtitle").textContent=s[1];$("formTitle").textContent=s[2];
  $("aiRun").querySelector("span").textContent=s[3];$("localRun").querySelector("span").textContent=s[4];
  $("aiRun").disabled=!info.available.ai;$("formError").hidden=true;
- $("privacy").querySelector("span").textContent=info.available.ai?"AI 실행 시 본문과 필요한 수업 정보가 OpenAI로 전송됩니다. 이름·연락처 등 개인정보는 먼저 지워 주세요.":"OpenAI 키가 없어 AI 기능은 꺼져 있습니다. 아래 로컬 기능은 그대로 사용할 수 있습니다.";
+ const model=info.model==="gpt-6.3-astra"?"GPT-6.3 Astra":info.model;
+ const provider=model?"OpenAI("+model+")":"OpenAI";
+ $("privacy").querySelector("span").textContent=info.available.ai?"AI 실행 시 본문과 필요한 수업 정보가 "+provider+"로 전송됩니다. 이름·연락처 등 개인정보는 먼저 지워 주세요.":"OpenAI 키가 없어 AI 기능은 꺼져 있습니다. 아래 로컬 기능은 그대로 사용할 수 있습니다.";
  const field=(id,title,box,extra="")=>'<div class="field"><label for="'+id+'">'+title+'</label>'+box+(extra?'<small>'+extra+'</small>':'')+'</div>';
  let fields="";
  const timetableSubject=values.subject|| (doc.subjects.includes("수학")?"수학":doc.subjects[0]||"수학");
@@ -134,7 +136,7 @@ function renderForm(){
  const anchor=(label,optional=false)=>field("anchor",label,'<input type="date" id="anchor" '+(!optional?'required min="'+ctx.start+'" max="'+ctx.end+'"':'')+' value="'+esc(values.anchor??(optional?"":ctx.start))+'">', optional?"직접 정한 날짜가 AI 판독보다 우선합니다.":"");
  if(isPaper()){
   fields=worksheetView.fields(values,timetableSubject,field);
-  if(info.available.ai)$("privacy").querySelector("span").textContent="AI로 만들면 출제 조건이 OpenAI로 전송되며 사용료가 발생할 수 있어요. 개인정보는 적지 마세요.";
+  if(info.available.ai)$("privacy").querySelector("span").textContent="AI로 만들면 출제 조건이 "+provider+"로 전송되며 사용료가 발생할 수 있어요. 개인정보는 적지 마세요.";
  }
  if(page==="plan"){
   fields='<div class="split planform">'+subject+field("required","목표 차시",'<div class="stepper"><button id="minus" type="button" aria-label="목표 차시 줄이기">−</button><input id="required" type="number" required min="1" max="50" value="'+esc(values.required||6)+'"><button id="plus" type="button" aria-label="목표 차시 늘리기">+</button></div>')+'</div>';

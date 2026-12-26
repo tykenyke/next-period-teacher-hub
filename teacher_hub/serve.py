@@ -18,6 +18,7 @@ from services import run
 from worksheets import WorksheetRequest, generate
 from exams import ExamRequest, generate_exam
 from hub_core import profile, pdf_text
+from language import DEFAULT_MODEL
 
 SITE = neis.ROOT / "web"
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -71,7 +72,11 @@ def index():
 @app.get("/api/info")
 def info(level: Level = "middle", include_registry: bool = True):
     env = neis.config()
-    return profile(level, include_registry, {"neis": bool(env["NEIS_API_KEY"]), "ai": bool(env["OPENAI_API_KEY"])})
+    model = env.get("OPENAI_MODEL") or DEFAULT_MODEL
+    if model.startswith("sk-") or model in (env["OPENAI_API_KEY"], env["NEIS_API_KEY"]):
+        model = None
+    return profile(level, include_registry, {"neis": bool(env["NEIS_API_KEY"]), "ai": bool(env["OPENAI_API_KEY"])},
+                   model)
 
 
 @app.post("/api/refresh")

@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 
 import neis
+from language import DEFAULT_MODEL
 from sample_neis import load
 from school import Task
 from services import run
@@ -56,7 +57,7 @@ def main():
         return check(p, run(p,public=public))
     with ThreadPoolExecutor(max_workers=2) as pool:
         checks = list(pool.map(once,tasks()))
-    report = {"tested":neis.now(), "model":neis.config()["OPENAI_MODEL"] or "gpt-6-sol",
+    report = {"tested":neis.now(), "model":neis.config()["OPENAI_MODEL"] or DEFAULT_MODEL,
               "public_school":public["school"]["id"], "public_at":public["fetched"],
               "notes":"실제 나이스 일정·시간표와 가상 입력. 교사 응답 및 수업 효과 검증은 별도.", "checks":checks}
     (Path(__file__).parent/"data"/"ai_checks.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")

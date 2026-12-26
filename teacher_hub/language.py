@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict
 
 from neis import config
 
-DEFAULT_MODEL = "gpt-6.2-sol"
+DEFAULT_MODEL = "gpt-6.3-astra"
 
 
 class Closed(BaseModel):

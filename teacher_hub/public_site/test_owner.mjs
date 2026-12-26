@@ -23,7 +23,7 @@ global.fetch=async (url,opts)=>{
   assert.equal(opts.headers.Authorization,"Bearer "+env.OPENAI_API_KEY);
   assert.ok(!opts.body.includes(own));
   const job=JSON.parse(opts.body);
-  assert.equal(job.model,"gpt-6.2-sol");
+  assert.equal(job.model,"gpt-6.3-astra");
   assert.equal(job.store,false);
   assert.equal(job.text.format.name,"plan_draft");
   assert.equal(job.text.format.strict,true);

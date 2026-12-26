@@ -64,6 +64,7 @@ const origin=process.env.HUB_URL||"http://127.0.0.1:8796";
   await p.goto(origin+"/?level=high&page=exam");
   await p.waitForSelector('#status a[href^="/signout-with-chatgpt"]');
   await p.waitForSelector(".ws-paper.active");
+  assert.match(await p.innerText("#privacy"),/GPT-6\.3 Astra/);
   await p.selectOption("#sheetGrade","3");
   await p.selectOption("#subject","미적분");
   await p.fill("#unit","미적분과 수열의 종합 추론");

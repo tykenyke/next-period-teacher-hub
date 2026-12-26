@@ -263,7 +263,16 @@ class AppTests(TestCase):
             res=self.client.get("/api/info")
         self.assertEqual(res.status_code,200)
         self.assertNotIn("TEST_KEY",res.text)
+        self.assertEqual(res.json()["model"],"gpt-6.3-astra")
         self.assertEqual(res.headers["cache-control"],"no-store")
+
+    def test_display_configured_model_only(self):
+        keys={"NEIS_API_KEY":"TEST_KEY_A","OPENAI_API_KEY":"TEST_KEY_B"}
+        for model, expected in [("gpt-6.2-sol","gpt-6.2-sol"), ("TEST_KEY_B",None), ("sk-invalid",None)]:
+            with patch.object(neis,"config",return_value={**keys,"OPENAI_MODEL":model}):
+                result=self.client.get("/api/info?include_registry=false")
+            self.assertEqual(result.json()["model"],expected)
+            self.assertNotIn("TEST_KEY",result.text)
 
     def test_post_is_local(self):
         self.assertEqual(self.client.post("/api/run",json={}).status_code,403)

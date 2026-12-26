@@ -58,7 +58,7 @@
 
 - 현재 PC에서는 이 폴더의 [start.cmd](start.cmd)를 실행한다. 상위 project 폴더의 가상환경과 기존 키를 사용할 수 있다. 터미널에 표시된 주소로만 접속한다. 프로그램 종료는 해당 창에서 Ctrl+C다.
 - Windows의 다른 PC에서는 ZIP 전체를 먼저 풀고 Python 3.11이 설치된 상태에서 teacher_hub 폴더의 start.cmd를 실행한다. 처음 실행하면 해당 폴더의 가상환경을 준비하고 requirements.txt를 설치한다. 최초 설치에 인터넷이 필요하다.
-- 별도 설치본에서는 .env.example을 .env로 복사한 후 자신의 NEIS_API_KEY와 OPENAI_API_KEY를 넣는다. 모델명은 OPENAI_MODEL로 설정한다. 키는 ZIP에 포함하지 않는다. 이 프로젝트에서는 gpt-6-sol을 사용해 확인했다. 다른 계정에서는 해당 계정에서 사용 가능한 Responses API 구조화 출력 모델을 지정한다.
+- 별도 설치본에서는 .env.example을 .env로 복사한 후 자신의 NEIS_API_KEY와 OPENAI_API_KEY를 넣는다. 키는 ZIP에 포함하지 않는다. 공개 앱과 로컬 앱의 기본 모델은 GPT-6.3 Astra(`gpt-6.3-astra`)다. 로컬에서는 OPENAI_MODEL에 계정에서 사용할 수 있는 Responses API 구조화 출력 모델을 지정할 수 있다.
 - 키가 없어도 가상 학급, 직접 입력, 날짜·요일 검사와 교시 계산은 사용할 수 있다. NEIS 키가 있어야 최신 학교 자료를 받을 수 있다. AI 버튼을 누를 때만 GPT 호출 요금이 발생할 수 있다.
 
 PowerShell에서 teacher_hub 폴더로 이동한 뒤 직접 시작할 수도 있다.
