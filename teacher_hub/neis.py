@@ -9,10 +9,12 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlencode
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent
@@ -41,6 +43,7 @@ def registry_file(level):
 
 LOCK = threading.RLock()
 _CACHE = {}
+_IN_FLIGHT = {}
 
 
 def config():
@@ -71,7 +74,8 @@ def _page(name, params, page):
         try:
             reply = json.loads(publicSchoolPage(name, json.dumps(params), page))
             if "error" in reply:
-                raise NeisError("api")
+                code = reply["error"]
+                raise NeisError(code if code in ("busy","upstream","unavailable","network") else "api")
             return reply["total"], reply["rows"]
         except (ValueError, KeyError, TypeError):
             raise NeisError("network") from None
@@ -86,6 +90,12 @@ def _page(name, params, page):
             with urlopen("https://open.neis.go.kr/hub/" + name + "?" + query, timeout=12) as r:
                 doc = json.load(r)
             break
+        except HTTPError as exc:
+            if exc.code == 429:
+                raise NeisError("busy") from None
+            if exc.code < 500 or attempt:
+                raise NeisError("upstream" if exc.code >= 500 else "api") from None
+            time.sleep(0.4)
         except (TimeoutError, OSError, ValueError):
             if attempt:
                 raise NeisError("network") from None
@@ -95,6 +105,8 @@ def _page(name, params, page):
             code = doc["RESULT"]["CODE"]
             if code == "INFO-200":
                 return 0, []
+            if code == "ERROR-335":
+                raise NeisError("busy")
             raise NeisError("api")
         pieces = doc[name]
         head = next(x["head"] for x in pieces if "head" in x)
@@ -186,6 +198,27 @@ def clean_class(v):
     return str(v or "").strip()
 
 
+def department(row):
+    return " ".join(str(row.get(k) or "").strip() for k in ("DDDEP_NM", "DGHT_CRSE_SC_NM")).strip()
+
+
+def class_labeler(level, rows):
+    """동일 반 번호가 여러 학과에 속할 때만 학과까지 붙여 식별한다."""
+    groups = {}
+    if level == "high":
+        for row in rows:
+            room = clean_class(row.get("CLASS_NM"))
+            if room and row.get("DDDEP_NM"):
+                groups.setdefault(room, set()).add(department(row))
+
+    def label(row):
+        name = clean_class(row.get("CLASS_NM"))
+        if len(groups.get(name, ())) > 1:
+            return f"{department(row)} {name}" if row.get("DDDEP_NM") else ""
+        return name
+    return label
+
+
 def iso(v):
     return datetime.strptime(str(v), "%Y%m%d").date().isoformat()
 
@@ -198,8 +231,25 @@ def _call(name, query):
         return [], str(e)
 
 
-def _events(rows, grade, level):
-    events, bad = [], 0
+def range_call(name, base, prefix, start, end):
+    """31일 이하의 겹치지 않는 조회로 나눈다. 제한·장애 시 남은 기간을 결측으로 남긴다."""
+    if not 0 <= (end-start).days < 366:
+        raise ValueError("한 번에 1~366일까지 조회할 수 있습니다.")
+    rows, cursor = [], start
+    while cursor <= end:
+        last = min(end, cursor + timedelta(days=30))
+        query = {**base, prefix+"_FROM_YMD":cursor.strftime("%Y%m%d"), prefix+"_TO_YMD":last.strftime("%Y%m%d")}
+        batch, status = _call(name, query)
+        if status not in ("ok", "empty"):
+            missing = dict(start=cursor.isoformat(), end=end.isoformat(), reason=status)
+            return rows, "partial" if cursor > start else status, missing
+        rows.extend(batch)
+        cursor = last + timedelta(days=1)
+    return rows, "ok" if rows else "empty", None
+
+
+def _events(rows, grade, level, excluded=None):
+    events, bad, seen = [], 0, set()
     for r in rows:
         try:
             title = str(r.get("EVENT_NM") or "").strip()
@@ -210,26 +260,65 @@ def _events(rows, grade, level):
             # 모두 N이거나, 해당 학년 값이 비어 있으면 자료만으로 대상에서 제외할 수 없다.
             applies = ("yes" if grade in grades else
                        "no" if grades and flags[grade - 1] == "N" else "unknown")
-            events.append(dict(day=iso(r["AA_YMD"]), title=title, grades=grades, applies=applies,
-                               kind=str(r.get("SBTR_DD_SC_NM") or ""), source="NEIS",
-                               note=str(r.get("EVENT_CNTNT") or "").strip()))
+            event = dict(day=iso(r["AA_YMD"]), title=title, grades=grades, applies=applies,
+                         kind=str(r.get("SBTR_DD_SC_NM") or ""), source="NEIS",
+                         note=str(r.get("EVENT_CNTNT") or "").strip())
+            key = event["day"], title, tuple(flags), event["kind"], event["note"]
+            if key not in seen:
+                events.append(event)
+                seen.add(key)
         except (KeyError, TypeError, ValueError):
             bad += 1
+            if excluded is not None:
+                excluded.append(dict(day=_safe_day(r.get("AA_YMD")), room="", period=None,
+                                     reason="학사일정 날짜 또는 행사명 누락", impact="행사와 겹친 시간표를 확인하기 어렵습니다."))
     return sorted(events, key=lambda e: (e["day"], e["title"])), bad
 
 
+def _safe_day(raw):
+    try:
+        return iso(raw)
+    except (ValueError, TypeError):
+        return ""
+
+
 def _cached(key, fresh, factory):
+    """캐시는 나이스 공개 응답에 한정한다. 같은 조회가 동시에 들어오면 한 번만 실행한다."""
     with LOCK:
         prev = _CACHE.get(key)
         if not fresh and prev and time.monotonic() - prev[0] < 600:
             return prev[1]
-    doc = factory()
-    if all(x["status"] in ("ok", "empty") for x in doc["sources"].values()):
+        pending = _IN_FLIGHT.get(key)
+        if pending is None:
+            request = _IN_FLIGHT[key] = Future()
+    if pending is not None:
+        return pending.result()
+    try:
+        doc = factory()
+        statuses = {x["status"] for x in doc["sources"].values()}
+        if statuses <= {"ok", "empty"}:
+            with LOCK:
+                while len(_CACHE) >= 48:
+                    _CACHE.pop(next(iter(_CACHE)))
+                _CACHE[key] = (time.monotonic(), doc)
+        elif (key[0] == "window" and prev and time.monotonic() - prev[0] < 86400
+              and statuses <= {"network", "busy", "upstream", "api", "unavailable", "ok", "empty"}
+              and doc["sources"][TIMETABLE[doc["level"]]]["status"] not in ("ok", "empty")):
+            # 빈 목록(정상 응답)을 과거 일정으로 대체하지 않고, 서로 다른 시점의 자료를 섞지 않는다.
+            old = prev[1]
+            doc = {**old, "stale":True, "failed_at":doc["fetched"],
+                   "sources": {api:{**v, "status":"stale", "retry_status":doc["sources"][api]["status"]}
+                               for api,v in old["sources"].items()}}
+            with LOCK:
+                _CACHE[key] = (prev[0], doc)
+        request.set_result(doc)
+        return doc
+    except Exception as exc:
+        request.set_exception(exc)
+        raise
+    finally:
         with LOCK:
-            while len(_CACHE) >= 64:
-                _CACHE.pop(next(iter(_CACHE)))
-            _CACHE[key] = (time.monotonic(), doc)
-    return doc
+            _IN_FLIGHT.pop(key, None)
 
 
 def month_schedule(level, school_id, grade, month, fresh=False):
@@ -242,11 +331,13 @@ def month_schedule(level, school_id, grade, month, fresh=False):
         rows, status = _call("SchoolSchedule", {
             "ATPT_OFCDC_SC_CODE": school["office"], "SD_SCHUL_CODE": school["code"],
             "AA_FROM_YMD": start.strftime("%Y%m%d"), "AA_TO_YMD": end.strftime("%Y%m%d")})
-        events, bad = _events(rows, grade, level)
+        excluded = []
+        events, bad = _events(rows, grade, level, excluded)
         meta = dict(status=status, rows=len(rows), invalid=bad,
+                    duplicates=len(rows)-bad-len(events),
                     loaded=max((str(x.get("LOAD_DTM") or "") for x in rows), default=""))
         return dict(level=level, school=school, grade=grade, month=month, events=events,
-                    fetched=now(), sources={"SchoolSchedule": meta})
+                    fetched=now(), excluded=excluded, sources={"SchoolSchedule": meta})
 
     return _cached(("month", level, school_id, grade, month), fresh, read)
 
@@ -254,65 +345,68 @@ def month_schedule(level, school_id, grade, month, fresh=False):
 def _window(school, grade, start, end, level="middle"):
     timetable = TIMETABLE[level]
     base = {"ATPT_OFCDC_SC_CODE": school["office"], "SD_SCHUL_CODE": school["code"]}
-    dates = tuple(d.strftime("%Y%m%d") for d in (start, end))
-    jobs = {"classInfo": dict(**base, AY=academic(start), GRADE=str(grade)),
-            "SchoolSchedule": dict(**base, AA_FROM_YMD=dates[0], AA_TO_YMD=dates[1]),
-            timetable: dict(**base, GRADE=str(grade), TI_FROM_YMD=dates[0], TI_TO_YMD=dates[1])}
+    jobs = {"classInfo": lambda: (*_call("classInfo", dict(**base, AY=academic(start), GRADE=str(grade))), None),
+            "SchoolSchedule": lambda: range_call("SchoolSchedule", base, "AA", start, end),
+            timetable: lambda: range_call(timetable, dict(**base, GRADE=str(grade)), "TI", start, end)}
     if sys.platform == "emscripten":
         # The browser worker already runs separately from the UI.
-        data = {api: _call(api, fields) for api, fields in jobs.items()}
+        data = {api: job() for api, job in jobs.items()}
     else:
         with ThreadPoolExecutor(max_workers=3) as pool:
-            fut = {api: pool.submit(_call, api, fields) for api, fields in jobs.items()}
+            fut = {api: pool.submit(job) for api, job in jobs.items()}
             data = {api: f.result() for api, f in fut.items()}
-    # 같은 반 번호를 여러 학과가 공유할 때 학과까지 포함해 구분한다.
-    def department(row):
-        return " ".join(str(row.get(k) or "").strip() for k in ("DDDEP_NM", "DGHT_CRSE_SC_NM")).strip()
-
-    groups = {}
-    if level == "high":
-        for row in data["classInfo"][0] + data[timetable][0]:
-            base_room = clean_class(row.get("CLASS_NM"))
-            if base_room and row.get("DDDEP_NM"):
-                groups.setdefault(base_room, set()).add(department(row))
-
-    def class_label(row):
-        label = clean_class(row.get("CLASS_NM"))
-        if len(groups.get(label, ())) > 1:
-            return f"{department(row)} {label}" if row.get("DDDEP_NM") else ""
-        return label
-
-    unassigned = []
+    class_label = class_labeler(level, data["classInfo"][0] + data[timetable][0])
+    unassigned, excluded, seen = [], [], set()
     classes = {class_label(r) for r in data["classInfo"][0]}
     declared = sorted(classes - {""})
-    lessons, invalid = [], {timetable: 0}
+    lessons, invalid = [], {timetable: 0, "classInfo":sum(not class_label(r) for r in data["classInfo"][0])}
+    duplicates = {timetable:0}
     for r in data[timetable][0]:
         room, subject = class_label(r), str(r.get("ITRT_CNTNT") or "").strip()
-        try:
-            period = int(r.get("PERIO") or 0)
-            if level == "high" and not room and subject and 1 <= period <= 30:
-                unassigned.append(dict(day=iso(r["ALL_TI_YMD"]), period=period, subject=subject,
-                                       location=clean_class(r.get("CLRM_NM")) or "미정", course=department(r)))
-                continue
-            if not (room and subject and 1 <= period <= 30):
-                raise ValueError
-            lessons.append(dict(day=iso(r["ALL_TI_YMD"]), room=room, period=period, subject=subject,
-                                course=str(r.get("DGHT_CRSE_SC_NM") or ""), source="NEIS"))
-            classes.add(room)
-        except (KeyError, TypeError, ValueError):
+        day, code = _safe_day(r.get("ALL_TI_YMD")), clean_class(r.get("PERIO"))
+        period = int(code) if re.fullmatch(r"[0-9]{1,2}",code) else 0
+        if level == "high" and not room and day and subject and 1 <= period <= 30:
+            unassigned.append(dict(day=day, period=period, subject=subject,
+                                   location=clean_class(r.get("CLRM_NM")) or "미정", course=department(r)))
+            continue
+        missing = [name for name, valid in (("날짜",day),("학급",room),("교시",1 <= period <= 30),
+                                            ("수업 과목",subject)) if not valid]
+        if missing:
             invalid[timetable] += 1
-    events, invalid["SchoolSchedule"] = _events(data["SchoolSchedule"][0], grade, level)
+            excluded.append(dict(day=day, room=room, period=period or None,
+                                 reason="·".join(missing)+" 정보가 없거나 올바르지 않아요.",
+                                 impact="반별 수업 기회와 공문 회수일 계산에서 제외했어요. 실제 수업을 확인한 뒤 보완하세요."))
+            continue
+        key = day,room,period,subject,department(r)
+        if key in seen:
+            duplicates[timetable] += 1
+            continue
+        seen.add(key)
+        lessons.append(dict(day=day, room=room, period=period, subject=subject,
+                            course=str(r.get("DGHT_CRSE_SC_NM") or ""), source="NEIS"))
+        classes.add(room)
+    events, invalid["SchoolSchedule"] = _events(data["SchoolSchedule"][0], grade, level, excluded)
+    duplicates["SchoolSchedule"] = len(data["SchoolSchedule"][0])-len(events)-invalid["SchoolSchedule"]
     sources = {name: {"status": code, "rows": len(rows), "invalid": invalid.get(name, 0),
+                      "duplicates":duplicates.get(name,0), "missing":missing,
                       "loaded": max((str(x.get("LOAD_DTM") or "") for x in rows), default="")}
-               for name, (rows, code) in data.items()}
+               for name, (rows, code, missing) in data.items()}
+    # 학교마다 2학기 시작일이 다르므로 공개 시간표에서 확인되는 경계를 사용한다.
+    terms = {}
+    for row in data[timetable][0]:
+        sem, day = str(row.get("SEM")), _safe_day(row.get("ALL_TI_YMD"))
+        if sem in ("1","2") and day and row.get("ITRT_CNTNT"):
+            dates = terms.setdefault(sem,dict(first=day,last=day))
+            dates.update(first=min(day,dates["first"]),last=max(day,dates["last"]))
     return dict(level=level, school=school, grade=grade, start=start.isoformat(), end=end.isoformat(),
                 lessons=lessons, events=events, classes=sorted(classes - {""}), declared=declared,
+                year=academic(start), semesters=sorted(terms), terms=terms, excluded=excluded,
                 sources=sources, fetched=now(), mode="neis", **({"unassigned":unassigned} if level=="high" else {}))
 
 
 def window(school_id, grade, start: date, end: date, fresh=False, level="middle"):
-    if not 0 <= (end - start).days <= 30:
-        raise ValueError("1~31일의 조회 기간을 선택하세요.")
+    if not 0 <= (end - start).days < 366:
+        raise ValueError("1~366일의 조회 기간을 선택하세요.")
     if academic(start) != academic(end):
         raise ValueError("학년과 반이 바뀌는 3월 1일을 기준으로 학년도를 나누어 조회하세요.")
     school = checked_school(level, school_id, grade)

@@ -78,5 +78,5 @@ window.publicHub=(()=>{
     document.querySelector(".lobby-brand").append(badge);
     refresh();
   },{once:true});
-  return {call,status,readyForAI};
+  return {call,status,readyForAI,cancel:reset};
 })();

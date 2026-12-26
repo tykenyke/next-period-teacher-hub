@@ -1,0 +1,30 @@
+.prgOpen{width:100%;padding:10px 12px;margin:0 0 12px;justify-content:flex-start;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--green)}
+.prgOpen span{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500}
+.prgOpen svg{width:17px;height:17px}
+.prg{margin:20px 0;padding-block:18px;border-block:1px solid var(--line);container-type:inline-size}
+.prg h3{font-size:16px;margin:0}
+.prgRow{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.prgFilters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));align-items:end;margin:12px 0}
+.prg label,.prgDialog label{display:grid;gap:4px;font-size:13px;font-weight:600;min-width:0}
+.prgDialog label+label{margin-top:8px}
+.prgFilters input,.prgFilters select,.prgDialog input{min-width:0;font-size:14px;padding:9px;min-height:42px;width:100%}
+.prg p,.prgDialog p,.prg details{font-size:13px;color:var(--muted);line-height:1.6;margin:6px 0}
+.prgList{margin:8px 0}
+.prgItem{padding:8px 0 4px}
+.prgItem+.prgItem{border-top:1px solid var(--line)}
+.prgItem span{margin-left:auto;font-size:13px}
+.prgMeter{height:8px;border-radius:20px;overflow:hidden;background:var(--soft);margin-block:5px}
+.prgMeter i{display:block;height:100%;border-radius:inherit;background:var(--green)}
+.prg .prgNote,.prgDialog .prgNote{background:var(--soft);border-radius:12px;padding:12px 15px;color:var(--ink);font-size:13px;margin:12px 0}
+.prg .prgWarn,.prgDialog .prgWarn{color:var(--gold);font-weight:600}
+.prg summary{cursor:pointer;margin-bottom:8px}
+.prgDialog .btn,.prg .lite,.prgDialog .lite{min-height:38px}
+#prgGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));margin:18px 0;padding:14px 0;border-block:1px solid var(--line)}
+#prgGrid>div{display:flex;gap:5px;flex-direction:column;text-align:center;font-size:13px}
+#prgGrid button{border-radius:8px;padding:7px 5px;background:var(--soft);font-size:12px;min-height:38px;border:1px solid transparent;cursor:grab;line-height:1.4}
+#prgGrid button.prgClass{background:var(--mint);color:var(--basil)}
+#prgGrid button.prgHeld{background:var(--warn);color:var(--gold)}
+#prgGrid button:hover,#prgGrid button[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+#prgDiff{margin-top:12px}
+@container (max-width:450px){.prgFilters{grid-template-columns:1fr 1fr}.prgFilters label:first-child{grid-column:1/-1}.prgItem span{font-size:12px}}
+@media print{.prg .lite,.prg details,.prgFilters,.prgOpen{display:none}.prgItem{break-inside:avoid}.prgMeter{print-color-adjust:exact}}

@@ -15,7 +15,7 @@ const snap=process.env.HUB_SCREEN_DIR;
   const next=async page=>{await p.click('[data-page="'+page+'"]');await p.waitForSelector(".stats")};
   const check=async (css,q)=>assert.ok((await p.innerText(css)).includes(q),css+" missing "+q);
   await p.goto("http://127.0.0.1:8765/");
-  await p.click("#chooseMiddle");
+  await p.click("#chooseMiddle");await next("plan");
   await p.waitForSelector(".stats");await p.evaluate(()=>document.fonts.ready);
   await check(".stats","6차시");await check("#sourceLabel","예시");
   await snapTo("home");checked.push("initial");

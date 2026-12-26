@@ -6,7 +6,7 @@ self.publicSchoolPage = (name, params, page) => {
   try {
     request.open("GET", "/api/neis/" + name + "?" + query, false);
     request.send();
-    return request.status === 200 ? request.responseText : '{"error":"api"}';
+    return request.responseText.startsWith("{") ? request.responseText : '{"error":"api"}';
   } catch { return ""; }
 };
 self.publicDraft = body => {

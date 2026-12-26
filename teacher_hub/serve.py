@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import neis
-from school import CalendarRequest, Form, Level, Task, build
+from school import RosterRequest, roster, CalendarRequest, Form, Level, Task, build
 from services import run
 from worksheets import WorksheetRequest, generate
 from exams import ExamRequest, generate_exam
@@ -85,6 +85,11 @@ def refresh(level: Level = "middle"):
         return neis.refresh_registry(level)
     except (neis.NeisError, OSError):
         return problem("나이스에서 목록을 갱신하지 못했습니다. 기존 목록이나 직접 입력을 이용하세요.",503)
+
+
+@app.post("/api/roster")
+def room_list(p: RosterRequest, fresh: bool = False):
+    return roster(p, fresh=fresh)
 
 
 @app.post("/api/calendar")

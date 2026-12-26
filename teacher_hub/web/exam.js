@@ -23,7 +23,7 @@ const examView=(()=>{
   const h=v.layout||{};
   return `<div id="examExamples"><span id="paperStyle"></span><button type="button" id="exampleFill">과목 예시 채우기</button></div>
    <div id="examHeader">
-   ${field("examName","시험명",`<input id="examName" maxlength="36" required value="${esc(h.name??(level==="elementary"?"단원평가":"1학기 중간고사"))}">`)}
+   ${field("examName","시험명",`<input id="examName" list="examNames" maxlength="36" required value="${esc(h.name??(level==="elementary"?"단원평가":"1학기 중간고사"))}"><datalist id="examNames">${opts(["단원평가","수행평가","1학기 중간고사","1학기 기말고사","2학기 중간고사","2학기 기말고사"],"")}</datalist>`)}
    <details class="exam-meta"><summary id="metaSummary"></summary>
     <div class="split">
      ${field("examTheme","머리말 양식",`<select id="examTheme">${opts(["영역형","학교 시험형"],h.theme||"영역형")}</select>`)}
@@ -40,6 +40,7 @@ const examView=(()=>{
    ${amount("choiceCount","선택형",v.choice_count??6)}${amount("shortCount","단답형",v.short_count??1)}
    ${field("longCount","서술형",'<output id="longCount"></output>')}</div>
    <div id="examPoints"></div>
+   ${paperTools.typeOptions(v.layout||{},field)}
    <details class="ws-help"><summary>출제 방법과 기본 예시 범위</summary>
     <p>AI는 입력한 단원과 주요 내용으로 출제합니다. 기본 출제는 수학 계산과 등차수열, 과학 실험, 사회 인구 자료, 국어와 영어 지문 예시(행사 안내문 포함)를 지원합니다. 그 외 과목은 서술형으로 만들거나, ‘용어:뜻’을 한 줄에 하나씩 5쌍 이상 입력하세요. 문항 수가 용어 수를 넘으면 짝 찾기와 복습 문제도 만듭니다.</p>
     <p>직접 출제하면 빈 문항에 지문, 표, 사진과 선택지를 넣을 수 있습니다. 시험명과 인쇄 정보, 첨부한 그림은 AI에 전송하지 않습니다.</p>
@@ -48,7 +49,8 @@ const examView=(()=>{
  function subject(){return $("subject").value==="직접 입력"?$("customSubject").value.trim():$("subject").value}
  function layout(){
   return {name:$("examName").value.trim(),theme:$("examTheme").value,period:$("examPeriod").value,
-   date:$("examDate").value,school:$("examSchool").value.trim(),minutes:Number($("examMinutes").value)};
+   date:$("examDate").value,school:$("examSchool").value.trim(),minutes:Number($("examMinutes").value),
+   ...paperTools.typeValues()};
  }
  function read(){
   return {subject:subject(),choice_count:Number($("choiceCount").value),short_count:Number($("shortCount").value),layout:layout()};
@@ -60,9 +62,9 @@ const examView=(()=>{
  function hint(){
   const v=read(),n=Number($("count").value),rest=n-v.choice_count-v.short_count;
   $("longCount").textContent=rest>=0?rest:"–";
-  $("paperStyle").textContent=label[style(v.subject)]+" · 2단";
+  $("paperStyle").textContent=label[style(v.subject)];
   $("exampleFill").hidden=!example(v.subject,Number($("sheetGrade").value))[0];
-  $("examPoints").textContent="5지선다형 · 나머지는 서술형 · 총 100점 자동 배점";
+  $("examPoints").textContent=paperTools.typeHint(v);
   headingHint();
  }
  function fill(){
@@ -86,7 +88,7 @@ const examView=(()=>{
    e.stopPropagation();headingHint();
    if(result?.sheets){
     result.settings.layout=layout();
-    worksheetView.render();
+    worksheetView.render();paperTools.changed();
    }
   };
   const button=document.createElement("button");
@@ -100,7 +102,7 @@ const examView=(()=>{
   $("shortCount").value=Math.min(Number($("shortCount").value),n-Number($("choiceCount").value));
  }
  function manual(){
-  const v=worksheetView.read();
+  const v=formValues();
   for(const input of $("fields").querySelectorAll("input:enabled,select"))if(!input.reportValidity())return;
   if(!v.unit.trim()){$("unit").reportValidity();return}
   if(!v.content.trim())v.content=v.unit;
@@ -117,30 +119,33 @@ const examView=(()=>{
   dirty();forms.exam=v;
   forms.examDraft={ai:"manual",settings:{...v,level,style:style(v.subject)},sheets};
   showResult(forms.examDraft);
+  Support.pane("result");
+  paperTools.changed();
   if(window.innerWidth<796)document.querySelector(".result").scrollIntoView({block:"start"});
  }
  function head(s,n,teacher){
   const h=s.layout,area=s.style==="과학"?"과학탐구":s.style==="사회"?"사회탐구":s.subject;
   const title=teacher?esc(s.subject)+" 정답 · 해설":esc(area)+" 영역";
-  const school=esc([h.school,h.date?.replaceAll("-","."),h.name].filter(Boolean).join("  ·  "));
-  const summary=`선택형 ${s.choice_count}  단답형 ${s.short_count}  서술형 ${s.count-s.choice_count-s.short_count}`;
+  const school=esc([h.school,h.date?.replaceAll("-","."),h.name,s.variant+"형"].filter(Boolean).join("  ·  "));
+  const summary=esc(s.summary);
   const time=esc((h.period==="표시 안 함"?"":h.period+"  ·  ")+h.minutes+"분");
-  const identity=teacher?"교사용  ·  총 100점":"반 ______  번호 ______  이름 ______________";
+  const identity=teacher?"교사용  ·  총 "+s.total+"점":"반 ______  번호 ______  이름 ______________";
   const sample=esc(LEVELS[s.level].title+" "+s.grade+"학년");
   if(h.theme==="학교 시험형"){
    return `<div class="ex-school"><div class="ex-banner">${school}</div>
     <div class="ex-gridhead"><b>${sample}</b><strong>${esc(s.subject)}${teacher?" 정답·해설":""}</strong><b>${time}</b>
-     <span>${mathText(s.unit)}</span><span>${summary}</span><span>총 ${s.count}문항 · 100점</span>
+     <span>${mathText(s.unit)}</span><span>${summary}</span><span>총 ${s.count}문항 · ${s.total}점</span>
     </div><div class="ex-id"><span>${identity}</span><span>${teacher?"채점용":"점수 __________"}</span></div></div>`;
   }
   return `<div class="ex-domain"><div class="ex-name">${school}</div>
    <div class="ex-title"><span>${time}</span><h3>${title}</h3><b>${n+1}</b></div>
    <div class="ex-line"><span>${sample}　${mathText(s.unit)}</span><span>${identity}</span></div>
-   <div class="ex-line"><span>${summary}</span><span>총 ${s.count}문항　100점</span></div></div>`;
+   <div class="ex-line"><span>${summary}</span><span>총 ${s.count}문항　${s.total}점</span></div></div>`;
  }
  function graph(g){
-  if(!g)return "";
+  if(!g||typeof g!=="object")return "";
   if(g.type==="line"){
+   if(![g.a,g.b].every(Number.isFinite))return "";
    const high=g.a+g.b,low=g.b,scale=79/Math.max(1,Math.abs(high),Math.abs(low));
    const y0=high<0?16:low<0?58:99;
    const factor=Math.min(scale,40/Math.abs(high||1),40/Math.abs(low||1));
@@ -153,7 +158,8 @@ const examView=(()=>{
     <text x="53" y="${y0+12}">O</text><text x="229" y="${y0+4}">x</text><text x="49" y="10">y</text>
     <text x="14" y="${y(0)+3}">(0, ${low})</text><text x="173" y="${y(1)+4}">(1, ${high})</text></svg>`;
   }
-  const unit=72/Math.max(...g.values);
+  if(!Array.isArray(g.values)||!Array.isArray(g.labels)||g.values.length!==g.labels.length||!g.values.every(Number.isFinite))return "";
+  const unit=72/Math.max(1,...g.values);
   return `<svg class="ex-graph" viewBox="0 0 240 120" role="img" aria-label="${esc(g.labels.map((t,i)=>t+" "+g.values[i]).join(", "))}">
    <path d="M12 10V97H230" stroke="#111" fill="none"/>
    ${g.values.map((v,i)=>`<rect x="${33+i*70}" y="${97-unit*v}" width="36" height="${unit*v}" fill="${["#c9d9e0","#91acb9","#577985"][i]}" stroke="#283d42"/>
@@ -174,7 +180,7 @@ const examView=(()=>{
    }
   }
   if(table)html+="</table>";
-  const fig=q.photo?`<img class="ex-photo" src="${esc(q.photo)}" alt="문항 자료">`:graph(q.graphic);
+  const fig=paperTools.validPhoto(q.photo)?`<img class="ex-photo" src="${esc(q.photo)}" alt="${esc(q.alt||"문항 자료")}">`:graph(q.graphic);
   if(!fig&&!html)return "";
   const name={국어:"지문",영어:"Reading",과학:"탐구 자료",사회:"자료",수학:"",일반:"제시 자료"}[s.style];
   return `<div class="ex-source">${name?`<b>${name}</b>`:""}${html}${fig}</div>`;
@@ -182,9 +188,9 @@ const examView=(()=>{
  function item(q,s,teacher){
   const num=`<b class="ex-number">${q.number}.</b>`;
   const pts=`<small>[${q.points}점]</small>`;
-  const edit=`<button type="button" data-edit="${q.number}" aria-label="${q.number}번 문항 수정">수정</button>`;
-  if(teacher)return `<section class="ex-item ex-key">${edit}<div>${num} ${q.kind} ${pts}</div>
-    <strong>${q.choices.length&&q.answer?circles[Number(q.answer)-1]:mathText(q.answer||"미입력")}</strong><div>${mathText(q.explanation)}</div></section>`;
+  const edit=s.variant==="B"?"":`<button type="button" data-edit="${q.number}" aria-label="${q.number}번 문항 수정">수정</button>`;
+  if(teacher)return `<section class="ex-item ex-key">${edit}<div>${num} ${esc(q.kind)} ${pts}</div>
+    <strong>${mathText(paperTools.key(q)||"미입력")}</strong><div>${mathText(q.explanation)}</div>${paperTools.notes(q)}</section>`;
   const prompt=`<div class="ex-stem">${num} ${mathText(q.question)} ${pts}</div>`;
   const source=material(q,s);
   const before=source&&["국어","영어"].includes(s.style);
@@ -196,31 +202,41 @@ const examView=(()=>{
   return `<section class="ex-item">${edit}${before?num+(s.style==="국어"?" 다음 글을 읽고 물음에 답하시오.":" 다음 자료를 읽고 물음에 답하시오.")+source+`<div class="ex-stem">${mathText(q.question)} ${pts}</div>`:prompt+source}${view}${answer}</section>`;
  }
  function paper(s,items,n,teacher){
-  const mid=Math.ceil(items.length/2);
+  const mid=paperTools.format(n).columns===1?items.length:Math.ceil(items.length/2);
   const cols=[items.slice(0,mid),items.slice(mid)].filter(c=>c.length);
-  return `<div class="exam-frame"><article class="ws-paper exam-paper ${s.layout.theme==="학교 시험형"?"school":""}" aria-label="${teacher?"교사용 정답·해설":"학생용 시험지"} ${n+1}쪽">
+  return `<div class="exam-frame"><article style="${paperTools.style(n)}" class="ws-paper exam-paper ${s.layout.theme==="학교 시험형"?"school":""}" aria-label="${teacher?"교사용 정답·해설":"학생용 시험지"} ${n+1}쪽">
    ${head(s,n,teacher)}
    <div class="ex-body">${cols.map(c=>`<div class="ex-col">${c.map(q=>item(q,s,teacher)).join("")}</div>`).join("")}</div>
    <div class="ex-foot"><span>${esc(s.subject)}　${s.grade}학년</span><b><i>${n+1}</i><i>${s.pages}</i></b><span>${n+1===s.pages?"끝":"다음 쪽에 계속"}</span></div>
    </article></div>`;
  }
  function plain(s,sheets,teacher){
-  return sheets.map((qs,i)=>[s.layout.name+" · "+s.subject+" "+s.grade+"학년 · "+(teacher?"정답·해설":"시험지")+" "+(i+1)+" / "+s.pages,
-   ...qs.map(q=>[q.number+". ["+q.points+"점] "+(teacher?(q.answer||"미입력"):q.question),
-   ...(teacher?[q.explanation]:[q.material,q.photo||q.graphic?"[그림은 PDF 참조]":"",...q.statements.map((t,j)=>letters[j]+". "+t),...q.choices.map((t,j)=>circles[j]+" "+t)])].filter(Boolean).join("\n"))].join("\n\n")).join("\n\f\n");
+  return sheets.map((qs,i)=>[[s.layout.school,s.layout.name,s.variant+"형",s.subject+" "+s.grade+"학년",teacher?"정답·해설":"시험지",s.total+"점",(i+1)+" / "+s.pages].filter(Boolean).join(" · "),
+   ...qs.map(q=>[q.number+". ["+q.points+"점] "+(teacher?(paperTools.key(q)||"미입력"):q.question),
+   ...(teacher?[q.explanation,q.objective,q.rubric]:[q.material,q.photo||q.graphic?"[그림은 PDF 참조]":"",...q.statements.map((t,j)=>letters[j]+". "+t),...q.choices.map((t,j)=>circles[j]+" "+t)])].filter(Boolean).join("\n"))].join("\n\n")).join("\n\f\n");
  }
  function edit(q,render){
   const multiple=!!q.choices.length;
   const box=(id,title,text,max,rows=2)=>`<div class="field"><label for="ex-${id}">${title}</label><textarea id="ex-${id}" maxlength="${max}" rows="${rows}">${esc(text)}</textarea></div>`;
   openModal(q.number+"번 문항 수정 · "+q.kind,`<form id="editItem" class="exam-edit">
+   <div class="field"><label for="ex-points">배점</label><input type="number" id="ex-points" min="0.000001" max="10000" step="any" required value="${q.points}"></div>
    ${box("question","문제",q.question,240)}
    ${box("material","지문·자료 <small>표는 열을 | 기호로, 행을 줄바꿈으로 구분하세요.</small>",q.material,1200,4)}
-   <div class="field"><label for="ex-photo">그림·사진 <small>PNG, JPG, WebP · 최대 4MB · 이 탭에만 보관</small></label><input type="file" id="ex-photo" accept="image/png,image/jpeg,image/webp">
+   <div class="field"><label for="ex-photo">그림·사진 <small>PNG, JPG, WebP · 최대 4MB · 인물 사진은 피하세요.</small></label><input type="file" id="ex-photo" accept="image/png,image/jpeg,image/webp">
    <div id="ex-figure"></div><button class="subtle" type="button" id="ex-remove">그림 지우기</button></div>
+   <label for="ex-alt">그림 대체 설명</label><input id="ex-alt" maxlength="160" value="${esc(q.alt||"")}">
+   <details class="pt-details"><summary>그래프 · 수식 입력</summary>
+    <label for="ex-bars">막대그래프 자료 (항목 3개)</label>
+    <input id="ex-bars" placeholder="봄 12, 여름 23, 가을 16" maxlength="90">
+    <button type="button" class="btn neutral" id="ex-graph">그래프 적용</button>
+    <p>분자는 위에, 분모는 아래에 표시합니다. 입력 예시 <code>1/2</code> → ${mathText("1/2")}　<code>(a+b)/(c+d)</code> → ${mathText("(a+b)/(c+d)")}<br>그림과 그래프 중 하나를 넣을 수 있습니다.</p>
+   </details>
    ${box("statements","보기 <small>선택 사항 · 한 줄에 한 문장, 최대 5줄</small>",q.statements.join("\n"),650)}
-   ${multiple?q.choices.map((c,i)=>`<div class="ex-choice"><label for="choice${i}">${circles[i]}</label><input id="choice${i}" maxlength="160" required value="${esc(c)}"></div>`).join(""):""}
-   ${multiple?`<div class="field"><label for="ex-answer">정답</label><select id="ex-answer" required><option value="">정답 선택</option>${opts([1,2,3,4,5],q.answer,i=>circles[i-1])}</select></div>`:box("answer","정답 또는 모범 답안",q.answer,320)}
+   ${multiple?q.choices.map((c,i)=>`<div class="ex-choice"><label for="choice${i}">${circles[i]}</label><input id="choice${i}" maxlength="160" required value="${esc(c)}" ${q.kind==="OX"?"readonly":""}>${q.kind==="선택형"&&i?`<button type="button" class="btn neutral" data-swap="${i}" aria-label="${i+1}번째 선택지를 위로">↑</button>`:""}</div>`).join(""):""}
+   ${multiple?`<div class="field"><label for="ex-answer">정답</label><select id="ex-answer" required><option value="">정답 선택</option>${opts(q.choices.map((_,i)=>i+1),q.answer,i=>circles[i-1])}</select></div>`:box("answer","정답 또는 모범 답안",q.answer,320)}
    ${box("explanation","해설 또는 채점 기준",q.explanation,320,3)}
+   ${box("objective","출제 의도",q.objective,200)}
+   ${box("rubric","채점 기준 · 부분 점수",q.rubric,320)}
    <div id="mathPreview"></div><p id="ex-error" role="alert"></p><div class="flex"><button type="button" class="btn neutral" id="cancelEdit">취소</button><button id="applyExam" class="btn primary">수정 적용</button></div></form>`,true);
   const formulaPreview=()=>{
    const sample=Array.from($("editItem").querySelectorAll("textarea,input:not([type=file])")).map(node=>mathText(node.value)).filter(t=>t.includes("math-frac"));
@@ -228,7 +244,14 @@ const examView=(()=>{
    $("mathPreview").innerHTML=sample.map(t=>"<div>"+t+"</div>").join("");
   };
   $("editItem").oninput=formulaPreview;formulaPreview();
-  let photo=q.photo,graphic=q.graphic;
+  $("editItem").querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{
+   const i=Number(b.dataset.swap),a=$("choice"+(i-1)),d=$("choice"+i),answer=$("ex-answer");
+   [a.value,d.value]=[d.value,a.value];
+   if(+answer.value===i+1)answer.value=String(i);
+   else if(+answer.value===i)answer.value=String(i+1);
+   a.focus();formulaPreview();
+  });
+  let photo=paperTools.validPhoto(q.photo)?q.photo:null,graphic=q.graphic;
   const preview=()=>{
    $("ex-figure").innerHTML=photo?`<img class="ex-photo" alt="문항 그림" src="${esc(photo)}">`:graph(graphic);
    $("ex-remove").hidden=!(photo||graphic);
@@ -236,6 +259,14 @@ const examView=(()=>{
   preview();
   $("ex-remove").onclick=()=>{photo=null;graphic=null;$("ex-photo").value="";preview()};
   const error=$("ex-error"),save=$("applyExam");
+  $("ex-graph").onclick=()=>{
+   const pairs=$("ex-bars").value.split(",").map(t=>t.trim().match(/^(.{1,6})\s+(\d{1,5}(?:\.\d{1,2})?)$/));
+   if(pairs.length!==3||pairs.some(p=>!p)||new Set(pairs.map(p=>p[1])).size!==3){
+    error.textContent="서로 다른 이름과 0 이상의 수를 세 쌍 적어 주세요. 예) 봄 12, 여름 23, 가을 16";return;
+   }
+   photo=null;graphic={type:"bar",labels:pairs.map(p=>p[1]),values:pairs.map(p=>+p[2])};
+   $("ex-photo").value="";error.textContent="";preview();
+  };
   $("ex-photo").onchange=async e=>{
    const file=e.target.files[0];if(!file)return;
    error.textContent="";
@@ -247,7 +278,10 @@ const examView=(()=>{
     const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
     const img=new Image();img.src=data;await img.decode();
     if(!save.isConnected)return;
-    photo=data;graphic=null;preview();
+    const canvas=document.createElement("canvas"),ratio=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    photo=canvas.toDataURL("image/webp",.92);graphic=null;preview();
    }catch{error.textContent="그림을 열지 못했습니다."}
    finally{save.disabled=false}
   };
@@ -262,7 +296,8 @@ const examView=(()=>{
     error.textContent="보기는 다섯 줄까지, 선택지는 모두 서로 다르게 입력하세요.";return;
    }
    Object.assign(q,{question:value("question"),material:value("material"),explanation:value("explanation"),
-    answer:value("answer"),photo,graphic,choices,statements});
+    answer:value("answer"),photo,graphic,choices,statements,alt:value("alt"),points:+value("points"),
+    objective:value("objective"),rubric:value("rubric"),modified:true,verified:false});
    $("modal").close();render();
   };
  }
@@ -276,9 +311,10 @@ const examView=(()=>{
   const stack=document.querySelector(".ws-stack");
   const frames=Array.from(stack.children);
   const bad=[];
+  stack.classList.add("measuring");
   for(const [i,frame] of frames.entries()){
    const sheet=frame.firstElementChild;
-   let size=level==="elementary"&&result.settings.grade<=2?13:11.5;
+   let size=paperTools.format(i).font||(level==="elementary"&&result.settings.grade<=2?13:11.5);
    while(size>=8.5){
     sheet.style.setProperty("--ex-size",size+"pt");
     if(fits(sheet))break;
@@ -286,6 +322,7 @@ const examView=(()=>{
    }
    if(size<8.5)bad.push(i+1);
   }
+  stack.classList.remove("measuring");
   stack.classList.toggle("overflowing",bad.length>0);
   if(bad.length){
    const note=$("out").querySelector(".ws-note");
@@ -297,6 +334,8 @@ const examView=(()=>{
   const sizeFrames=()=>{
    const w=stack.clientWidth-2*parseFloat(getComputedStyle(stack).paddingLeft);
    if(!w||w<0)return;
+   if(!stack.isConnected||!$("exZoom"))return;
+   stack.classList.toggle("enlarged",expanded);
    $("exZoom").setAttribute("aria-pressed",String(expanded));
    $("exZoom").textContent=expanded?"한 쪽 보기":"확대 보기";
    for(const frame of frames){
@@ -314,5 +353,5 @@ const examView=(()=>{
  function turn(n){
   document.querySelectorAll(".exam-frame").forEach((f,i)=>f.classList.toggle("on",n===i));
  }
- return {style,adjustCounts,defaults,subjectField,headingFields,typeFields,read,hint,bind,paper,plain,edit,fit,fits,turn,leave};
+ return {style,adjustCounts,defaults,subjectField,headingFields,typeFields,read,hint,bind,paper,plain,edit,fit,fits,turn,leave,graph};
 })();

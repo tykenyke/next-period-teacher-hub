@@ -3,6 +3,12 @@
 const $=v=>document.getElementById(v);
 const all=sel=>Array.from(document.querySelectorAll(sel));
 const cards=all('article.sheet'),links=all('#links a'),filters=all('button[data-filter]');
+const selector=document.createElement("div");
+selector.style.cssText="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px";
+selector.innerHTML='<label>학교급 <select aria-label="사례집 학교급" id="caseLevel"><option value="elementary25.html">초등학교</option><option value="cases25.html">중학교</option><option value="high25.html">고등학교</option></select></label><small>공개자료로 업무 과정을 시연한 예시입니다. 실제 학교 도입 여부는 확인하지 않았습니다.</small>';
+($("q").closest("form")||$("q").parentElement).before(selector);
+$("caseLevel").value=location.pathname.split("/").pop();
+$("caseLevel").onchange=e=>{location.href=e.target.value};
 let kind='all',current='',shown=[],timer;
 // 저장된 결과는 수집 당시에 사용한 기능이다. 현재 앱의 학습지 설정으로 연결한다.
 const worksheetFilter=document.querySelector('button[data-filter="concept"]');

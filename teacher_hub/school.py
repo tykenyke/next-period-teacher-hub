@@ -7,6 +7,7 @@ import re
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 import neis
+import meals
 
 SERVICES = {"plan": "반별 진도 조정", "concept": "오개념 재수업", "memo": "공문 마감 관리",
             "notice": "가정통신문 점검", "week": "주간 안내장"}
@@ -17,7 +18,9 @@ HIGH_IMPACT = re.compile(r"지필|고사|(?:차|회|중간|기말)시험|수련|
 CLOSED = re.compile(r"휴업|공휴일|휴교|개교기념휴일|대체휴일|휴무일|방학중")
 STATUS = {"ok":"조회됨", "empty":"등록 내역 없음", "demo":"예시", "manual":"직접 입력",
           "no_key":"키 미설정", "network":"연결 실패", "api":"호출 오류", "mismatch":"응답 불일치",
-          "partial":"누락 감지", "range":"조회량 초과", "format":"형식 확인 필요"}
+          "partial":"일부 기간 누락", "range":"조회량 초과", "format":"형식 확인 필요",
+          "busy":"조회 요청이 많습니다. 잠시 뒤 다시 조회하세요.", "upstream":"나이스 응답 지연",
+          "unavailable":"나이스 연결 설정 필요","stale":"재조회 실패 · 이전 자료 표시 중"}
 
 
 Level = Literal["elementary", "middle", "high"]
@@ -29,6 +32,30 @@ class CalendarRequest(BaseModel):
     school_id: str = Field(min_length=1, max_length=25)
     grade: int = Field(ge=1, le=6)
     month: str = Field(pattern=r"^(?:19|20|21)\d{2}-(?:0[1-9]|1[0-2])$")
+
+
+class RosterRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    level: Level
+    school_id: str = Field(min_length=1, max_length=25)
+    grade: int = Field(ge=1, le=6)
+    start: date
+
+
+def roster(req, fresh=False):
+    """학교 선택 시 시간표 전체를 받지 않고 해당 학년도·학년의 학급만 확인한다."""
+    school = neis.checked_school(req.level, req.school_id, req.grade)
+    year = neis.academic(req.start)
+    def read():
+        rows, status = neis._call("classInfo", {
+            "ATPT_OFCDC_SC_CODE": school["office"], "SD_SCHUL_CODE": school["code"],
+            "AY": year, "GRADE": str(req.grade)})
+        label = neis.class_labeler(req.level, rows)
+        rooms = {label(r) for r in rows} - {""}
+        return dict(classes=sorted(rooms, key=roomkey), year=year, grade=req.grade,
+                    school_id=req.school_id, status=status, fetched=neis.now(),
+                    sources={"classInfo": dict(status=status, rows=len(rows))})
+    return neis._cached(("roster",req.level,req.school_id,req.grade,year), fresh, read)
 
 
 class Form(BaseModel):
@@ -43,11 +70,15 @@ class Form(BaseModel):
     end: date = DEMO_END
     manual_lessons: str = Field("", max_length=75000)
     manual_events: str = Field("", max_length=20000)
+    include_meals: bool = False
 
     @model_validator(mode="after")
     def check(self):
-        if not 0 <= (self.end - self.start).days <= 30:
-            raise ValueError("조회 기간은 1~31일입니다.")
+        days = (self.end - self.start).days + 1
+        if not 1 <= days <= 366:
+            raise ValueError("종료일이 시작일 이후인지 확인하세요. 한 번에 366일까지 조회할 수 있습니다.")
+        if days > 31 and not {"start", "end"} <= self.model_fields_set:
+            raise ValueError("한 달을 넘는 조회는 시작일과 종료일을 모두 선택하세요.")
         if self.grade > neis.MAX_GRADE[self.level]:
             raise ValueError(f"{neis.LEVELS[self.level]}는 1~3학년만 선택할 수 있습니다.")
         if self.mode == "demo":
@@ -65,9 +96,13 @@ class Task(Form):
     scope: list[str] = Field(default_factory=list, max_length=150)
     topic: str = Field("", max_length=1000)
     text: str = Field("", max_length=12000)
-    required: int = Field(4, ge=1, le=50)
+    required: int = Field(4, ge=1, le=1500)
     anchor: date | None = None
     ai: bool = False
+    week_style: Literal["간략형", "표준형", "상세형"] = "표준형"
+    supplies: str = Field("", max_length=3000)
+    homework: str = Field("", max_length=3000)
+    assessment: str = Field("", max_length=3000)
 
 
 def daterange(start, end):
@@ -169,6 +204,14 @@ def _manual(text, n, p, kind):
 def build(p, fresh=False, public=None):
     if p.mode == "neis":
         doc = public if public is not None else neis.window(p.school_id, p.grade, p.start, p.end, fresh, level=p.level)
+        if public is not None and public.get("mode")=="neis" and (
+                public["school"]["id"] and public["school"]["id"] != p.school_id or
+                public.get("level",p.level) != p.level or public["grade"] != p.grade or
+                public.get("start") != p.start.isoformat() or public.get("end") != p.end.isoformat()):
+            raise ValueError("선택한 학교·학년·기간과 다른 자료입니다. 학교를 다시 조회하세요.")
+        if p.include_meals and public is None:
+            meals_data = meals.overview(p, fresh)
+            doc = {**doc,"meals":meals_data["meals"],"sources":{**doc["sources"],**meals_data["sources"]}}
     else:
         doc = _demo(p) if p.mode == "demo" else _blank(p)
     classes = set(doc["classes"])
@@ -210,14 +253,24 @@ def build(p, fresh=False, public=None):
     if repetitions:
         warnings.append(f"요일별 기본 시간표를 {repetitions}교시에 적용했습니다. 휴업·변경 여부를 확인하세요.")
     if p.mode == "neis":
+        if doc.get("stale"):
+            warnings.append("재조회에 실패해 같은 학교와 기간의 마지막 정상 자료를 표시합니다. "
+                            +doc["fetched"][:16].replace("T"," ")+" 기준입니다. 배포 전에 다시 조회하세요.")
         if doc.get("unassigned"):
             warnings.append(f"학급이 지정되지 않은 강의실 수업 {len(doc['unassigned'])}건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.")
         for api, meta in doc["sources"].items():
-            if meta["status"] != "ok":
-                label = {"SchoolSchedule":"학사일정","classInfo":"학급 정보",neis.TIMETABLE[p.level]:"시간표"}[api]
+            label = {"SchoolSchedule":"학사일정","classInfo":"학급 정보",
+                     "mealServiceDietInfo":"급식"}.get(api,"시간표")
+            if meta["status"] not in ("ok","stale"):
                 warnings.append(label + " · " + STATUS.get(meta["status"], "확인 필요"))
-            if meta["invalid"]:
-                warnings.append(f"{api}에서 형식이 불완전한 {meta['invalid']}건을 제외했습니다.")
+            if skipped := meta.get("missing"):
+                warnings.append(f"{label} {skipped['start']} ~ {skipped['end']} 자료를 불러오지 못했어요. 이 기간은 계산에 포함되지 않습니다.")
+            if meta.get("invalid"):
+                what = {"시간표":"수업 정보가","학사일정":"날짜나 행사명이","급식":"끼니나 메뉴가","학급 정보":"반 이름이"}[label]
+                warnings.append(f"{label} {meta['invalid']}건은 {what} 충분하지 않아 계산에서 제외했어요. "
+                                +("제외된 자료를 확인하거나 직접 보완할 수 있습니다." if label=="시간표" else "학교의 최신 자료를 확인하세요."))
+            if meta.get("duplicates"):
+                warnings.append(f"{label}에서 같은 내용이 반복된 {meta['duplicates']}건은 한 번만 반영했어요.")
     if not classes:
         classes.add(p.room)
     holds = defaultdict(set)
@@ -249,7 +302,8 @@ def build(p, fresh=False, public=None):
         lessons.append(new)
     if corrected:
         warnings.append(f"교사가 보완한 {corrected}개 교시를 원본보다 우선했습니다.")
-    return {**doc, "classes": sorted(classes, key=roomkey), "events": events,
+    return {"excluded":[], "meals":[], "semesters":[], "year":neis.academic(p.start),
+            **doc, "classes": sorted(classes, key=roomkey), "events": events,
             "lessons": lessons, "warnings": warnings,
             "manual": dict(lessons=len(overrides), events=len(events) - len(doc["events"]), weekly=repetitions),
             "subjects": sorted({r["subject"] for r in lessons if " / " not in r["subject"]

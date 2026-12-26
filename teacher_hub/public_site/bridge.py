@@ -5,7 +5,7 @@ from urllib.parse import urlsplit, parse_qs
 from pydantic import ValidationError
 
 import neis
-from school import CalendarRequest, Form, Task, build
+from school import RosterRequest, roster, CalendarRequest, Form, Task, build
 from services import run
 from worksheets import WorksheetRequest, generate
 from exams import ExamRequest, generate_exam
@@ -21,6 +21,8 @@ def dispatch(url, payload):
         return profile(level, True, {"neis": True, "ai": True})
     if route.path == "refresh":
         return neis.refresh_registry(level)
+    if route.path == "roster":
+        return roster(RosterRequest.model_validate(payload), fresh=fresh)
     if route.path == "calendar":
         p = CalendarRequest.model_validate(payload)
         return neis.month_schedule(p.level, p.school_id, p.grade, p.month, fresh)

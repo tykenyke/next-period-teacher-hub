@@ -6,7 +6,8 @@ from datetime import date, timedelta
 import re
 
 import meals
-from language import Unavailable, has_sensitive, resolve
+import document_checks as checks
+from language import Unavailable, resolve
 from school import CLOSED, DAYS, HIGH_IMPACT, SERVICES, Task, build, daterange, dayname, roomkey, roomname
 
 AI_MESSAGES = {
@@ -77,9 +78,15 @@ class Result:
         self.warnings = list(d["warnings"])
         self.ai = "local"
         self.letter = ""
+        self.extra = {}
 
     def ask(self, **data):
         if not self.p.ai:
+            return None
+        # 일정 보완란 등에서 합쳐진 문구도 전송 직전에 다시 확인한다.
+        if checks.sensitive(str(data)):
+            self.ai = "sensitive"
+            self.warnings.append(AI_MESSAGES["sensitive"])
             return None
         try:
             ans = resolve(self.p.service, data, backend=self.backend, level=self.p.level)
@@ -112,7 +119,7 @@ class Result:
         copy.extend(["", "출처  " + source_text(d), "교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요."])
         return dict(title=self.title, caption=self.caption, stats=self.stats, sections=self.sections,
                     warnings=self.warnings, ai=self.ai, plain="\n".join(copy), letter=self.letter,
-                    source=source_text(d))
+                    source=source_text(d), **self.extra)
 
 
 def source_text(d):
@@ -272,8 +279,8 @@ def concept(out):
 
 
 DATE_RX = re.compile(
-    r"(?<!\d)(?:(?P<year>20\d\d)\s*(?:년|[./-])\s*)?"
-    r"(?P<month>\d{1,2})\s*(?:월|[./-])\s*(?P<day>\d{1,2})(?!\d)"
+    r"(?<!\d)(?:(?P<year>(?:19|20|21)\d\d)[ \t]*(?:년|[./-])[ \t]*)?"
+    r"(?P<month>\d{1,2})[ \t]*(?:월|[./-])[ \t]*(?P<day>\d{1,2})(?!\d)"
     r"(?:[ \t]*(?:일|\.))?(?:[ \t]*[（(][ \t]*(?P<dow>[월화수목금토일])(?:요일)?[ \t]*[）)])?")
 SHORT_END = re.compile(r"^[ \t]*(?:~|∼|～|부터|–)[ \t]*(?P<day>\d{1,2})(?![\d./월-])"
                        r"(?:일|\.)?(?:[ \t]*[（(](?P<dow>[월화수목금토일])(?:요일)?[）)])?")
@@ -341,8 +348,12 @@ def memo(out):
     p, d = out.p, out.d
     if not p.text:
         raise ValueError("공문 내용을 붙여넣어 주세요.")
-    items = extract_dates(p.text, p.start)
+    safe = checks.date_source(p.text)
+    items = extract_dates(safe, p.start)
     check_dates(out, items)
+    info = checks.classify(items,safe)
+    dates = checks.deadlines(items,info)
+    out.extra["deadlines"] = dates
     ai = out.ask(선택학년=p.grade, 선택반=p.room, 공문=p.text, 날짜목록=marks(items))
     scope, candidate, basis = "확인 필요", None, ""
     detail = []
@@ -365,8 +376,36 @@ def memo(out):
                 out.uncertain()
         elif ai.deadline_index:
             out.uncertain()
-    if not ai and len(items) == 1 and DEADLINE.search(items[0]["line"]):
-        candidate, basis = items[0]["date"], "기한 표현과 함께 등장한 유일한 날짜 · 확인 필요"
+    choices = [x for x in dates if x["role"] in ("기한","변경 후") and x["day"]]
+    unique = {x["day"] for x in choices}
+    if len(unique) == 1:
+        latest = date.fromisoformat(choices[0]["day"])
+        if candidate and candidate != latest:
+            out.uncertain()
+        candidate = latest
+        basis = "원문 변경 후 기한 · 확인 필요" if choices[0]["role"]=="변경 후" else "원문 기한 후보 · 확인 필요"
+    elif len(unique) > 1 and not p.anchor:
+        candidate = None
+        out.warnings.append("제출 기한 후보가 여러 개입니다. 원문 근거를 검토하고 관리할 마감일을 직접 선택하세요.")
+    elif candidate and not choices:
+        candidate = None
+        out.uncertain()
+    if not p.anchor and any(
+            (c["role"] in ("기한","변경 후","시작") and weekday_error(h))
+            for h,c in zip(items,dates)):
+        candidate = None
+        out.warnings.append("기한 표기의 날짜나 요일이 맞지 않아 역산을 보류했습니다. 정정된 원문에서 확인한 날짜를 직접 선택하세요.")
+    if not p.anchor and any(x["label"]=="신청 시작일·종료일 역전" for x in checks.logic(items,info)):
+        candidate = None
+        out.warnings.append("신청 기간의 시작일이 종료일보다 늦습니다. 공식 기한을 확인한 뒤 입력하세요.")
+    if not ai:
+        target = grade_targets(p.text)
+        if re.search(r"희망자|희망하는|자율\s*신청|선택\s*신청",p.text):
+            scope = "희망자"
+        elif target and p.grade not in target:
+            out.warnings.append("명시된 학년과 선택한 학년이 다릅니다. 제출 대상 원문을 확인하세요.")
+        elif re.search(r"전원\s*(?:제출|필수)|필수\s*제출|반드시\s*제출",p.text):
+            scope = "필수"
     if p.anchor:
         candidate, basis = p.anchor, "교사 지정"
     if scope == "대상 외":
@@ -377,18 +416,32 @@ def memo(out):
     if candidate and not p.start <= candidate <= p.end:
         out.warnings.append("기한이 조회 범위에 없어 역산하지 않았습니다.")
     actual = bool(candidate and p.start <= candidate <= p.end)
+    out.extra["deadline"] = candidate.isoformat() if candidate else None
     before = ([s for s in days_for(d,p.room) if s < candidate.isoformat()] if actual else [])
     out.title = "공문에서 확인할 일"
     out.caption = "공식 마감은 원문을 따릅니다. 그 전의 학급 수업일만 안내·회수 후보로 사용합니다."
     out.stats = [["대상 판독", scope], ["기한 후보",dayname(candidate) if candidate else "직접 확인"],
                  ["마감 전 수업일",f"{len(before)}일" if actual else "보류"]]
-    detail.extend(row("원문 " + str(x["number"]), x["raw"], weekday_error(x) or "", "warn" if weekday_error(x) else "normal")
-                  for x in items)
+    for x,c in zip(items,dates):
+        tag = weekday_error(x) or c["role"]
+        if c["role"] in ("기한","변경 후") and c["days"] is not None:
+            tag += " · " + checks.due(c["days"])
+        detail.append(row(f"원문 {x['number']} · {x['raw']}",c["line"],tag,
+                          "warn" if weekday_error(x) or c["role"] in ("변경 전","확인 필요") else "normal"))
     if detail:
         out.sections.append(section("원문 대조",detail))
     steps = []
     if candidate:
-        steps.append(row("마감 후보", f"{candidate.isoformat()} · {basis}", dayname(candidate), "warn"))
+        left = (candidate-checks.today()).days
+        steps.append(row("마감 후보", f"{candidate.isoformat()} · {basis}", dayname(candidate)+" · "+checks.due(left),
+                         "bad" if left<=1 else "warn"))
+        if left <= 3:
+            out.warnings.append("마감일이 지났습니다. 연장 공지나 처리 여부를 확인하세요." if left<0 else
+                                f"마감 임박 · {checks.due(left)}입니다. 누락한 신청이나 제출물이 있는지 확인하세요.")
+        if actual and left>=0:
+            days_left = sum(t >= checks.today().isoformat() for t in before)
+            steps.append(row("마감 전 남은 수업일","오늘부터 마감 직전까지 공개 시간표와 보완 자료 기준입니다.",
+                             f"{days_left}일","warn" if days_left<2 else "normal"))
         if actual:
             aday = [e for e in _event_rows(d,candidate.isoformat()) if e["applies"] != "no"]
             if aday:
@@ -403,6 +456,7 @@ def memo(out):
         steps.append(row("역산 보류", "마감일을 직접 지정하고 이보다 앞선 학급 수업일이 있는지 확인하세요.", "확인", "warn"))
     if steps:
         out.sections.append(section("학급 안내와 회수 일정",steps))
+    out.extra.update(announce=before[-2] if len(before)>1 else None, collect=before[-1] if before else None)
     if ai and ai.todo and scope != "대상 외":
         out.sections.append(section("AI 확인 목록", [row(str(i), t) for i,t in enumerate(ai.todo[:3],1)]))
 
@@ -505,9 +559,17 @@ def notice(out):
     p,d = out.p,out.d
     if not p.text:
         raise ValueError("가정통신문의 점검할 본문을 붙여넣어 주세요.")
-    masked = meals.date_text(p.text)
+    masked = meals.date_text(checks.date_source(p.text))
     entries = extract_dates(masked, p.start)
     check_dates(out, entries)
+    info = checks.classify(entries,masked)
+    important = checks.logic(entries,info) + checks.wording(p.text)
+    for m in GRADE_RX.finditer(masked):
+        line = masked[masked.rfind("\n",0,m.start())+1:].split("\n",1)[0]
+        if not DATE_RX.search(line) and p.grade not in grade_targets(line):
+            important.append(checks.issue({"start":m.start(),"raw":m[0]},"warn","대상 학년 확인",
+                f"선택한 {p.grade}학년이 이 줄의 대상에 포함되지 않습니다."))
+    issues = []
     ai = out.ask(선택학년=p.grade, 가정통신문=p.text, 날짜목록=marks(entries)) if entries else None
     verified = {}
     if ai:
@@ -524,10 +586,11 @@ def notice(out):
             out.uncertain()
     rows, questions = [], []
     errors = reviews = conflicts = 0
-    for x in entries:
+    for x,meaning in zip(entries,info):
         day, line, part = x["date"], _notice_sentence(x, masked), verified.get(x["number"])
         correction = None
-        role = part.role if part else ("기한 관련" if DEADLINE.search(line) else "일정")
+        role = part.role if part else ("기한 관련" if meaning["role"] in ("시작","기한","변경 후","변경 전")
+                                       or meaning["role"]!="행사" and DEADLINE.search(line) else "일정")
         notes = []
         problem = weekday_error(x)
         if problem:
@@ -547,6 +610,9 @@ def notice(out):
             if role in ("신청","제출","기한 관련"):
                 notes.append("신청·제출 기한은 공지 원문으로 확인하세요. 행사 일치 판정에서 제외합니다.")
             else:
+                if (meaning["role"] == "행사" or titles or part and role == "행사") and not meals.MEAL_WORD.search(line):
+                    lessons = [r for r in d["lessons"] if r["day"]==day.isoformat() and r["room"]==p.room]
+                    important.extend(checks.overlaps(x,current,lessons,line))
                 if titles:
                     match = any(e["applies"] == "yes" for e in titles)
                     if all(e["applies"] == "no" for e in titles):
@@ -557,7 +623,7 @@ def notice(out):
                 if not titles:
                     same = [e for e in d["events"] if e["day"] != day.isoformat() and e["applies"] != "no"
                             and len(clip_space(e["title"])) >= 3 and clip_space(e["title"]) in clip_space(line)]
-                    if same and target <= {p.grade} and grade_targets(line) <= {p.grade}:
+                    if same and target <= {p.grade} and grade_targets(line) <= {p.grade} and not d.get("stale"):
                         correction = _event_correction(p, x, line, same, role)
                 if not match and not correction:
                     notes.append("일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.")
@@ -587,6 +653,7 @@ def notice(out):
             title = f"{x['number']}. {c['event']} 날짜 오류"
             body = [f"통신문 {c['before']} → {c['source']} {c['after']}", c["reason"], c["action"], *notes]
             rows.append(row(title, "\n".join(body), "수정 필요", "bad", correction=c, details=notes))
+            issues.append(checks.issue(x,"bad",title,c["reason"]+" "+c["action"], c["replacement"]))
             continue
         flag = "달력 오류" if problem else "일부 일치" if match and (not target or p.grade in target) else "원문 확인"
         if flag == "원문 확인":
@@ -595,6 +662,10 @@ def notice(out):
         if part and grounded(part.title,p.text):
             title += " · " + part.title
         rows.append(row(title, "\n".join(notes), flag, "bad" if problem else "good" if flag == "일부 일치" else "warn"))
+        replacement = ""
+        if problem and day and x["dow"]:
+            replacement = x["raw"][:x["raw"].rfind(x["dow"])] + DAYS[day.weekday()] + x["raw"][x["raw"].rfind(x["dow"])+1:]
+        issues.append(checks.issue(x,rows[-1]["tone"],title,"\n".join(notes),replacement))
     out.title = "발송 전 날짜·학년 대조"
     out.caption = "일정이 보이지 않아도 오류로 단정하지 않습니다. 기간 표기는 시작일과 종료일을 점검합니다."
     out.stats = [["표기된 날짜", f"{len(entries)}건"], ["달력 오류",f"{errors}건"], ["원문 확인",f"{reviews}건"]]
@@ -607,6 +678,38 @@ def notice(out):
         out.stats[1] = ["수정 필요", f"{errors}건"]
     if questions:
         out.sections.append(section("AI가 남긴 확인 질문",questions))
+    if important:
+        important.sort(key=lambda v: (v["level"] != "bad",v["start"]))
+        out.sections.append(section("문서 흐름과 표현 점검",
+            [row(v["label"],v["reason"]+(" 제안 · "+v["replacement"] if v["replacement"] else ""),
+                 checks.LABELS[v["level"]],v["level"]) for v in important]))
+        new_errors = sum(i["level"]=="bad" for i in important)
+        if new_errors:
+            out.title = f"발송 전 수정 필요 · 오류 {errors+new_errors}건"
+            out.stats[1] = ["수정 필요", f"{errors+new_errors}건"]
+            out.caption = "날짜·시각과 신청 기간을 원문에서 확인하고, 발송 전에 수정하세요."
+    out.extra["issues"] = [*important,*issues]
+    out.extra["checks"] = {k:sum(v["level"]==k for v in out.extra["issues"]) for k in checks.LABELS}
+
+
+def _week_text(out, text, label, start, end):
+    """날짜가 범위 밖인 한 줄은 배포용 초안, AI 입력 모두에서 제외한다."""
+    accepted = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        dates = extract_dates(meals.date_text(checks.date_source(line)),start)
+        rejected = False
+        for x in dates:
+            when = x["date"]
+            if not when or not (start<=when<=end) or weekday_error(x):
+                out.extra["outside"].append(dict(line=line, raw=x["raw"],
+                    day=when.isoformat() if when else None, field=label,
+                    reason=weekday_error(x) or "안내 기간 밖 날짜"))
+                rejected = True
+        if not rejected:
+            accepted.append(line)
+    return "\n".join(accepted)
 
 
 def week(out):
@@ -615,11 +718,24 @@ def week(out):
     if not p.start <= start <= p.end:
         raise ValueError("안내 시작일이 조회 범위 안에 있어야 합니다.")
     end = min(start + timedelta(days=6), p.end)
+    out.extra.update(outside=[],week_start=start.isoformat(),week_end=end.isoformat())
+    components = [(label,_week_text(out, source, label, start,end)) for label, source in (
+        ("준비물",p.supplies),("숙제·과제",p.homework),("평가 일정",p.assessment),("담임 전달 사항",p.text))]
+    notes = [label+"\n"+body for label,body in components if body]
+    valid = "\n".join(notes)
+    if out.extra["outside"]:
+        out.warnings.append("안내 기간 밖 날짜나 잘못된 날짜·요일이 있는 줄은 배포용 초안과 AI 입력에서 제외했어요. "
+                            "전달 사항을 수정하고 다시 확인하세요.")
+        out.sections.append(section("배포 전 확인 · 제외된 날짜",
+            [row(x["field"],x["raw"]+" · "+x["reason"],"확인 필요","warn") for x in out.extra["outside"]]))
+    if p.include_meals and p.mode!="neis" and not d.get("meals"):
+        out.warnings.append("학교에 연결해야 나이스 급식을 안내장에 포함할 수 있습니다.")
     lines, draft, subject_days, focus_data = [], [], 0, []
     skipped = 0
     for day in daterange(start,end):
         raw = _event_rows(d, day.isoformat())
-        targets = [e for e in raw if e["applies"] == "yes"]
+        targets = [e for e in raw if e["applies"] == "yes" and
+                   not any(not x["date"] or not start<=x["date"]<=end for x in extract_dates(e["title"],start))]
         skipped += len(raw) - len(targets)
         schedule = [r for r in d["lessons"] if r["room"] == p.room and r["day"] == day.isoformat()]
         active = [r for r in schedule if not r["hold"]]
@@ -632,10 +748,20 @@ def week(out):
                 focus_data.append({"id":len(focus_data)+1, "day":dayname(day), "title":e["title"]})
             summaries.append(e["title"])
         summary = " · ".join(dict.fromkeys(summaries))
-        lessons = " · ".join(f"{r['period']} {r['subject']}" for r in active)
-        note = " / ".join(x for x in [summary,lessons] if x)
+        lessons = " · ".join(f"{r['period']}교시 {r['subject']}" for r in active)
+        menus = [m["meal"]+" · "+", ".join(m["dishes"]) for m in d.get("meals",[])
+                 if p.include_meals and m["day"]==day.isoformat()]
+        menu = " / ".join(menus)
+        note = " / ".join(x for x in [summary,lessons,menu] if x)
         if note:
-            draft.append(dayname(day) + "  " + note)
+            if p.week_style=="간략형":
+                brief = ", ".join(dict.fromkeys(r["subject"] for r in active))
+                draft.append(dayname(day)+"  "+" / ".join(x for x in (summary,brief,menu) if x))
+            elif p.week_style=="상세형":
+                detail = [label+"  "+value for label,value in (("행사",summary),("수업",lessons),("급식",menu)) if value]
+                draft.append(dayname(day)+"\n"+"\n".join(detail))
+            else:
+                draft.append(dayname(day) + "  " + note)
         if note or schedule or day.weekday() < 5:
             lines.append(row(dayname(day), note or "공개 자료에서 확인되지 않음",
                              f"{len(held)}교시 보류" if held else "자료 없음" if not note else "",
@@ -650,10 +776,10 @@ def week(out):
                  ["수업 확인일", f"{subject_days}일"],["행사 후보",f"{len(focus_data)}건"]]
     if lines:
         out.sections.append(section("요일별 근거",lines))
-    if not draft and not p.text:
+    if not draft and not valid:
         out.warnings.append("해당 기간에 안내할 자료가 없습니다. 시간표·일정 또는 전달 메모를 보완하세요.")
         return
-    ans = out.ask(학년=p.grade,행사=focus_data,교사메모=p.text) if p.ai else None
+    ans = out.ask(학년=p.grade,행사=focus_data,교사메모=valid) if p.ai else None
     introduction = "안녕하세요. 이번 주 학급 일정과 확인하실 내용을 안내드립니다."
     closing = "일정이 바뀌면 학교의 최종 안내를 확인해 주세요."
     important = []
@@ -673,13 +799,16 @@ def week(out):
         body.append("주요 일정\n" + "\n".join(important))
     if draft:
         body.append("확인된 일정과 교시\n" + "\n".join(draft))
-    if p.text:
-        body.append("담임 전달 사항\n" + p.text)
+    body.extend(notes)
     body.append(closing)
     out.letter = "\n\n".join(body)
     out.sections.append(section("가정 배포용 초안",[row("",out.letter)],"letter"))
-    if ans and p.text and ans.reminders:
-        out.sections.append(section("AI 문장 제안 · 전달 사항 원문과 대조 후 사용", [row("",m) for m in ans.reminders]))
+    if ans and valid and ans.reminders:
+        suggestions = [_week_text(out,m,"AI 문장 제안",start,end) for m in ans.reminders if not checks.sensitive(m)]
+        if any(suggestions):
+            out.sections.append(section("AI 문장 제안 · 전달 사항 원문과 대조 후 사용", [row("",m) for m in suggestions if m]))
+        if suggestions != ans.reminders:
+            out.uncertain()
 
 
 def run(p: Task, public=None, backend=None):
@@ -688,14 +817,15 @@ def run(p: Task, public=None, backend=None):
     if p.mode=="neis" and p.room not in d["classes"] and p.service!="plan":
         out.warnings.append("선택한 반을 확인하지 못해 다른 반의 시간표를 사용하지 않았습니다.")
     before = p.ai
-    if p.ai and has_sensitive("\n".join((p.topic,p.text,p.subject,p.room))):
+    if p.ai and checks.sensitive("\n".join((p.topic,p.text,p.subject,p.room,p.supplies,p.homework,p.assessment))):
         out.p = p.model_copy(update={"ai":False})
         out.ai = "sensitive"
         out.warnings.append(AI_MESSAGES["sensitive"])
     {"plan":plan,"concept":concept,"memo":memo,"notice":notice,"week":week}[p.service](out)
     if before and out.ai=="local":
         out.ai = "skipped"
-    if out.letter and has_sensitive(out.letter):
+    if out.letter and (checks.sensitive(out.letter) or p.service=="week" and
+                       checks.sensitive("\n".join((p.text,p.supplies,p.homework,p.assessment)))):
         out.letter = ""
         out.sections = [b for b in out.sections if b["kind"]!="letter"]
         out.warnings.append("개인정보로 보이는 문구가 있어 배포용 출력을 보류했습니다. 입력을 확인하세요.")

@@ -36,6 +36,8 @@ const origin=process.env.HUB_URL||"http://127.0.0.1:8796";
   assert.equal(await p.locator('input[type="password"]').count(),0);
   for(const level of ["Elementary","Middle","High"]){
    await p.click("#choose"+level);
+   await p.waitForSelector("#desk .overview");
+   await p.click('#services [data-page="plan"]');
    await p.waitForSelector("#out .stats");
    for(const page of ["worksheet","exam","calendar","notice","week","memo"]){
     await p.click('[data-page="'+page+'"]');
@@ -54,10 +56,10 @@ const origin=process.env.HUB_URL||"http://127.0.0.1:8796";
   assert.equal(mocked,0);
   assert.equal(await p.locator('input[type="password"]').count(),0);
   await p.context().route("**/api/info",r=>r.fulfill({json:{available:{neis:true},ai:"ready"}}));
-  await p.goto(origin+"/?level=middle");
+  await p.goto(origin+"/?level=middle&page=plan");
   await p.waitForSelector('#status a[href^="/signout-with-chatgpt"]');
   await p.waitForSelector("#out .stats");
-  await p.click("#aiRun");
+  await p.click("#aiRun");await p.click("#confirmAI");
   await p.waitForFunction(()=>document.getElementById("resultBadge").textContent==="AI 초안");
   assert.equal(mocked,1);
   console.log("Signed-out modal, owner mock, no key fields OK");
@@ -75,7 +77,7 @@ const origin=process.env.HUB_URL||"http://127.0.0.1:8796";
   for(const [name,value] of Object.entries({count:"4",pages:"4",choiceCount:"0",shortCount:"0"})){
    await p.fill("#"+name,value);
   }
-  await p.click("#aiRun");
+  await p.click("#aiRun");await p.click("#confirmAI");
   await p.waitForSelector(".ws-paper.active .ex-stem");
   await p.waitForFunction(()=>document.getElementById("out").textContent.includes("제곱을 미분하시오"));
   assert.equal(await p.locator(".ws-paper").count(),4);
@@ -92,6 +94,16 @@ const origin=process.env.HUB_URL||"http://127.0.0.1:8796";
   assert.match(result.text,/Sample school calendar/);
   console.log("PDF OK");
   if(process.argv.includes("--live")){
+   const observed=await p.evaluate(async()=>{
+    const c={level:"elementary",mode:"neis",school_id:"B10-7061058",grade:4,room:"1",start:"2026-04-13",end:"2026-04-24"};
+    const list=await publicHub.call("roster",{level:c.level,school_id:c.school_id,grade:c.grade,start:c.start});
+    const d=await publicHub.call("context",{...c,include_meals:true});
+    const r=await publicHub.call("run",{...c,ai:false,service:"plan",subject:"수학",scope:["1","2"]});
+    return {name:d.school.name,rooms:list.classes,counts:r.sections[0].items.map(x=>x.amount),stats:r.stats.slice(1),lessons:d.lessons.length,excluded:d.excluded.length,meals:d.meals.length};
+   });
+   console.log("Gyodong public data",JSON.stringify(observed));
+   assert.equal(observed.name,"서울교동초등학교");assert.ok(observed.rooms.includes("1")&&observed.rooms.includes("2"));
+   assert.ok(observed.lessons>0);
    for(const file of ["elementary-presets","case-presets","high-presets"]){
     const data=await p.evaluate(async name=>{
      const {level="middle",school_id,grade,room,start,end}=(await(await fetch("/web/"+name+".json")).json()).P01;

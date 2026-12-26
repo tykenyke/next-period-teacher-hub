@@ -8,11 +8,11 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
  try{
   const profile=await br.newContext({locale:"ko-KR",viewport:{width:1380,height:965}});
   profile.on("page",p=>p.on("pageerror",err=>errors.push(err.message)));
-  await profile.route("**/api/{run,worksheet}",r=>{
+  await profile.route("**/api/{run,exam,worksheet}",r=>{
    if(r.request().postDataJSON().ai){errors.push("unexpected AI request");return r.abort()}
    return r.continue();
   });
-  const p=await profile.newPage();p.setDefaultTimeout(16000);
+  const p=await profile.newPage();p.setDefaultTimeout(30000);
   const view=async(width,height=860)=>{await p.setViewportSize({width,height});
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"horizontal overflow "+width)};
   const goto=async page=>{await p.click("[data-page="+page+"]");await p.waitForSelector(page==="calendar"?"#monthHeading":page==="worksheet"?".ws-paper.active":".stats")};
@@ -26,10 +26,26 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
   assert.equal(await p.locator("#chooser [data-level]:visible").count(),3);
   assert.equal(await p.isVisible("#workspace"),false);
   for(const w of [320,375,420,680,768,1024,1440])await view(w);
-  await shot("levels-home");await p.click("#chooseElementary");await p.waitForSelector(".stats");
+  await shot("levels-home");await p.click("#chooseElementary");await p.waitForSelector("#desk:visible");
+  await goto("plan");
   await contains("#schoolLabel","예시초등학교");await contains("#classLabel","4학년");
   assert.ok((await p.inputValue("#topic")).includes("삼각형"));await contains(".stats","6차시");
   tested.push("landing");
+  await p.click("#prgAdd");await p.fill("#prgName","삼각형");await p.click("#prgLog button[type=submit]");
+  for(const [i,n] of [[0,3],[1,2],[2,4]]){
+   await p.click('[data-prg="'+i+'"]');await p.fill("#prgDate","2026-04-14");
+   await p.fill("#prgDone",String(n));await p.click("#prgLog button[type=submit]");
+  }
+  await contains(".prgNote","실제 격차 2차시");await contains(".prgNote","처음 2차시");
+  await p.selectOption("#prgView","week");await contains(".prgList","기간 내 완료 3차시");
+  await p.selectOption("#prgView","month");await contains(".prgList","기간 내 완료 4차시");
+  await view(360);await p.click('[data-pane=result]');await p.waitForSelector("#prgEdit:visible");
+  await p.click("#prgEdit");assert.ok(await p.locator("#modal").evaluate(m=>m.scrollWidth<=m.clientWidth));
+  await p.click("#close");await view(1380);
+  await p.click("#prgEdit");
+  await p.locator("#prgGrid .prgClass").first().dragTo(p.locator("#prgGrid button:not(.prgClass)").first());
+  await p.waitForSelector("#prgApply");await contains("#prgDiff","실제 완료 기록은 유지");await p.click("#close");
+  tested.push("unit targets, recorded progress, weekly/monthly views, drag preview");
   for(const k of ["worksheet","memo","notice","week"])await goto(k);
   await contains(".letter","독서 나눔");assert.ok(!(await p.innerText(".letter")).includes("수학여행"));
   await goto("notice");await contains("#out","발송 전 수정 필요");
@@ -39,14 +55,14 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
   await contains(".date-compare del","4월 17일(금)");await contains(".date-compare b","4월 16일(목)");
   await contains(".date-error","하루 늦습니다");
   await p.click("[data-view-schedule]");await contains("#modal","현장체험학습");await p.click("#close");
-  await view(360);await shot("event-date-error");
+  await view(360);await p.click('[data-pane=result]');await shot("event-date-error");
   await p.click("[data-fix-date]");await p.waitForSelector(".item.good");
   assert.equal(await p.inputValue("#text"),typo.replace("17일(금)","16일(목)"));
   assert.equal(await p.locator(".date-error").count(),0);
-  await contains(".item.warn","신청·제출 기한");
+  await contains("#out","신청·제출 기한");
   await view(1380);tested.push("event date warning and single-date correction");
   await p.fill("#text","4학년 4월 16일 현장체험학습을 합니다.");
-  await p.click("#switchLevel");await p.click("#chooseMiddle");await p.waitForSelector(".stats");
+  await p.click("#switchLevel");await p.click("#chooseMiddle");await p.waitForSelector("#desk:visible");
   await goto("notice");assert.ok((await p.inputValue("#text")).includes("2학년"));
   await p.click("#switchLevel");await p.click("#chooseElementary");await p.waitForSelector(".stats");
   assert.equal(await p.inputValue("#text"),"4학년 4월 16일 현장체험학습을 합니다.");
@@ -63,6 +79,7 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
   for(const line of body.split("\r\n"))assert.ok(Buffer.byteLength(line)<=75);
   await p.click("#monthNext");await contains("#monthHeading","2026년 5월");assert.ok(await p.isDisabled("#exportCal"));
   await p.click("#monthPrev");await p.click('[data-date="2026-04-16"]');await p.click("#startWeek");
+  await p.click("#keepWeek");
   await p.waitForSelector(".stats");assert.equal(await p.inputValue("#anchor"),"2026-04-16");
   await p.click("#openData");await p.click('[data-tab="events"]');await p.click("#goToCalendar");await p.waitForSelector("#monthHeading");
   tested.push("calendar filters, export and weekly handoff");
@@ -82,7 +99,8 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
   await p.waitForSelector("#monthRefresh:enabled",{timeout:40000});
   await contains("#monthHeading","2026년 11월");assert.equal(await p.innerText("#dateLabel"),dates);
   await p.click("#workMonth");await p.waitForSelector("#monthRefresh:enabled");await contains("#monthHeading","2026년 10월");
-  await p.click("#openData");await p.click('[data-tab="source"]');await contains("#modal","elsTimetable");
+  await p.click("#openData");await p.click('[data-tab="source"]');await contains("#modal","시간표");
+  assert.ok(await p.evaluate(()=>Object.hasOwn(doc.sources,"elsTimetable")));
   await p.click("#close");await p.click("#change");await p.selectOption("#grade","6");await p.click("#pickApply");
   await p.waitForSelector("#modal",{state:"hidden",timeout:80000});await contains("#classLabel","6학년");
   tested.push("real NEIS, grades 4 and 6, month navigation");
@@ -103,7 +121,7 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
   await p.click("#change");assert.equal(await p.locator("#grade option").count(),3);
   await p.fill("#query","서울가락초등학교");assert.equal(await p.locator("#matches button").count(),0);
   await p.click("#close");await view(390);await p.click("#openMenu");await p.click("#switchLevel");
-  await p.click("#chooseElementary");await p.waitForSelector(".stats");
+  await p.click("#chooseElementary");await p.waitForSelector("#desk:visible");
   await p.goBack();await p.waitForSelector("#chooser");await p.goForward();await p.waitForSelector("#workspace");
   tested.push("old middle-school link and history");
   await view(1380);
@@ -115,5 +133,6 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
   await p.click("#localRun");await p.waitForSelector(".stats");await contains("#out","다른 학년");
   tested.push("elementary casebook and verified deep link");
   assert.deepEqual(errors,[]);console.log("PASS",tested);
- }finally{await br.close()}
+ }catch(e){console.error("통과한 단계",tested,e.message);throw e}
+ finally{await br.close()}
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

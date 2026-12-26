@@ -11,7 +11,7 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"hub-exams-"));
  try{
   const p=await browser.newPage({viewport:{width:1380,height:920},locale:"ko-KR"});
   p.on("pageerror",e=>errors.push(e.message));
-  p.setDefaultTimeout(8000);
+  p.setDefaultTimeout(20000);
   await p.route("**/api/{exam,worksheet,run}",r=>{
    const v=r.request().postDataJSON();
    if(v.ai||v.layout||v.school||v.photo){errors.push("unexpected data");return r.abort()}

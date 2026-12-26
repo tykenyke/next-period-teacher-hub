@@ -8,7 +8,7 @@ import re
 from pydantic import Field, model_validator
 
 from language import ExamItem, has_sensitive
-from worksheets import TIERS, WorksheetRequest, ask_ai, local_items, organize
+from worksheets import TIERS, WorksheetRequest, ask_ai, local_items, normalized, organize
 
 # 단원 예시와 실제 기본 출제의 범위를 일치시킨다.
 EXAMPLES = {
@@ -31,7 +31,7 @@ GUIDES = {
 
 
 SUBJECT_STYLES = {
-    "수학": ["대수", "미적분", "기하", "확률과 통계"],
+    "수학": ["대수", "미적분", "미적분Ⅰ", "미적분Ⅱ", "기하", "확률과 통계", "공통수학1", "공통수학2"],
     "국어": ["문학", "독서", "화법과 작문", "언어와 매체"],
     "사회": ["역사", "한국사", "세계사", "지리", "경제", "정치와 법", "생활과 윤리"],
     "과학": ["물리", "화학", "생명과학", "지구과학"],
@@ -95,7 +95,7 @@ def math_item(p, i, tier, base, kind):
         q = make("다음 그래프에서 직선의 기울기를 구하시오.", a,
                  f"x가 1 증가할 때 y는 {a}만큼 변한다.")
         return q, numeric_choices(a), {"type":"line","a":a,"b":b}
-    answer = base.answer.split()[0]
+    answer = base.answer.split()[0].removesuffix("°")
     if re.fullmatch(r"-?\d+(?:/\d+)?", answer):
         unit = base.answer[len(answer):]
         wrong = [c + unit for c in numeric_choices(answer)]
@@ -317,28 +317,86 @@ def glossary_item(glossary, i, tier, kind):
     return make(prompt, term, f"‘{term}’의 정확한 뜻은 ‘{meaning}’이다.", "용어 | 뜻\n"+"\n".join(rows)), cards
 
 
+def contextual_choice(p, base, i):
+    """선택형 문항은 발문과 보기를 함께 조정해 하나의 기준으로 고르게 한다."""
+    q = make(**base.model_dump())
+    unit = p.unit.replace(" ", "")
+    if unit == "물의상태변화":
+        changes = ["얼기", "녹기", "응결", "증발", "승화"]
+        if q.answer == "물":
+            return q, ["얼음", "산소", "소금", "설탕"]
+        if ", " in q.answer:
+            q.question = q.question.replace("쓰고 ㉠의 변화를 설명하세요.", "고르세요.")
+            first, last = q.answer.split(", ")
+            return q, [f"{first}, {x}" for x in changes if x!=last]
+        return q, changes
+    if unit in {"마음읽기", "문학감상"}:
+        if "헤어졌다" in q.question:
+            return q, ["새 선물이 기뻐요.", "장난에 화가 나요.", "시험이 걱정돼요.", "놀이가 즐거워요."]
+        q.material = q.question.split("’ ",1)[0] + "’"
+        q.question = "말하는 이의 마음을 뒷받침하는 표현과 해석으로 알맞은 것은?"
+        q.answer = "‘다시 듣고 싶어’에서 그리움이 드러난다."
+        q.explanation = "웃음소리를 다시 듣고 싶다는 바람으로 그 자리를 떠나지 못한다."
+        return q, ["‘한참을’에서 바쁘게 달려가는 모습이 드러난다.", "‘웃음소리’에서 상대를 두려워하는 마음이 드러난다.",
+                   "‘다시’에서 상대를 잊고자 하는 결심이 드러난다.", "‘서 있었다’에서 목적지에 도착한 기쁨이 드러난다."]
+    if unit in {"공정한약속","협동경기"}:
+        rounds = 3 + i//7
+        minutes = unit == "공정한약속"
+        q.question = q.question.replace("어떻게 나누면 좋을까요?", "한 사람당 몇 분인가요?").replace("기회를 고르게 나누는 방법을 정하세요.", "기회가 같을 때 한 명은 몇 번 던지나요?")
+        q.answer = str(rounds) + ("분" if minutes else "번")
+        q.explanation = f"전체를 {2+i%7}명에게 똑같이 나누면 한 사람당 {q.answer}입니다."
+    elif unit=="자원관리":
+        q.question = q.question.replace("남은 길이와 활용 방법 한 가지를 쓰세요.", "남은 길이는 몇 cm인가요?")
+        q.answer = q.answer.split()[0]
+    elif unit in {"설득하는글읽기","주장과반론"}:
+        q.question = q.question.replace("근거의 문제와 보완 방법을 쓰세요.", "주장을 검토하는 데 가장 필요한 조치는?")
+        return q, ["동아리원에게만 같은 질문을 반복한다.", "찬성한 학생의 의견만 모은다.", "주장을 더 큰 글씨로 쓴다.", "동아리원 수만 전교생 수로 바꾼다."]
+    elif unit=="사료읽기":
+        if "회고록" in q.question:
+            q.question = q.question.replace("두 자료를 어떻게 비교할까?", "알맞은 조사 방법은?")
+            return q, ["회고록은 개인 기록이므로 제외한다.", "홍보 목적을 고려하지 않고 공식 기록만 쓴다.", "시간이 지나 작성된 자료를 항상 우선한다.", "두 글에서 서로 다른 내용은 모두 지운다."]
+        q.question = q.question.replace("더 직접적인 자료는?", "더 직접적인 자료와 그 근거는?")
+        q.answer = "갑, 참가자가 당일 쓴 글이다."
+        return q, ["갑, 주최 측의 공식 입장이다.", "을, 행사 당일의 기록이다.", "을, 참가자가 직접 쓴 일기다.", "을, 홍보 글은 모든 의견을 대표한다."]
+    elif unit=="소비생활":
+        amt = int(q.answer.split("원")[0])
+        q.question = q.question.replace("얼마가 남거나 모자라나요?", "지출과 예산의 차이는 몇 원인가요?")
+        q.answer = str(amt)
+        return q, [str(amt+k*100) for k in range(1,5)]
+    elif unit=="색과표현":
+        q.question = q.question.replace("어느 쪽의 차이가 더 큰가요?", "대비가 더 큰 색으로 바꿀 때 배경과의 명도 차이는 얼마인가요?")
+        q.answer = str(abs((2+i%7)-int(q.answer)))
+    match = re.fullmatch(r"(-?\d+(?:/\d+)?)(점|분|번)?", q.answer)
+    if match:
+        return q, [str(c)+(match[2] or "") for c in numeric_choices(match[1])]
+    raise ValueError("이 단원의 선택형은 용어와 뜻 5쌍 이상 또는 AI 출제를 이용하세요. 기본 출제는 단답형과 서술형을 지원합니다.")
+
+
 def local_exam(p, style):
-    base = local_items(p)
     samples = EXAMPLES.get(style)
     is_sample = samples and (p.unit,p.content)==samples
     data = []
     glossary = dict((a.strip(), b.strip()) for t in p.topics if ":" in t for a,b in [t.split(":",1)] if a.strip() and b.strip())
     complete_glossary = bool(glossary) and len(glossary) == len(p.topics)
-    for i,(kind,difficulty) in enumerate(zip(p.kinds,p.tiers)):
-        tier = TIERS.index(difficulty)
+    base = [] if (is_sample and style!="수학") or complete_glossary else local_items(p)
+    for pos,(kind,difficulty) in enumerate(zip(p.kinds,p.tiers)):
+        i = pos + p.variation
+        tier = (0,0,1,2,3,4,5,6)[TIERS.index(difficulty)]
         graphic, wrong = None, []
-        if style == "수학" and base[i].answer!="열린 답" and not glossary:
-            q,wrong,graphic = math_item(p,i,tier,base[i],kind)
+        if style == "수학" and base and not glossary:
+            q,wrong,graphic = math_item(p,i,tier,base[pos],kind)
         elif is_sample and style in READINGS:
             q,wrong,graphic = reading(style,i,tier,kind,p.level=="high")
         elif is_sample and style == "과학":
             q,wrong,graphic = experiment(i,tier,kind)
         elif is_sample and style == "사회":
             q,wrong,graphic = population(i,tier,kind)
-        elif complete_glossary and (kind!="선택형" or len(glossary)>=5) and (kind!="서술형" or i<len(glossary)):
+        elif complete_glossary and (kind!="선택형" or len(glossary)>=5):
             q, wrong = glossary_item(glossary, i, tier, kind)
-        elif kind == "서술형":
-            q = make(**base[i].model_dump())
+        elif base and kind != "선택형":
+            q = make(**base[pos].model_dump())
+        elif base:
+            q,wrong = contextual_choice(p,base[pos],i)
         else:
             raise ValueError("이 범위는 AI 또는 직접 출제를 이용하세요. 기본 출제는 과목 예시, 용어와 뜻 5쌍 이상, 또는 전체 서술형을 지원합니다.")
         if kind == "선택형":
@@ -376,12 +434,12 @@ def generate_exam(p: ExamRequest, *, backend=None):
         q.choices = [s.strip() for s in q.choices]
         q.statements = [s.strip() for s in q.statements if s.strip()]
         if kinds[i] == "선택형":
-            if (len(q.choices)!=5 or len(set(q.choices))!=5 or not all(q.choices)
+            if (len(q.choices)!=5 or len({normalized(x) for x in q.choices})!=5 or not all(q.choices)
                     or q.answer not in list("12345")):
                 raise ValueError(f"{i+1}번의 선택지 또는 정답 번호를 확인할 수 없습니다. 다시 출제하세요.")
         elif q.choices:
             raise ValueError(f"{i+1}번이 요청한 문항 유형과 다릅니다. 다시 출제하세요.")
-        sig = re.sub(r"\s+", "", q.question+q.material+str(graphic))
+        sig = re.sub(r"\s+", "", re.sub(r"^\s*\d+[.)]\s+", "", q.question)+q.material+str(graphic))
         if (sig in seen or not q.question or not q.answer or not q.explanation.strip()
                 or len(q.question)>240 or len(q.material)>1200 or len(q.statements)>5
                 or max(map(len, q.choices+q.statements+[q.answer,q.explanation]))>320):

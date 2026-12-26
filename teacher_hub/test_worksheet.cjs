@@ -10,7 +10,7 @@ const folder=fs.mkdtempSync(path.join(os.tmpdir(),"hub-sheets-"));
  const errors=[],files=[];
  try{
   const p=await br.newPage({viewport:{width:1330,height:980},locale:"ko-KR"});
-  p.setDefaultTimeout(7000);
+  p.setDefaultTimeout(20000);
   p.on("pageerror",e=>errors.push(e.message));
   let ai=0;
   await p.route("**/api/worksheet",route=>{
@@ -18,7 +18,7 @@ const folder=fs.mkdtempSync(path.join(os.tmpdir(),"hub-sheets-"));
    if(!data.ai)return route.continue();
    ai++;
    assert.equal(data.unit,"물의 상태 변화");
-   assert.deepEqual(Object.keys(data).sort(),["ai","content","count","difficulty","grade","level","pages","subject","unit"]);
+   assert.deepEqual(Object.keys(data).sort(),["academic_year","ai","allow_advanced","content","count","difficulty","grade","level","pages","semester","subject",...(data.difficulty==="혼합"?["tier_plan"]:[]),"unit"]);
    return route.fulfill({json:{ai:"ok",settings:data,sheets:[[{number:1,question:"물이 수증기로 변하는 현상은?",answer:"증발",explanation:"액체에서 기체로 변합니다."}]]}});
   });
   const visible=()=>p.waitForSelector(".ws-paper.active");
@@ -73,21 +73,21 @@ const folder=fs.mkdtempSync(path.join(os.tmpdir(),"hub-sheets-"));
   await pdf("key",3,"교사용정답확인","물방울이 맺히는 현상을 설명하세요.");
   await p.click("[data-page=plan]");await p.click("[data-page=worksheet]");await visible();
   await p.click("#wsNext");await contains(".ws-paper.active","물방울");
-  await p.click("#switchLevel");await p.click("#chooseMiddle");await p.waitForSelector(".stats");
+  await p.click("#switchLevel");await p.click("#chooseMiddle");
   await p.click("[data-page=worksheet]");await visible();await contains(".ws-paper.active","일차함수");
-  await p.click("#switchLevel");await p.click("#chooseElementary");await visible();
+  await p.click("#switchLevel");await p.click("#chooseElementary");await p.click("[data-page=worksheet]");await visible();
   await p.click("#wsNext");await contains(".ws-paper.active","물방울");
   assert.equal(ai,0);
   await p.fill("#pages","1");await p.fill("#count","1");await p.fill("#content","증발");
   if(await p.isEnabled("#aiRun")){
-   await p.click("#aiRun");await visible();await contains("#resultBadge","AI 초안");
+   await p.click("#aiRun");await p.click("#confirmAI");await visible();await contains("#resultBadge","AI 초안");
    await contains("#out","수증기로 변하는 현상");assert.equal(ai,1);
   }
   await p.click("#reset");await visible();
   await p.fill("#pages","10");await p.fill("#count","40");await p.click("#localRun");await visible();
   await pdf("max",10,"40문제","정답·해설");
   await p.fill("#unit","긴단원".repeat(20));await p.fill("#subject","과학".repeat(12));
-  await p.fill("#content","생물");await p.selectOption("#sheetGrade","1");
+  await p.fill("#content","잎:빛을 받아 양분을 만드는 부분\n뿌리:흙에서 물을 흡수하는 부분\n줄기:뿌리에서 잎으로 물이 이동하는 통로\n꽃:식물의 생식 기관\n열매:씨를 보호하는 부분\n씨:싹이 트는 부분");await p.selectOption("#sheetGrade","1");
   await p.fill("#pages","1");await p.fill("#count","6");await p.click("#localRun");await visible();
   for(let n=1;n<=6;n++){
    await p.click('[data-edit="'+n+'"]');

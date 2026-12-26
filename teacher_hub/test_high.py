@@ -122,8 +122,8 @@ class LargePaperTests(unittest.TestCase):
 
     def test_progression_and_sequence_keys(self):
         first = [flatten(generate(WorksheetRequest(**settings(difficulty=t,count=1))))[0] for t in TIERS]
-        self.assertEqual(len({q["question"] for q in first}), 7)
-        self.assertEqual([q["answer"] for q in first], ["9","25","1","25","5","4","12"])
+        self.assertEqual(len({q["question"] for q in first}), 8)
+        self.assertEqual([q["answer"] for q in first], ["9","2","25","1","25","5","4","12"])
 
     def test_batched_ai_plan(self):
         for exam in [False, True]:

@@ -12,11 +12,21 @@
 <link rel="stylesheet" href="/web/calendar.css">
 <link rel="stylesheet" href="/web/worksheet.css">
 <link rel="stylesheet" href="/web/exam.css">
+<link rel="stylesheet" href="/web/paper-tools.css">
+<link rel="stylesheet" href="/web/workspace.css">
 <script defer src="/web/app.js"></script>
 <script defer src="/web/math-text.js"></script>
 <script defer src="/web/exam.js"></script>
 <script defer src="/web/worksheet.js"></script>
 <script defer src="/web/calendar.js"></script>
+<script defer src="/web/paper-export.js"></script>
+<script defer src="/web/paper-tools.js"></script>
+<script defer src="/web/vault.js"></script>
+<script defer src="/web/desk.js"></script>
+<link rel="stylesheet" href="/web/progress.css">
+<script defer src="/web/progress.js"></script>
+<script defer src="/web/studio.js"></script>
+<script defer src="/web/support.js"></script>
 </head>
 <body>
 <div id="chooser">
@@ -24,23 +34,24 @@
   <main class="lobby" aria-labelledby="welcomeTitle">
     <h1 id="welcomeTitle" tabindex="-1">학교급을 선택해 주세요</h1>
     <p>우리 학교 시간표와 학사일정으로 수업과 학급 업무를 준비하세요.</p>
+    <div class="entry-mode" aria-label="시작 방법" role="group"><button id="tryClass" aria-pressed="true">예시 학급 둘러보기</button><button id="connectClass" aria-pressed="false">우리 학교 검색</button></div>
     <div class="levels">
-      <button type="button" id="chooseElementary" class="level-card elementary" data-level="elementary" aria-label="초등학교 선택">
+      <button type="button" id="chooseElementary" class="level-card elementary" data-level="elementary">
         <img src="/web/elementary.svg" alt="" width="420" height="214">
         <span class="school-line"><span><strong>초등학교</strong><small>1~6학년</small></span><i data-ico="forward"></i></span>
       </button>
-      <button type="button" id="chooseMiddle" class="level-card middle" data-level="middle" aria-label="중학교 선택">
+      <button type="button" id="chooseMiddle" class="level-card middle" data-level="middle">
         <img src="/web/middle.svg" alt="" width="420" height="214">
         <span class="school-line"><span><strong>중학교</strong><small>1~3학년</small></span><i data-ico="forward"></i></span>
       </button>
-      <button type="button" id="chooseHigh" class="level-card high" data-level="high" aria-label="고등학교 선택">
+      <button type="button" id="chooseHigh" class="level-card high" data-level="high">
         <img src="/web/high.svg" alt="" width="420" height="214">
         <span class="school-line"><span><strong>고등학교</strong><small>1~3학년</small></span><i data-ico="forward"></i></span>
       </button>
     </div>
-    <p id="welcomeStatus" role="status">예시 학급으로 시작합니다. 학교 연결에서 우리 학교를 찾을 수 있어요.</p>
+    <div id="continue"></div><p id="welcomeStatus" role="status">예시 학급으로 시작합니다. 학교 연결에서 우리 학교를 찾을 수 있어요.</p>
   </main>
-  <div class="lobby-base"><i data-ico="calendar"></i>나이스 교육정보 개방 포털 연동</div>
+  <div class="lobby-base"><button class="lite" id="quickHelp">처음 사용하시나요?</button><button class="lite" id="entryPrefs">저장·화면 설정</button><i data-ico="calendar"></i>나이스 교육정보 개방 포털 연동</div>
 </div>
 <div id="workspace" hidden>
 <a class="skip" href="#stage">업무 화면으로 이동</a>
@@ -49,6 +60,8 @@
   <div class="brand"><img src="/web/mark.svg" alt=""><div>다음 교시<small id="levelTitle">교사 업무 도우미</small></div><button class="icon-button mobile" id="closeMenu" aria-label="메뉴 닫기" data-ico="x"></button></div>
   <button type="button" id="switchLevel"><i data-ico="switch"></i>학교급 변경</button>
   <nav id="services" aria-label="교사 서비스">
+    <button data-page="home"><i data-ico="home"></i>오늘의 업무</button>
+    <button id="library"><i data-ico="folder"></i>내 문서</button>
     <h2>수업 설계</h2>
     <button data-page="plan" aria-current="page"><i data-ico="bars"></i>반별 진도 조정</button>
     <button data-page="worksheet"><i data-ico="book"></i>학습지 만들기</button>
@@ -61,6 +74,7 @@
   </nav>
   <div class="sidefoot">
     <svg viewBox="0 0 192 96" aria-hidden="true"><path d="M0 81C41 81 73 25 88 55S41 94 64 63Q82 39 133 30" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 5"/><path d="M116 26 181 5 149 47 142 32 130 44 131 32Z" fill="#bbf8cf"/><path d="m131 32 50-27-39 27-12 12Z" fill="#4ebfa3"/><circle cx="61" cy="17" r="2" fill="currentColor"/><path d="M99 7v10m-5-5h10M158 67v10m-5-5h10" stroke="currentColor"/></svg>
+    <button id="prefs"><i data-ico="tune"></i>저장·화면 설정</button>
     <button id="casebook"><i data-ico="book"></i>전국 25개교 사례집</button>
     <button id="help"><i data-ico="help"></i>사용법과 자료 출처</button>
     <div class="status" id="status">연결 확인 중</div>
@@ -68,19 +82,24 @@
 </aside>
 <div id="frame">
   <header>
-    <button class="mobile icon-button" id="openMenu" aria-label="메뉴 열기" data-ico="menu"></button>
+    <button id="collapse" class="icon-button" aria-label="사이드바 접기" aria-expanded="true" data-ico="menu"></button>
+    <button aria-expanded="false" aria-controls="sidebar" class="mobile icon-button" id="openMenu" aria-label="메뉴 열기" data-ico="menu"></button>
     <button id="context" title="학교, 학급, 조회 기간 변경"><i data-ico="school"></i><span id="schoolLabel">학교 선택</span><span id="classLabel"></span><i data-ico="down"></i></button>
     <button id="period"><i data-ico="calendar"></i><span id="dateLabel"></span></button>
     <span class="pill warm" id="sourceLabel">예시 자료</span>
     <button id="change" class="btn outline">학교 연결</button>
   </header>
   <main id="stage">
+    <div class="taskbar"><button id="finder" class="lite"><i data-ico="search"></i>통합 검색</button><button class="lite" id="starPage">☆ 즐겨찾기</button><button class="lite" id="how">사용법</button><button id="saveState" class="lite" aria-live="polite">저장 설정</button></div>
     <div class="heading">
       <div><h1 id="title">반별 진도 조정</h1><p id="subtitle">같은 과목의 수업 기회를 반별로 살펴보고 공동 수업안을 준비하세요.</p></div>
       <button class="btn ghost" id="openData"><i data-ico="grid"></i>시간표·일정 보기<i data-ico="right"></i></button>
     </div>
     <div id="caseHint" hidden role="status"></div>
-    <div id="alert" hidden></div>
+    <div id="alert" role="status" hidden></div>
+    <section id="desk" hidden aria-label="오늘의 업무"></section>
+    <div id="docBar" hidden></div>
+    <div id="mobileTabs" hidden><button data-pane="form">입력</button><button data-pane="result">결과</button></div>
     <section id="calendar" aria-label="월간 학사일정" hidden></section>
     <div class="columns" id="toolsPane">
       <section class="panel form" aria-labelledby="formTitle">
@@ -104,14 +123,15 @@
         <div id="out" aria-live="polite"><p class="empty">자료를 준비하고 있습니다.</p></div>
       </section>
     </div>
+    <nav id="mobileNav" aria-label="빠른 이동"><button data-jump="home">홈</button><button data-jump="calendar">달력</button><button id="mobDocs">내 문서</button><button id="mobMenu">전체 메뉴</button></nav>
     <footer>나이스 교육정보 개방 포털 · 교사 검토용 초안입니다. 실제 수업 변경과 학교 최종 공지를 확인하세요.</footer>
   </main>
+</div>
 </div>
 <dialog id="modal" aria-labelledby="modalTitle">
   <div class="modalHead"><h2 id="modalTitle"></h2><button id="close" class="icon-button" data-ico="x" aria-label="창 닫기"></button></div>
   <div id="modalBody"></div>
 </dialog>
-</div>
 <div id="toast" role="status" hidden></div>
 </body>
 </html>

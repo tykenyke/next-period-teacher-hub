@@ -4,7 +4,7 @@ from __future__ import annotations
 import html
 import re
 from collections import defaultdict
-from datetime import timedelta
+from datetime import date, timedelta
 
 import neis
 
@@ -83,13 +83,37 @@ def read(p, wanted):
     """교사 문장은 전송하지 않는다. 같은 학교의 해당 기간을 한 번에 조회한다."""
     school = neis.checked_school(p.level, p.school_id, p.grade)
     days = sorted(day.replace("-", "") for day, _ in wanted)
-    query = {"ATPT_OFCDC_SC_CODE": school["office"], "SD_SCHUL_CODE": school["code"],
-             "MLSV_FROM_YMD": days[0], "MLSV_TO_YMD": days[-1]}
-    try:
-        rows = neis.fetch("mealServiceDietInfo", **query)
-    except neis.NeisError:
+    query = {"ATPT_OFCDC_SC_CODE": school["office"], "SD_SCHUL_CODE": school["code"]}
+    first, last = (date.fromisoformat(neis.iso(day)) for day in (days[0], days[-1]))
+    rows,status,_ = neis.range_call("mealServiceDietInfo",query,"MLSV",first,last)
+    if status not in ("ok","empty"):
         return {"status": "failed", "rows": [], "fetched": neis.now()}
     return {"status": "ok" if rows else "empty", "rows": rows, "fetched": neis.now()}
+
+
+def overview(p, fresh=False):
+    """학급 자료와 분리한 학교 단위 급식 캐시. 날짜와 끼니가 없는 항목은 제공하지 않는다."""
+    school = neis.checked_school(p.level, p.school_id, p.grade)
+    name = "mealServiceDietInfo"
+    def load():
+        query = {"ATPT_OFCDC_SC_CODE": school["office"], "SD_SCHUL_CODE": school["code"]}
+        rows,status,missing = neis.range_call(name,query,"MLSV",p.start,p.end)
+        grouped,invalid = defaultdict(list),0
+        for r in rows:
+            try:
+                key = neis.iso(r["MLSV_YMD"]), NAMES[str(r["MMEAL_SC_CODE"])]
+                items = list(dishes(r.get("DDISH_NM")))
+                if not items:
+                    raise ValueError
+                grouped[key].extend(items)
+            except (KeyError,ValueError,TypeError):
+                invalid += 1
+        meta = {"status":status, "rows":len(rows), "invalid":invalid, "missing":missing,
+                "loaded":max((str(r.get("LOAD_DTM") or "") for r in rows), default=""),
+                "fetched":neis.now()}
+        return {"meals":[{"day":day, "meal":meal, "dishes":list(dict.fromkeys(dishes_))}
+                         for (day,meal),dishes_ in sorted(grouped.items())], "sources":{name:meta}}
+    return neis._cached(("meals",p.level,p.school_id,p.start,p.end), fresh, load)
 
 
 def normalize(s):

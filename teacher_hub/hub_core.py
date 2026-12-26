@@ -4,13 +4,14 @@ from datetime import datetime
 import neis
 from exams import EXAMPLES, ADD, PRODUCT, SEQUENCE, SUBJECT_STYLES
 from language import DEFAULT_MODEL
+from curriculum import catalogue
 from worksheets import AI_BATCH, DIFFICULTY
 
 
 def profile(level, include_registry, available, model=DEFAULT_MODEL):
     reg = neis.registry(level) if include_registry else None
     today = datetime.now(neis.KST).date()
-    return dict(available=available, model=model,
+    return dict(available=available, model=model, curriculum=catalogue(level),
                 date=today.isoformat(), registry=reg, offices=neis.OFFICES, level=level,
                 exam_examples={**EXAMPLES, "덧셈":ADD, "곱셈":PRODUCT, "등차수열":SEQUENCE},
                 subject_styles=SUBJECT_STYLES, difficulties=DIFFICULTY, ai_batch=AI_BATCH,

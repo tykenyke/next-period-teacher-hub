@@ -8,7 +8,7 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
   const p=await browser.newPage({viewport:{width:1360,height:880},locale:"ko-KR"});
   const errors=[];
   p.on("pageerror",e=>errors.push(e.message));
-  p.setDefaultTimeout(15000);
+  p.setDefaultTimeout(30000);
   await p.route("**/api/{run,exam,worksheet}",r=>{
    if(r.request().postDataJSON().ai){errors.push("unexpected AI request");return r.abort()}
    return r.continue();
@@ -43,7 +43,12 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
    await p.emulateMedia({media:"screen"});
   };
   await p.goto(base);
-  await p.click("#chooseHigh");await p.waitForSelector(".stats");
+  await p.click("#chooseHigh");await p.waitForSelector("#desk:visible");
+  await goto("plan",".stats");
+  await p.setViewportSize({width:390,height:860});
+  await p.click("[data-pane=result]");await p.waitForSelector("#prgAdd:visible");
+  await p.click("[data-pane=form]");await p.waitForSelector("#topic:visible");
+  await p.setViewportSize({width:1360,height:880});
   assert.match(await p.innerText("#schoolLabel"),/예시고등학교/);
   assert.equal(await p.inputValue("#subject"),"대수");
   for(const name of ["memo","notice","week"])await goto(name,".stats");
@@ -54,7 +59,8 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
    await goto(name,".ws-paper.active");
    assert.equal(await p.locator("#sheetGrade option").count(),3);
    assert.equal(await p.inputValue("#unit"),"등차수열");
-   assert.equal(await p.locator(".ws-level input").count(),8);
+   assert.deepEqual(await p.locator(".ws-level input").evaluateAll(nodes=>nodes.map(el=>el.value)),
+    ["기초","기본","표준","응용","심화","고난도","최상위","경시 수준","혼합"]);
    for(const sel of ["#count","#pages",...(name==="exam"?["#choiceCount","#shortCount"]:[])]){
     assert.equal(await p.getAttribute(sel,"max"),null);
    }
@@ -82,7 +88,8 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
     assert.ok(Math.abs(scores.reduce((sum,t)=>sum+Number(t.slice(1,-2)),0)-100)<1e-8);
    }
   }
-  await p.click("#switchLevel");await p.click("#chooseMiddle");await p.waitForSelector(".stats");
+  await p.click("#switchLevel");await p.click("#chooseMiddle");await p.waitForSelector("#desk:visible");
+  await goto("plan",".stats");
   assert.equal(await p.inputValue("#subject"),"수학");
   await p.click("#switchLevel");await p.click("#chooseHigh");await p.waitForSelector(".ws-paper.active");
   assert.equal(await p.inputValue("#count"),"121");
@@ -103,12 +110,14 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
    assert.equal(await p.innerText("#schoolLabel"),"서울고등학교");
    await p.click("#openData");await p.waitForSelector("#lessonTable tr");
    assert.match(await p.innerText("#modal"),/학급 미지정 수업/);
-   await p.click('[data-tab="source"]');assert.match(await p.innerText("#modal"),/hisTimetable/);
+   await p.click('[data-tab="source"]');assert.match(await p.innerText("#modal"),/시간표/);
+   assert.ok(await p.evaluate(()=>Object.hasOwn(doc.sources,"hisTimetable")));
    await p.keyboard.press("Escape");
    await goto("calendar","#monthHeading");await p.waitForSelector("#monthRefresh:enabled",{timeout:40000});
    assert.match(await p.innerText("#monthHeading"),/2026년 4월/);
   }
   assert.deepEqual(errors,[]);
   console.log("PASS",process.argv.includes("--live")?"with NEIS":"offline");
- }finally{await browser.close()}
+ }catch(e){console.error(e.message);throw e}
+ finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

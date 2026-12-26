@@ -9,7 +9,7 @@ const calendarView=(()=>{
  const prettyMonth=()=>mon.slice(0,4)+"년 "+Number(mon.slice(5))+"월";
  const describe=e=>e.applies==="unknown"?"대상 학년 확인 필요":e.grades.length===info.max_grade?"전교생":e.grades.join("·")+"학년";
  const type=e=>/휴업|공휴|휴교|휴무|대체휴일|방학중/.test(e.kind+e.title)?"holiday":e.applies==="unknown"?"unsure":e.applies==="no"?"other":"mine";
- const visible=()=>rows.filter(e=>filter==="all"||e.applies!=="no");
+ const visible=()=>[...rows,...Desk.booked().filter(e=>key(e.day)===mon)].filter(e=>(filter==="all"||e.applies!=="no")&&Desk.matches(e));
  const btn=(id,label,ico)=>'<button type="button" class="cal-icon" id="'+id+'" title="'+label+'" aria-label="'+label+'">'+icon(ico)+'</button>';
  const selectDay=(day,jump=false)=>{
   focusDay=day;
@@ -17,7 +17,7 @@ const calendarView=(()=>{
    b.setAttribute("aria-pressed",String(b.dataset.date===day));b.tabIndex=b.dataset.date===day?0:-1;
    if(jump&&b.dataset.date===day)b.focus({preventScroll:true});
   }
-  details();
+  details();Desk.agenda(visible(),mon,focusDay,paint,go);
  };
  function showForm(){
   $("calendar").innerHTML='<div class="cal-page">'+
@@ -25,7 +25,7 @@ const calendarView=(()=>{
   '<label class="cal-picker" for="monthPicker"><strong id="monthHeading"></strong>'+icon("down")+'<input type="month" aria-label="연도와 월 선택" id="monthPicker" min="1900-01" max="2199-12"></label>'+
   btn("monthNext","다음 달","right")+'<button id="today" class="cal-action">오늘</button><button id="workMonth" class="cal-action">조회 기간</button></div>'+
   '<div class="cal-buttons"><div class="cal-filters" role="group" aria-label="대상 필터"><button data-scope="all">전교 일정</button><button data-scope="grade">'+ctx.grade+'학년</button></div>'+
-  (ctx.mode==="neis"?btn("monthRefresh","학사일정 새로고침","reset"):"")+btn("exportCal","표시된 학사일정 저장 (.ics)","save")+btn("printCal","학사일정 인쇄","print")+'</div></div>'+
+  (ctx.mode==="neis"?btn("monthRefresh","학사일정 새로고침","reset"):"")+btn("exportCal","선택 월의 일정 저장 (.ics)","save")+btn("printCal","학사일정 인쇄","print")+'</div></div>'+
   '<div class="cal-meta" id="calMeta" role="status"></div>'+
   '<div class="cal-area"><div class="cal-surface"><div class="cal-days" aria-hidden="true">'+Array.from("일월화수목금토",x=>'<span>'+x+'</span>').join("")+'</div>'+
   '<div id="monthCells" class="cal-cells" role="group" aria-labelledby="monthHeading"></div>'+
@@ -71,7 +71,7 @@ const calendarView=(()=>{
  }
  function detailLine(e){
   const note=e.note&&e.note!==e.title?'<p>'+esc(e.note)+'</p>':"";
-  return '<li class="'+type(e)+'"><strong>'+esc(e.title)+'</strong><small>'+esc(describe(e))+(e.kind&&e.kind!=="해당없음"?" · "+esc(e.kind):"")+' · '+esc(e.source)+'</small>'+note+'</li>';
+  return '<li class="'+type(e)+'"><strong>'+esc(e.title)+'</strong><small>'+esc(describe(e))+(e.kind&&e.kind!=="해당없음"?" · "+esc(e.kind):"")+' · '+esc(e.source)+'</small>'+note+(e.source==="개인"?'<button class="lite" data-personal="'+esc(e.id)+'">수정</button>':"")+'</li>';
  }
  function details(){
   const day=focusDay;
@@ -79,11 +79,11 @@ const calendarView=(()=>{
   const outside=day<ctx.start||day>ctx.end;
   const lessons=outside?[]:doc.lessons.filter(r=>r.day===day&&r.room===ctx.room);
   const dayLabel=md(day).replace(" (","일 (").replace("/","월 ");
-  const otherCount=rows.filter(e=>e.day===day).length-current.length;
+  const otherCount=rows.filter(e=>e.day===day&&!current.includes(e)).length;
   let html='<div class="selected-head"><h2>'+esc(dayLabel)+'</h2>'+(day===info.date?'<span class="pill">오늘</span>':"")+'</div>'+
     '<h3>학사일정 <b>'+current.length+'</b></h3>'+
     (current.length?'<ul class="cal-events">'+current.map(detailLine).join("")+'</ul>':'<p class="cal-muted">'+(!meta&&ctx.mode==="neis"?"조회 중입니다.":outside&&ctx.mode!=="neis"?"입력한 기간 밖입니다.":"표시할 일정이 없습니다.")+'</p>')+
-    (otherCount?'<p class="cal-muted">필터로 숨긴 다른 학년 일정 '+otherCount+'건</p>':"");
+    (otherCount?'<p class="cal-muted">필터로 숨긴 학교 일정 '+otherCount+'건</p>':"");
   html+='<div class="day-periods"><h3>'+esc(ctx.grade+"학년 "+room(ctx.room))+' 시간표</h3>';
   if(lessons.length){
    html+='<ol>'+lessons.map(l=>'<li><b>'+l.period+'교시</b><span>'+esc(l.subject)+'</span>'+(l.hold.length?'<small>확인 필요</small>':"")+'</li>').join("")+'</ol>';
@@ -92,10 +92,10 @@ const calendarView=(()=>{
   else if(ctx.mode==="neis")html+='<button class="btn outline block" id="useDate">이 날짜로 조회 설정</button>';
   else if(ctx.mode==="demo")html+='<button class="btn outline block" id="backDemo">예시 기간으로 이동</button>';
   html+='</div>';
-  $("dayDetails").innerHTML=html;
+  $("dayDetails").innerHTML=html;Desk.details(day);
   if($("startWeek"))$("startWeek").onclick=()=>{
    const prior=forms.week??(ctx.mode==="demo"?LEVELS[level].examples.week:{});
-   forms.week={...prior,anchor:day};handleNav("week")
+   Studio.startWeek(prior,day)
   };
   if($("useDate"))$("useDate").onclick=()=>{
    openContext("neis");$("from").value=day;
@@ -114,7 +114,7 @@ const calendarView=(()=>{
    if(n<1||n>days){html+='<span class="out-month" aria-hidden="true">'+Number(plus(first(),n-1).slice(8))+'</span>';continue}
    const day=mon+"-"+pad(n),events=slots.get(day)||[],today=day===info.date;
    const sub=events.map((e,i)=>'<span class="cal-badge '+type(e)+(i>=2?' print-extra':'')+'" title="'+esc(e.title)+'">'+esc(e.title)+'</span>').join("");
-   const label=md(day)+(today?" 오늘":"")+(events.length?" "+events.map(e=>e.title+" "+describe(e)).join(", "):"");
+   const label=[n,...events.slice(0,2).map(e=>e.title),events.length>2?"+"+(events.length-2):"",md(day),today?"오늘":"",...events.map(e=>e.title+" "+describe(e))].filter(Boolean).join(" ");
    html+='<button type="button" data-date="'+day+'" aria-label="'+esc(label)+'" '+(today?'aria-current="date" ':"")+'aria-pressed="'+(day===focusDay)+'" tabindex="'+(day===focusDay?0:-1)+'"><b>'+n+'</b><span class="cal-chips">'+sub+(events.length>2?'<span class="cal-more">+'+(events.length-2)+'</span>':"")+'</span></button>';
   }
   $("monthCells").innerHTML=html;
@@ -124,7 +124,7 @@ const calendarView=(()=>{
   $("exportCal").disabled=!list.length;$("printCal").disabled=ctx.mode==="neis"&&!meta;
   $("monthSource").textContent=(ctx.mode==="neis"?"SchoolSchedule"+(stamp?" · "+stamp.slice(0,16).replace("T"," ")+" 조회 (한국 시각)":"")+(meta?.loaded?" · "+labelDate(meta.loaded)+" 적재":"")+"  |  ":"")+
    "등록 내역이 없어도 행사가 있을 수 있습니다. 학년 미정 일정은 두 필터에 모두 표시됩니다.";
-  details();
+  details();Desk.agenda(list,mon,focusDay,paint,go);
  }
  async function draw(fresh=false,jump=false){
   const seq=++ticket;
@@ -182,5 +182,5 @@ const calendarView=(()=>{
   }
   showForm();draw()
  }
- return {open,leave,reset};
+ return {open,leave,reset,go,redraw:paint};
 })();
