@@ -30,22 +30,22 @@ const worksheetView = (()=>{
  function fields(v,subject,field){
   const exam=page==="exam";
   if(exam){v=examView.defaults(v);subject=v.subject}
-  const grades=Array.from({length:level==="elementary"?6:3},(_,i)=>i+1);
-  const subjects=[...new Set([...doc.subjects,"국어","수학","사회","과학","영어","도덕","음악","미술","체육","정보"])];
+  const grades=Array.from({length:info.max_grade},(_,i)=>i+1);
+  const subjects=[...new Set([...doc.subjects,...(level==="high"?Object.values(info.subject_styles).flat():[]),"국어","수학","사회","과학","영어","도덕","음악","미술","체육","정보"])];
   const example=LEVELS[level].examples.worksheet;
-  const step=(id,label,n,max)=>field(id,label,'<div class="stepper"><button type="button" data-step="-1" aria-label="'+label+' 줄이기">−</button>'+
-   '<input id="'+id+'" type="number" inputmode="numeric" required min="1" max="'+max+'" value="'+esc(n)+'"><button type="button" data-step="1" aria-label="'+label+' 늘리기">+</button></div>');
+  const step=(id,label,n)=>field(id,label,'<div class="stepper"><button type="button" data-step="-1" aria-label="'+label+' 줄이기">−</button>'+
+   '<input id="'+id+'" type="number" inputmode="numeric" required min="1" value="'+esc(n)+'"><button type="button" data-step="1" aria-label="'+label+' 늘리기">+</button></div>');
   return '<div class="split">'+
-   field("sheetGrade","학년",'<select id="sheetGrade">'+opts(grades,v.grade??ctx.grade,g=>(level==="elementary"?"초등 ":"중등 ")+g+"학년")+'</select>')+
+   field("sheetGrade","학년",'<select id="sheetGrade">'+opts(grades,v.grade??ctx.grade,g=>(level==="elementary"?"초등 ":level==="high"?"고등 ":"중등 ")+g+"학년")+'</select>')+
    (exam?examView.subjectField(subject,field):field("subject","교과목",'<input id="subject" list="subjects" autocomplete="off" required maxlength="24" value="'+esc(subject)+'"><datalist id="subjects">'+opts(subjects,"")+'</datalist>'))+'</div>'+
    (exam?examView.headingFields(v,field):"")+
    field("unit","단원",'<input id="unit" required maxlength="60" value="'+esc(v.unit)+'" placeholder="예) '+esc(example.unit)+'">')+
    field("content","포함할 주요 내용",'<textarea id="content" required maxlength="1200" rows="3" placeholder="예) '+esc(example.content)+'">'+esc(v.content)+'</textarea>',"쉼표나 줄바꿈으로 구분하세요.")+
-   '<fieldset class="ws-level"><legend>난이도</legend><div>'+["기초","표준","심화","혼합"].map(t=>'<label><input type="radio" name="difficulty" value="'+t+'" '+((v.difficulty||"혼합")===t?"checked":"")+'><span>'+t+'</span></label>').join("")+'</div></fieldset>'+
-   '<div class="split ws-counts">'+step("pages","쪽수",v.pages??2,10)+step("count","전체 문제 수",v.count??8,40)+'</div>'+
+   '<fieldset class="ws-level"><legend>난이도</legend><div>'+[...Object.keys(info.difficulties),"혼합"].map(t=>'<label><input type="radio" name="difficulty" value="'+t+'" '+((v.difficulty||"혼합")===t?"checked":"")+'><span>'+t+'</span></label>').join("")+'</div><small id="tierHint"></small></fieldset>'+
+   '<div class="split ws-counts">'+step("pages","쪽수",v.pages??2)+step("count","전체 문제 수",v.count??8)+'</div>'+
    '<div id="distribution" role="status"></div>'+
    (exam?examView.typeFields(v,field):
-   '<details class="ws-help"><summary>AI와 기본 학습지의 차이</summary><p>AI는 입력한 내용에 맞춰 새 문제와 모범 답안을 만듭니다. 기본 학습지는 인터넷 없이 만들 수 있어요. 분모가 같은 분수의 덧셈·뺄셈, 분수의 곱셈·나눗셈과 일차함수 예시에는 계산 문제와 풀이를, 다른 주제에는 생각을 쓰는 질문과 채점 기준을 제공합니다. “증발: 물이 수증기로 변하는 현상”처럼 낱말과 뜻을 적어도 됩니다.</p></details>');
+   '<details class="ws-help"><summary>AI와 기본 학습지의 차이</summary><p>AI는 입력한 내용에 맞춰 새 문제와 모범 답안을 만듭니다. 기본 학습지는 인터넷 없이 만들 수 있어요. 분모가 같은 분수의 덧셈·뺄셈, 분수의 곱셈·나눗셈, 일차함수와 등차수열 예시에는 계산 문제와 풀이를, 다른 주제에는 생각을 쓰는 질문과 채점 기준을 제공합니다. “증발: 물이 수증기로 변하는 현상”처럼 낱말과 뜻을 적어도 됩니다.</p></details>');
  }
  function read(){
   return {grade:Number($("sheetGrade").value),subject:$("subject").value,unit:$("unit").value,
@@ -54,10 +54,9 @@ const worksheetView = (()=>{
  }
  function layout({pages,count,choice_count,short_count}){
   if(page==="exam"&&choice_count+short_count>count)return "선택형과 단답형의 합이 전체 문제 수보다 많습니다.";
-  if(!Number.isInteger(pages)||pages<1||pages>10)return "쪽수는 1~10쪽으로 설정하세요.";
-  if(!Number.isInteger(count)||count<1||count>40)return "전체 문제 수는 1~40개로 설정하세요.";
+  if(!Number.isSafeInteger(pages)||pages<1)return "쪽수는 1 이상의 정수로 설정하세요.";
+  if(!Number.isSafeInteger(count)||count<1)return "전체 문제 수는 1 이상의 정수로 설정하세요.";
   if(count<pages)return "쪽마다 한 문제 이상 필요해요. 쪽수를 "+count+" 이하로 줄여 주세요.";
-  if(count>pages*6)return "한 쪽에 최대 6문제입니다. "+Math.ceil(count/6)+"쪽 이상으로 늘려 주세요.";
   return "";
  }
  function hint(){
@@ -65,7 +64,9 @@ const worksheetView = (()=>{
   const v=read(),error=layout(v),node=$("distribution");
   node.classList.toggle("bad",!!error);
   const range=Math.floor(v.count/v.pages)+(v.count%v.pages?"~"+Math.ceil(v.count/v.pages):"");
-  node.textContent=error||"A4 "+v.pages+"쪽  ·  한 쪽에 "+range+"문제  ·  정답지 별도";
+  $("tierHint").textContent=info.difficulties[v.difficulty]||"기초부터 경시 수준까지 순서대로 배치합니다.";
+  node.textContent=error||"A4 "+v.pages+"쪽 · 쪽당 "+range+"문제 예정 · 정답지 별도. 지면이 부족하면 자동으로 쪽을 추가합니다.";
+  if(!error&&info.available.ai&&v.count>info.ai_batch)node.textContent+=" AI 출제 시 "+Math.ceil(v.count/info.ai_batch)+"회로 나눠 요청하며 사용료가 발생합니다.";
  }
  function bind(){
   if(page==="exam")examView.bind();
@@ -105,13 +106,14 @@ const worksheetView = (()=>{
   originalTitle=null;
  });
  function organizer(subject){
-  const [first,last]=subject.includes("수학")?["풀이 과정","답"]:
-   subject.includes("과학")?["관찰 결과","해석"]:
-   subject.includes("사회")||subject.includes("역사")?["자료 분석","결론"]:
-   subject.includes("영어")?["Answer","Evidence"]:["생각","근거"];
+  const style=examView.style(subject);
+  const [first,last]=style==="수학"?["풀이 과정","답"]:
+   style==="과학"?["관찰 결과","해석"]:
+   style==="사회"?["자료 분석","결론"]:
+   style==="영어"?["Answer","Evidence"]:["생각","근거"];
   return '<div class="answer-grid"><div><b>'+first+'</b><span></span></div><div><b>'+last+'</b><span></span></div></div>';
  }
- function paper(s,items,n){
+ function paper(s,items,n,teacher,split=result.twoColumns.has(n)){
   const name=teacher?"교사용 정답·해설":"학생용 학습지";
   const heading='<div class="ws-head"><div class="ws-strap"><span>'+esc(grade(s))+' &nbsp; / &nbsp; '+esc(s.subject)+'</span><span>'+name+'</span></div>'+
    '<h3>'+mathText(s.unit)+'</h3><div class="ws-byline"><span>총 '+s.count+'문제 &nbsp;·&nbsp; '+s.difficulty+'</span>'+
@@ -119,8 +121,8 @@ const worksheetView = (()=>{
   const questions=items.map(q=>'<div class="ws-item'+((teacher?q.answer.length+q.explanation.length:q.question.length)>105?" dense":"")+'"><b>'+String(q.number).padStart(2,"0")+'</b><div class="ws-question">'+
    (teacher?'<strong>'+mathText(q.answer)+'</strong><p>'+mathText(q.explanation)+'</p>':'<span>'+mathText(q.question)+'</span>'+(result.answerGrid?organizer(s.subject):'<div class="ws-space"></div>'))+
    '</div><button type="button" data-edit="'+q.number+'" aria-label="'+q.number+'번 문항 수정">수정</button></div>').join("");
-  return '<article class="ws-paper'+(teacher?" answers":"")+(s.level==="elementary"&&s.grade<=2?" junior":"")+'" aria-label="'+name+' '+(n+1)+'쪽">'+heading+
-   '<div class="ws-items" style="--rows:'+items.length+'">'+questions+'</div><div class="ws-page-no">− &nbsp; '+(n+1)+' / '+s.pages+' &nbsp; −</div></article>';
+  return '<article class="ws-paper'+(teacher?" answers":"")+(items.length>6?" compact":"")+(s.level==="elementary"&&s.grade<=2?" junior":"")+'" aria-label="'+name+' '+(n+1)+'쪽">'+heading+
+   '<div class="ws-items'+(split?' two-columns':'')+'" style="--rows:'+items.length+';--half:'+Math.ceil(items.length/2)+'">'+questions+'</div><div class="ws-page-no">− &nbsp; '+(n+1)+' / '+s.pages+' &nbsp; −</div></article>';
  }
  function plain(s,sheets){
   return sheets.map((items,n)=>[grade(s)+" "+s.subject+" · "+s.unit+" ["+kind()+"]   "+(n+1)+" / "+s.pages,
@@ -129,7 +131,7 @@ const worksheetView = (()=>{
  }
  function edit(num){
   const q=result.sheets.flat().find(q=>q.number===num);
-  if(page==="exam")return examView.edit(q,render);
+  if(page==="exam")return examView.edit(q,()=>render(num));
   const names=[["question","문제",160],["answer","정답 또는 예시 답안",90],["explanation","해설 또는 채점 기준",130]];
   openModal(num+"번 문항 수정",'<form id="editItem">'+names.map(([k,label,max])=>'<div class="field"><label for="ws-'+k+'">'+label+'</label><textarea id="ws-'+k+'" maxlength="'+max+'" required rows="3">'+esc(q[k])+'</textarea></div>').join("")+
    '<div id="mathPreview"></div><div class="flex"><button id="cancelEdit" class="btn neutral" type="button">취소</button><button class="btn primary">수정 적용</button></div></form>');
@@ -147,23 +149,74 @@ const worksheetView = (()=>{
     if(!node.value.trim()){node.value="";node.reportValidity();return}
     data[k]=node.value.trim().replace(/\s+/g," ");
    }
-   Object.assign(q,data);$("modal").close();render();toast("수정한 내용을 인쇄와 저장에 반영했습니다.");
+   Object.assign(q,data);$("modal").close();render(num);toast("수정한 내용을 인쇄와 저장에 반영했습니다.");
   };
  }
- function render(){
-  const {sheets,settings:s}=result;
+ // 같은 문항은 학생용과 정답지에서 같은 쪽에 둔다. 설정한 쪽수 안에
+ // 들어가지 않으면 글자와 그림의 실제 높이를 재어 문항 단위로 넘긴다.
+ function paginate(exam,focus){
+  const s=result.settings, all=result.sheets.flat();
+  result.requestedPages??=s.pages;
+  const probe=document.createElement("div"),sheets=[];
+  probe.className="paper-probe";
+  probe.setAttribute("aria-hidden","true");
+  document.body.append(probe);
+  result.twoColumns=new Set();
+  function fits(items,split){
+   for(const key of [false,true]){
+    probe.innerHTML=(exam?examView.paper:paper)(s,items,sheets.length,key,split);
+    const sheet=probe.querySelector(".ws-paper");
+    if(exam){
+     if(!examView.fits(sheet))return false;
+    }else{
+     const grid=sheet.querySelector(".ws-items");
+     if(grid.scrollHeight>grid.clientHeight||grid.scrollWidth>grid.clientWidth+1||sheet.scrollHeight>sheet.clientHeight+1)return false;
+    }
+   }
+   return true;
+  }
+  try{
+   for(let pos=0;pos<all.length;){
+    const target=Math.ceil((all.length-pos)/Math.max(1,result.requestedPages-sheets.length));
+    let low=1,high=Math.min(8,target);
+    let split=false;
+    const trySize=n=>{
+     const items=all.slice(pos,pos+n);
+     if(fits(items,false)){split=false;return true}
+     if(!exam&&fits(items,true)){split=true;return true}
+     return false;
+    };
+    // 배수로 탐색한 뒤 한 쪽에 들어가는 마지막 문항을 찾는다.
+    while(high>low&&trySize(high)){
+     low=high;high=Math.min(target,2*low);
+    }
+    while(high-low>1){
+     const n=Math.floor((low+high)/2);
+     if(trySize(n))low=n;else high=n;
+    }
+    if(split)result.twoColumns.add(sheets.length);
+    sheets.push(all.slice(pos,pos+low));pos+=low;
+   }
+  }finally{probe.remove()}
+  result.sheets=sheets;s.pages=sheets.length;
+  current=focus?Math.max(0,sheets.findIndex(items=>items.some(q=>q.number===focus))):Math.min(current,s.pages-1);
+ }
+ function render(focus,measure=true){
   const exam=page==="exam";
+  if(measure)paginate(exam,focus);
+  const {sheets,settings:s}=result;
   result.plain=exam?examView.plain(s,sheets,teacher):plain(s,sheets);
   $("out").innerHTML='<div class="ws-controls"><div class="ws-tabs" role="group" aria-label="출력할 자료">'+
    '<button id="wsStudent" aria-pressed="'+!teacher+'">학생용</button><button id="wsTeacher" aria-pressed="'+teacher+'">정답·해설</button></div>'+
    '<button id="wsPrint" class="btn primary">'+icon("print")+'인쇄 / PDF 저장</button></div>'+
    '<div class="ws-pager"><span>'+s.pages+'쪽 &nbsp;·&nbsp; '+s.count+'문제</span>'+(exam?'<button id="exZoom" class="subtle" aria-pressed="false">확대 보기</button>':"")+'<div><button class="icon-button" id="wsPrev" aria-label="이전 쪽">'+icon("left")+'</button><strong id="wsPosition"></strong><button class="icon-button" id="wsNext" aria-label="다음 쪽">'+icon("right")+'</button></div></div>'+
    (!teacher&&(!exam||s.count>s.choice_count+s.short_count)?'<div class="answer-settings"><label for="answerStyle">'+(exam?'서술형 답안':'답안 공간')+'</label><select id="answerStyle">'+opts(["밑줄","정리표"],result.answerGrid?"정리표":"밑줄")+'</select></div>':"")+
-   '<div class="ws-stack">'+sheets.map((items,n)=>exam?examView.paper(s,items,n,teacher):paper(s,items,n)).join("")+'</div>'+
+   (s.pages>result.requestedPages?'<p class="ws-auto" role="status">문항이 잘리지 않도록 요청한 '+result.requestedPages+'쪽을 '+s.pages+'쪽으로 나눴습니다.</p>':"")+
+   '<div class="ws-stack">'+sheets.map((items,n)=>(exam?examView.paper:paper)(s,items,n,teacher)).join("")+'</div>'+
    '<p class="ws-note">'+(teacher?"교사용 정답·해설":exam?"학생용 시험지":"학생용 학습지")+' 전체 '+s.pages+'쪽을 인쇄하거나 저장합니다. 배포 전 문항과 정답을 확인하세요.</p>';
   if($("answerStyle"))$("answerStyle").onchange=()=>{result.answerGrid=$("answerStyle").value==="정리표";render()};
-  $("wsStudent").onclick=()=>{teacher=false;render()};
-  $("wsTeacher").onclick=()=>{teacher=true;render()};
+  $("wsStudent").onclick=()=>{teacher=false;render(null,false)};
+  $("wsTeacher").onclick=()=>{teacher=true;render(null,false)};
   $("wsPrev").onclick=()=>turn(current-1);
   $("wsNext").onclick=()=>turn(current+1);
   $("wsPrint").onclick=()=>window.print();

@@ -41,7 +41,7 @@ def check_level(level):
     report=dict(level=level,checked=neis.now(),scope="학교별 학년 하나, 모의 빈 응답과 교사 입력. 실제 전국 API 커버리지와 별개.",
                 selected=len(records),grade_cases=dict(totals),services=list(SERVICES),passed=len(records)*len(SERVICES))
     print(report)
-    filename = "elementary_fallback.json" if level=="elementary" else "fallback.json"
+    filename = "fallback.json" if level=="middle" else f"{level}_fallback.json"
     (neis.ROOT/"data"/filename).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 
 

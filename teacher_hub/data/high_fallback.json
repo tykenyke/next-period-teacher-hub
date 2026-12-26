@@ -1,0 +1,19 @@
+{
+  "level": "high",
+  "checked": "2026-12-26T10:13:00+09:00",
+  "scope": "학교별 학년 하나, 모의 빈 응답과 교사 입력. 실제 전국 API 커버리지와 별개.",
+  "selected": 2444,
+  "grade_cases": {
+    "1": 815,
+    "2": 815,
+    "3": 814
+  },
+  "services": [
+    "plan",
+    "concept",
+    "memo",
+    "notice",
+    "week"
+  ],
+  "passed": 12220
+}

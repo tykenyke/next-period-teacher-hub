@@ -16,8 +16,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 import neis
 from school import CalendarRequest, Form, Level, Task, build
 from services import run
-from worksheets import WorksheetRequest, generate
-from exams import ExamRequest, generate_exam, EXAMPLES, ADD, PRODUCT
+from worksheets import AI_BATCH, DIFFICULTY, WorksheetRequest, generate
+from exams import ExamRequest, generate_exam, EXAMPLES, ADD, PRODUCT, SEQUENCE, SUBJECT_STYLES
 
 SITE = neis.ROOT / "web"
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -54,8 +54,8 @@ async def validation(request, exc):
         first = exc.errors()[0]
         if first["type"] == "value_error":
             return problem(first["msg"].removeprefix("Value error, "), 422)
-        return problem("학년·과목·단원·주요 내용과 난이도, 쪽수(1~10), 문제 수(1~40)를 확인해 주세요.", 422)
-    return problem("입력값을 확인하세요. 초등 1~6학년, 중등 1~3학년과 날짜 범위, 필수 항목을 확인해 주세요.",422)
+        return problem("학년·과목·단원·주요 내용과 난이도를 확인하고 쪽수와 문제 수를 양의 정수로 입력해 주세요.", 422)
+    return problem("입력값을 확인하세요. 초등 1~6학년, 중·고등 1~3학년과 날짜 범위, 필수 항목을 확인해 주세요.",422)
 
 
 @app.exception_handler(ValueError)
@@ -75,7 +75,8 @@ def info(level: Level = "middle", include_registry: bool = True):
     today = datetime.now(neis.KST).date()
     return dict(available={"neis":bool(env["NEIS_API_KEY"]), "ai":bool(env["OPENAI_API_KEY"])},
                 date=today.isoformat(), registry=reg, offices=neis.OFFICES, level=level,
-                exam_examples={**EXAMPLES, "덧셈":ADD, "곱셈":PRODUCT},
+                exam_examples={**EXAMPLES, "덧셈":ADD, "곱셈":PRODUCT, "등차수열":SEQUENCE},
+                subject_styles=SUBJECT_STYLES, difficulties=DIFFICULTY, ai_batch=AI_BATCH,
                 max_grade=neis.MAX_GRADE[level], timetable=neis.TIMETABLE[level])
 
 

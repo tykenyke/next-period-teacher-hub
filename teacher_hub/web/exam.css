@@ -32,7 +32,7 @@
 #manualExam{margin-bottom:12px;font-size:13px;min-height:36px}
 .exam .form .field{margin-bottom:10px}
 .exam .result .ws-stack{background:#e8eeeb;position:relative}
-#exZoom{color:var(--green);font-size:13px;font-weight:650}
+#exZoom{width:auto;min-width:max-content;white-space:nowrap;padding:3px 8px;color:var(--green);font-size:13px;font-weight:650}
 #mathPreview{margin:9px 0 20px;padding:12px;border-radius:8px;background:#f1f6f3;overflow-wrap:anywhere}
 #mathPreview small{color:#49675f;margin-right:8px}
 #mathPreview>div+div{margin-top:9px}
@@ -114,7 +114,7 @@
 }
 @media screen and (max-width:620px){
  .exam .ws-stack{padding:6px}
- .exam .ws-pager{font-size:12px;gap:4px}
+ .exam .ws-pager{font-size:12px;gap:4px;flex-wrap:wrap}
  #exZoom{font-size:12px;padding:4px}
 }
 @media print{

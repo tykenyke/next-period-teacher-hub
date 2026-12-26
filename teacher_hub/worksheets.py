@@ -7,11 +7,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from language import Unavailable, WorksheetItem, has_sensitive, resolve
+from language import DIFFICULTY, Unavailable, WorksheetItem, has_sensitive, resolve
 from school import Level
 
-TIERS = ("기초", "표준", "심화")
-MAX_PER_PAGE = 6
+TIERS = tuple(DIFFICULTY)
+AI_BATCH = 16
 
 
 class WorksheetRequest(BaseModel):
@@ -21,17 +21,17 @@ class WorksheetRequest(BaseModel):
     subject: str = Field(min_length=1, max_length=24)
     unit: str = Field(min_length=1, max_length=60)
     content: str = Field(min_length=1, max_length=1200)
-    difficulty: Literal["기초", "표준", "심화", "혼합"]
-    pages: int = Field(ge=1, le=10)
-    count: int = Field(ge=1, le=40)
+    difficulty: Literal["기초", "표준", "심화", "복합 응용", "고난도", "최상위", "경시 수준", "혼합"]
+    pages: int = Field(ge=1)
+    count: int = Field(ge=1)
     ai: bool = False
 
     @model_validator(mode="after")
     def check(self):
-        if self.level == "middle" and self.grade > 3:
-            raise ValueError("중학교는 1~3학년 중에서 선택하세요.")
-        if not self.pages <= self.count <= self.pages * MAX_PER_PAGE:
-            raise ValueError("한 쪽에 1~6문제씩 들어가도록 쪽수와 문제 수를 조정하세요.")
+        if self.level != "elementary" and self.grade > 3:
+            raise ValueError("중·고등학교는 1~3학년 중에서 선택하세요.")
+        if self.count < self.pages:
+            raise ValueError("각 쪽에 한 문제 이상 배치하려면 쪽수를 문제 수 이하로 설정하세요.")
         if not self.topics:
             raise ValueError("주요 내용을 한 가지 이상 적어 주세요.")
         return self
@@ -46,7 +46,7 @@ class WorksheetRequest(BaseModel):
             return [self.difficulty] * self.count
         if self.count == 1:
             return ["표준"]
-        return [TIERS[round(2 * i / (self.count - 1))] for i in range(self.count)]
+        return [TIERS[round((len(TIERS)-1) * i / (self.count - 1))] for i in range(self.count)]
 
 
 def item(question, answer, explanation):
@@ -60,6 +60,22 @@ def fraction_product(i, tier, topic):
         divide = i % 4 >= 2
     a = Fraction(1 + i % 4, (1 + i % 4) * (1 + i // 4) + 1)
     b = Fraction(1 + (2*i) % 5, 3 + (2*i) % 5 + i // 5)
+    if tier >= 3:
+        factor = 1 / b if divide else b
+        op = "÷" if divide else "×"
+        reverse = "×" if divide else "÷"
+        if tier == 3:
+            return item(f"다음 식을 계산하세요. ({a} {op} {b}) {op} 2",
+                        a * factor * (Fraction(1, 2) if divide else 2),
+                        f"먼저 {a} {op} {b} = {a*factor}입니다. 이 값에 다시 {op} 2를 적용합니다.")
+        if tier == 4:
+            return item(f"(□ {op} {b}) {op} {b} = {a*factor**2}입니다. □를 구하세요.", a,
+                        f"결과에서 {reverse} {b}를 두 번 적용하면 {a*factor}, {a} 순으로 돌아옵니다.")
+        if tier == 5:
+            return item(f"어떤 수에 {op} {b}를 해야 하는데 실수로 {reverse} {b}를 하여 {a/factor}가 되었습니다. 바른 결과는?",
+                        a*factor, f"원래 수는 {a/factor} {op} {b} = {a}입니다. {a} {op} {b} = {a*factor}입니다.")
+        return item(f"{a}에서 시작해 한 번에 × {b} 또는 ÷ {b}를 합니다. 두 연산을 각각 한 번 이상 써서 총 5번 계산할 때 가장 큰 값은?",
+                    a / b**3, f"{b}는 1보다 작아 나눗셈을 최대 4번 써야 합니다. 한 쌍은 서로 상쇄되어 {a}를 {b}로 세 번 나눈 값입니다.")
     if i % 4 in (1, 2) and tier != 2:
         b = Fraction(2 + i % 3)
     if tier == 2:
@@ -86,6 +102,20 @@ def fractions(i, tier, topic):
     minus = "뺄셈" in topic and "덧셈" not in topic
     if ("뺄셈" in topic) == ("덧셈" in topic):
         minus = i % 2 == 1
+    if tier >= 3:
+        d, a, b = 13 + i, 2 + i % 3, 1 + i % 4
+        if tier == 3:
+            left = a + 2*b if minus else a
+            return item(f"{left}/{d} {'-' if minus else '+'} {b}/{d} {'-' if minus else '+'} {b}/{d}의 값을 구하세요.",
+                        f"{a if minus else a+2*b}/{d}", f"크기가 1/{d}인 조각 {b}개를 두 번 {'뺍니다' if minus else '더합니다'}.")
+        if tier == 4:
+            return item(f"□/{d} + {b}/{d} - {a}/{d} = {b+1}/{d}입니다. □는 얼마인가요?",
+                        a+1, f"마지막 결과에서 거꾸로 더하고 빼면 {b+1} + {a} - {b} = {a+1}입니다.")
+        if tier == 5:
+            return item(f"서로 다른 두 진분수의 분모는 모두 {d}이고 합은 {d-1}/{d}입니다. 가능한 분자 중 큰 쪽의 최솟값은?",
+                        (d-1)//2+1, f"분자의 합은 {d-1}입니다. 큰 수는 합의 절반을 넘는 가장 작은 자연수일 때 최소입니다.")
+        return item(f"분모가 {d}인 두 진분수의 합이 1보다 작습니다. 두 분자가 모두 홀수이고 서로 다를 때 가능한 가장 큰 합은?",
+                    f"{2*((d-1)//2)}/{d}", f"분자의 합은 {d} 미만의 짝수입니다. 가장 큰 짝수 {2*((d-1)//2)}를 1과 {2*((d-1)//2)-1}로 나눌 수 있습니다.")
     d = (5, 8, 10)[tier] + i // 3
     a = 1 + i % 3
     b = 1 + (i // 3) % (d - a - 1)
@@ -110,7 +140,19 @@ def fractions(i, tier, topic):
 
 def linear(i, tier, topic):
     a = 2 + i % 8
-    b = 1 + (i * 3) % 5
+    b = 1 + (i * 3) % 5 + 5 * (i // 40)
+    if tier == 3:
+        return item(f"기울기가 {a}이고 점 (2, {2*a+b})를 지나는 직선에서 x = 5일 때 y의 값을 구하세요.",
+                    5*a+b, f"x가 3 증가하므로 y는 {3*a} 증가합니다. {2*a+b} + {3*a} = {5*a+b}입니다.")
+    if tier == 4:
+        return item(f"일차함수 f에서 f(2) = {2*a+b}, f(5) = {5*a+b}입니다. f(x) = {8*a+b}를 만족하는 x는?",
+                    8, f"기울기는 {3*a} ÷ 3 = {a}이고 y절편은 {b}입니다. {a}x + {b} = {8*a+b}를 풉니다.")
+    if tier == 5:
+        return item(f"직선 y = {a}x + {b}와 y = -x + {3*(a+1)+b} 중 각 x에서 더 작은 y를 고릅니다. 그 값의 최댓값은?",
+                    3*a+b, f"두 직선은 x = 3에서 만납니다. 이 점 왼쪽에서는 작은 값이 증가하고 오른쪽에서는 감소합니다.")
+    if tier == 6:
+        return item(f"일차함수 f에 대해 f(f(x)) = {a*a}x + {(a+1)*b}입니다. 가능한 모든 f(0)의 합을 구하세요.",
+                    Fraction(-2*b,a-1), f"기울기의 제곱은 {a*a}이고 (기울기 + 1) × 절편 = {(a+1)*b}입니다. 두 절편은 {b}와 {Fraction(-(a+1)*b,a-1)}입니다.")
     if tier and i % 2:
         a = -a
     if tier == 2 or (tier and i % 3 == 0):
@@ -156,6 +198,32 @@ def linear(i, tier, topic):
                 3*a, f"두 함숫값의 차는 {y+3*a} - ({y}) = {3*a}입니다. 기울기에 3을 곱해도 같습니다.")
 
 
+def sequence(i, tier):
+    a, d, n = 1 + i, 2 + i % 7, 5 + i % 6
+    last = a + (n - 1)*d
+    total = n*(a + last)//2
+    if tier == 0:
+        return item(f"첫째항이 {a}, 공차가 {d}인 등차수열의 제{n}항을 구하세요.", last,
+                    f"첫째항에 공차를 {n-1}번 더하면 {last}입니다.")
+    if tier == 1:
+        return item(f"등차수열 {a}, {a+d}, {a+2*d}, …의 첫 {n}개 항의 합을 구하세요.", total,
+                    f"제{n}항은 {last}이고 합은 {n} × ({a} + {last}) ÷ 2입니다.")
+    if tier == 2:
+        return item(f"등차수열의 제2항은 {a+d}, 제{n}항은 {last}입니다. 첫째항은?", a,
+                    f"두 항의 차를 {n-2}로 나누면 공차 {d}입니다. 제2항에서 공차를 뺍니다.")
+    if tier == 3:
+        return item(f"등차수열의 제2항은 {a+d}, 제4항은 {a+3*d}입니다. 첫 {n}개 항의 합은?", total,
+                    f"공차가 {d}이므로 첫째항은 {a}, 제{n}항은 {last}입니다. 양 끝 항의 평균에 항 수를 곱합니다.")
+    if tier == 4:
+        return item(f"첫째항 {a}, 공차 {d}인 등차수열의 첫 k개 항의 합이 {total}입니다. 자연수 k는?", n,
+                    f"k × (2 × {a} + (k - 1) × {d}) = {2*total}입니다. 합은 증가하므로 k = {n}만 가능합니다.")
+    if tier == 5:
+        return item(f"첫째항이 {2*a+1}이고 공차가 -2인 등차수열에서 첫 k개 항의 합이 가질 수 있는 최댓값은? (k는 자연수)",
+                    (a+1)**2, f"양수인 {a+1}개 항까지 더한 뒤에는 합이 감소합니다. 홀수의 합은 {a+1}의 제곱입니다.")
+    return item(f"공차가 0이 아닌 등차수열의 첫 k항의 합을 S(k)라 합니다. S({a}) = S({a+2*n})일 때 S(m) = 0인 자연수 m은?",
+                2*a+2*n, f"두 부분합 사이의 항들의 합이 0입니다. 등차수열의 대칭으로 제1항부터 제{2*a+2*n}항까지 짝지은 합도 0입니다.")
+
+
 # 교사가 입력한 개념에서 답을 임의로 추론하지 않는 서술형 문항과 채점 기준.
 PROMPTS = (
     (("배운 뜻을 쉬운 말로 한 문장으로 쓰세요.", "핵심 특징을 자기 말로 정확히 썼는지 확인하세요."),
@@ -181,18 +249,40 @@ YOUNG = (
 )
 
 
+EXTENSIONS = (
+    ("글과 도표에서 단서를 하나씩 찾는 문제를 만들고 두 단서가 모두 필요한 이유를 쓰세요.",
+     "앞서 배운 원리와 연결되는 사례를 찾아 공통점과 각각의 역할을 설명하세요.",
+     "두 조건을 동시에 만족하는 예를 만들고 한 조건을 없애면 무엇이 달라지는지 쓰세요.",
+     "개념도를 그리고 서로 다른 두 개념을 잇는 화살표의 의미를 예를 들어 설명하세요."),
+    ("같은 결과에 도달할 수 있는 원인을 두 가지 제시하고 어느 쪽인지 확인할 방법을 쓰세요.",
+     "친구가 결론만 적어 둔 상황을 가정해 빠진 전제와 중간 단계를 역순으로 복원하세요.",
+     "잘못된 결과가 나온 예를 만들고 거꾸로 검토해 오류가 처음 생긴 곳을 찾으세요.",
+     "결과를 미리 정한 뒤 그 결과를 바꾸는 최소한의 조건과 검증 방법을 제시하세요."),
+    ("서로 어긋나는 두 가설을 만들고 둘 중 하나만 성립하는 사례로 판별하세요.",
+     "처음에는 타당해 보이나 극단적인 조건에서는 틀리는 주장을 만들고 반례를 설명하세요.",
+     "두 해결책의 우열이 바뀌는 조건을 제시하고 양쪽에서 각각의 근거를 비교하세요.",
+     "충분한 근거가 없는 두 주장을 만들고 검증 자료를 하나만 쓸 때 어떤 자료를 선택할지 논증하세요."),
+    ("두 가지 사례에서 공통 원리를 도출하고 세 번째 사례에도 적용할 수 있는 조건을 논증하세요.",
+     "가장 적은 정보로 판단할 수 있는 기준을 설계하고 하나라도 빼면 실패하는 예를 보이세요.",
+     "여러 해법 중 가장 효율적인 방법을 정하고 더 나은 방법이 없다고 판단한 근거와 한계를 쓰세요.",
+     "정반대 현상을 설명할 수 있는 공통 규칙과 그 규칙을 반박할 수 있는 관찰을 제안하세요."),
+)
+
+
 def practice(p, i, tier, topic, turn):
     term, sep, meaning = topic.replace("：", ":").partition(":")
     term, meaning = term.strip(), meaning.strip()
     if sep and term and meaning and len(term) <= 35 and len(meaning) <= 70:
-        if turn == 0:
+        if turn == 0 and tier < 3:
             if tier == 0:
                 return item(f"다음 설명에 알맞은 말은 무엇인가요?  {meaning}", term, f"핵심 뜻은 ‘{meaning}’입니다.")
             instruction = "뜻을 쓰세요." if tier == 1 else "뜻을 쓰고 적절한 예를 들어 설명하세요."
             return item(f"‘{term}’의 {instruction}", meaning, "핵심 뜻과 맞는지 확인하고 자기 말로 설명한 답도 인정합니다.")
         topic = term
     clean = re.sub(r"\s", "", topic)
-    if "수학" in p.subject:
+    if "수학" in p.subject or p.subject == "대수":
+        if "등차수열" in p.unit:
+            return sequence(i, tier)
         if "분수" in p.unit and any(k in clean + p.unit for k in ("곱셈", "나눗셈", "곱하기", "나누기", "×", "÷")):
             if not re.search("곱|나눗|나누|×|÷", topic):
                 topic = p.unit
@@ -206,11 +296,27 @@ def practice(p, i, tier, topic, turn):
         if "일차함수" in p.unit and set(clean.split("·")) <= goals:
             return linear(i, tier, topic)
     young = p.level == "elementary" and p.grade <= 2
-    bank = YOUNG[tier] if young else PROMPTS[tier]
+    if tier >= 3:
+        challenges = (
+            ("다른 단원의 개념 하나와 연결해 생활 속 문제를 해결하고 두 개념의 역할을 쓰세요.", "두 개념을 모두 적용하고 각각의 역할을 밝혔는지 확인하세요."),
+            ("결과를 하나 정하고 그 결과에 필요한 조건을 거꾸로 찾아 하나씩 검증하세요.", "추론한 조건이 결과를 설명하는지 검증해야 합니다."),
+            ("같은 자료를 다르게 해석한 두 주장을 세우고 반례를 통해 더 타당한 쪽을 고르세요.", "두 주장을 같은 기준으로 평가하고 반례가 성립하는지 확인하세요."),
+            ("규칙을 일반화한 뒤 예외가 되는 사례를 찾고, 예외까지 설명하는 새 규칙을 제안하세요.", "일반화의 근거, 예외, 수정한 규칙의 적용 범위를 평가하세요."),
+        )
+        simple = ("두 가지 방법을 섞어 새 예를 만들고 설명하세요.", "결과를 먼저 그리고 어떻게 그렇게 됐는지 거꾸로 설명하세요.",
+                  "두 친구가 다르게 생각한 예를 만들고 누가 맞는지 확인하세요.", "나만의 규칙을 정하고 맞지 않는 예를 찾아 규칙을 고쳐 보세요.")
+        prompt, rubric = challenges[tier-3]
+        bank = [(simple[tier-3] if young else prompt, rubric)]
+        if not young:
+            bank.extend((v, "요구한 조건을 모두 반영하고 구체적인 예와 타당한 근거를 제시했는지 확인하세요.") for v in EXTENSIONS[tier-3])
+        young = False
+    else:
+        bank = YOUNG[tier] if young else PROMPTS[tier]
     scene = ("", "짝 활동", "수업 마무리", "학급 게시판", "동생에게 설명하기", "모둠 발표", "복습 카드",
              "생각 공책", "학급 퀴즈", "배움 일기", "전시회", "친구의 질문", "발표 자료", "도전 과제")
     slot = turn // len(bank)
-    context = scene[slot] + " · " if slot else ""
+    cycle, scene_id = divmod(slot, len(scene))
+    context = (f"사례 {cycle+1} · " if cycle else "") + (scene[scene_id] + " · " if scene_id else "")
     prompt, rubric = ((bank[turn % len(bank)], "배운 내용과 맞는 예, 그림 또는 자기 말로 표현했는지 확인하세요.")
                       if young else bank[turn % len(bank)])
     return item(f"{context}‘{topic}’  {prompt}", "열린 답", rubric)
@@ -239,7 +345,19 @@ def organize(p, questions):
 
 def ask_ai(service, context, p, backend):
     try:
-        return resolve(service, context, backend=backend, level=p.level).questions
+        plan = "문항 계획" if service == "exam" else "문항별 난이도"
+        items = []
+        for start in range(0, p.count, AI_BATCH):
+            batch = context[plan][start:start + AI_BATCH]
+            query = {**context, plan: batch, "전체 문제 수": len(batch)}
+            if p.count > AI_BATCH:
+                query.update({"전체 출제량": p.count, "시작 번호": start+1,
+                              "직전 문제": [q.question for q in items[-AI_BATCH:]]})
+            draft = resolve(service, query, backend=backend, level=p.level)
+            if len(draft.questions) != len(batch):
+                raise ValueError(f"{start+1}번부터의 생성 문항 수가 요청과 다릅니다. 다시 출제하세요.")
+            items.extend(draft.questions)
+        return items
     except Unavailable as err:
         msg = {"sensitive": "개인정보를 지워 주세요.", "missing": "OpenAI 키가 필요합니다.",
                "quota": "OpenAI 이용 한도나 요청 빈도를 확인하세요.", "auth": "OpenAI 키를 확인하세요.",

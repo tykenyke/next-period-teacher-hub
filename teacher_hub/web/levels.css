@@ -6,10 +6,10 @@
 .lobby-brand img{border-radius:13px;background:#124e43}
 .lobby-brand b{font-size:24px;letter-spacing:-.06em}
 .lobby-brand span{font-size:14px;color:#61766f;font-weight:550;padding-left:16px;margin-left:6px;border-left:1px solid #cadad2;line-height:1.15}
-.lobby{width:min(886px,92vw);margin:auto;padding:34px 16px 60px;text-align:center}
+.lobby{width:min(1140px,94vw);margin:auto;padding:34px 16px 60px;text-align:center}
 .lobby h1{font-size:clamp(29px,3.4vw,43px);letter-spacing:-.056em;line-height:1.32;color:#123a33;outline:none;font-weight:785}
 .lobby>p{font-size:clamp(15px,1.5vw,17px);color:#546b64;line-height:1.65;margin:13px auto 0}
-.levels{margin:clamp(32px,5vh,52px) auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.levels{margin:clamp(32px,5vh,52px) auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .level-card{background:white;border-radius:23px;text-align:left;display:flex;flex-direction:column;gap:0;overflow:hidden;border:1px solid #d6e1db;box-shadow:0 12px 26px -12px #14372416,0 4px 8px -4px #1437240c;transition:box-shadow .2s,transform .2s,border-color .2s;position:relative}
 .level-card img{width:100%;height:auto;display:block;aspect-ratio:420/214}
 .school-line{display:flex;align-items:center;justify-content:space-between;padding:24px 29px 26px 30px;width:100%}
@@ -22,6 +22,9 @@
 .middle:is(:hover,:focus-visible){border-color:#4479ab}
 .level-card:is(:hover,:focus-visible) i{background:#166854;color:white}
 .middle:is(:hover,:focus-visible) i{background:#2c6392}
+.high strong{color:#713c20}.high small{color:#84634c}.high .school-line i{color:#944717;background:#ffeed9}
+.high:is(:hover,:focus-visible){border-color:#c87841}.high:is(:hover,:focus-visible) i{background:#994916}
+@media(min-width:721px) and (max-width:920px){.levels{gap:14px}.school-line{padding:18px}.school-line i{width:36px;height:36px}}
 .lobby #welcomeStatus{margin-top:30px;color:#5b716b;font-size:14px}
 .lobby #welcomeStatus.failed{font-weight:600;color:var(--red)}
 .lobby-base{color:#677c75;gap:7px;padding:18px 0 30px;font-size:13px;justify-content:center}
@@ -38,14 +41,14 @@
  .lobby{width:min(480px,100%);padding:24px 20px 28px}.lobby h1{font-size:clamp(24px,6vw,30px)}
  .lobby>p{font-size:15px;max-width:320px;margin-top:10px}
  .levels{grid-template-columns:minmax(0,1fr);gap:15px;margin-top:28px}
- .level-card{border-radius:18px}
- .level-card img{height:clamp(115px,19vh,181px);object-fit:cover;object-position:50% 66%}
- .school-line{padding:14px 21px}.school-line strong{font-size:22px}.school-line small{display:inline;margin:0 0 0 10px;font-size:14px}
+ .level-card{border-radius:18px;flex-direction:row;align-items:stretch}
+ .level-card img{width:42%;height:clamp(94px,14vh,137px);object-fit:cover;object-position:50% 66%}
+ .school-line{padding:12px clamp(10px,4vw,18px);width:58%}.school-line strong{font-size:clamp(18px,5vw,22px)}.school-line small{margin-top:4px;font-size:14px}
  .school-line i{width:34px;height:34px}.school-line svg{width:20px;height:20px}
  .lobby #welcomeStatus{font-size:13px;margin-top:22px;max-width:268px}.lobby-base{padding:14px 0 23px;font-size:12px}
 }
 @media(max-width:720px) and (max-height:740px){
  .lobby-brand{padding-block:15px}.lobby{padding-block:12px}.levels{gap:12px;margin-top:18px}
- .level-card img{height:clamp(96px,17vh,124px)}.school-line{padding:11px 19px}.lobby #welcomeStatus{margin-top:15px}
+ .level-card img{height:clamp(84px,14vh,108px)}.school-line{padding-block:10px}.lobby #welcomeStatus{margin-top:15px}
  .lobby-base{padding-block:11px}
 }

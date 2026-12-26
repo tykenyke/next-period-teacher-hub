@@ -23,7 +23,7 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8765";
    await p.screenshot({path:path.join(process.env.HUB_SCREEN_DIR,name+".png"),fullPage});
   };
   await p.goto(base);
-  assert.equal(await p.locator("#chooser [data-level]:visible").count(),2);
+  assert.equal(await p.locator("#chooser [data-level]:visible").count(),3);
   assert.equal(await p.isVisible("#workspace"),false);
   for(const w of [320,375,420,680,768,1024,1440])await view(w);
   await shot("levels-home");await p.click("#chooseElementary");await p.waitForSelector(".stats");

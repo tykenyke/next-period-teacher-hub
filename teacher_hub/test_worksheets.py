@@ -57,7 +57,7 @@ class Worksheets(unittest.TestCase):
 
     def test_invalid_settings(self):
         for edits in ({"grade":0}, {"grade":7}, {"level":"middle", "grade":4}, {"level":"high"},
-                      {"count":0}, {"count":True}, {"count":2}, {"count":19}, {"count":41, "pages":10},
+                      {"count":0}, {"count":True}, {"count":2},
                       {"pages":11}, {"pages":0}, {"unit":"  "}, {"subject":""}, {"content":" , "},
                       {"difficulty":"알 수 없음"}, {"school_id":"원본 학교"}):
             with self.subTest(edits):
@@ -113,6 +113,8 @@ class Worksheets(unittest.TestCase):
             resp = client.post("/api/worksheet", json=payload, headers=headers)
             self.assertEqual(resp.status_code, 200)
             self.assertEqual(len(resp.json()["sheets"]), 3)
-            error = client.post("/api/worksheet", json={**payload,"pages":1},headers=headers)
+            dense = client.post("/api/worksheet", json={**payload,"pages":1},headers=headers)
+            self.assertEqual(len(dense.json()["sheets"][0]), payload["count"])
+            error = client.post("/api/worksheet", json={**payload,"pages":11},headers=headers)
             self.assertEqual(error.status_code, 422)
-            self.assertIn("1~6", error.json()["error"])
+            self.assertIn("쪽수", error.json()["error"])

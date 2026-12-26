@@ -55,7 +55,7 @@ const folder=fs.mkdtempSync(path.join(os.tmpdir(),"hub-sheets-"));
   await p.fill("#content","증발: 물이 수증기로 변하는 현상\n응결");
   await p.locator(".ws-level label").filter({hasText:"기초"}).click();
   await p.fill("#pages","1");await p.fill("#count","10");await p.click("#localRun");
-  await contains("#formError","최대 6문제");assert.ok(await p.isDisabled("#print"));
+  await visible();assert.equal(await p.locator(".ws-item").count(),10);assert.ok(await p.isEnabled("#print"));
   await p.fill("#pages","3");await p.click("#localRun");await visible();
   assert.equal(await p.innerText("#classLabel"),contextLabel);
   await contains(".ws-paper.active","6학년");await contains(".ws-paper.active","수증기");

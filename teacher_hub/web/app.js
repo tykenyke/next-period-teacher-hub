@@ -46,8 +46,16 @@ const elementaryExamples={
  notice:{text:"4학년 현장체험학습을 2026년 4월 17일(금)에 진행합니다.\n참가 동의서는 2026년 4월 14일(화)까지 제출해 주세요."},
  week:{text:"독서 나눔에 소개할 책 한 권과 현장체험학습 준비물을 함께 확인해 주세요.",anchor:"2026-04-13"}
 };
+const highExamples={
+ plan:{topic:"등차수열의 일반항을 구하고, 등차수열의 합을 이용하여 문제를 해결한다.",subject:"대수",required:6},
+ worksheet:{subject:"대수",unit:"등차수열",content:"일반항, 공차, 수열의 합"},
+ memo:{text:"2학년 담임교사는 선택과목 희망 조사 결과를 2026년 4월 17일까지 제출해 주세요.\n정정: 제출 기한은 2026년 4월 21일로 연장합니다."},
+ notice:{text:"2학년 진로 탐구 발표회가 2026년 4월 16일(목) 3교시에 열립니다.\n참가 신청 마감은 2026년 4월 14일(화)입니다."},
+ week:{text:"선택과목 설명회에서 질문할 내용과 진로 탐구 발표 자료를 준비해 주세요.",anchor:"2026-04-13"}
+};
 const LEVELS={elementary:{title:"초등학교",grade:4,examples:elementaryExamples,book:"/web/elementary25.html",presets:"/web/elementary-presets.json"},
- middle:{title:"중학교",grade:2,examples:middleExamples,book:"/web/cases25.html",presets:"/web/case-presets.json"}};
+ middle:{title:"중학교",grade:2,examples:middleExamples,book:"/web/cases25.html",presets:"/web/case-presets.json"},
+ high:{title:"고등학교",grade:2,examples:highExamples,book:"/web/high25.html",presets:"/web/high-presets.json"}};
 const demoFor=schoolLevel=>({level:schoolLevel,mode:"demo",school_id:"",grade:LEVELS[schoolLevel].grade,room:"1",start:"2026-04-13",end:"2026-04-24",custom_name:"",manual_lessons:"",manual_events:""});
 let page="plan", info, ctx, level, doc, result=null, forms={}, version=0, busy=false, toastTimer;
 let navigation=0;
@@ -72,7 +80,7 @@ async function call(url,payload){
  return data;
 }
 const statusLabels={ok:"조회",empty:"미등록",manual:"직접 입력",demo:"예시",network:"연결 실패",no_key:"키 없음",mismatch:"자료 불일치",partial:"누락 감지",format:"형식 오류",api:"응답 오류"};
-const apiTitles={classInfo:"학급",SchoolSchedule:"학사일정",misTimetable:"시간표",elsTimetable:"시간표"};
+const apiTitles={classInfo:"학급",SchoolSchedule:"학사일정",hisTimetable:"시간표",misTimetable:"시간표",elsTimetable:"시간표"};
 function dataStatus(){
  return Object.entries(doc.sources).map(([k,v])=>apiTitles[k]+" "+(v.status==="ok"||v.status==="demo"?v.rows.toLocaleString()+"건":statusLabels[v.status]||"확인 필요")).join(" · ");
 }
@@ -85,10 +93,10 @@ function header(){
  $("sourceLabel").className="pill"+(ctx.mode==="demo"?" warm":"");
  $("sourceLabel").textContent=({demo:"예시 자료",manual:"직접 입력",neis:"NEIS 조회"})[ctx.mode]+(ctx.mode!=="manual"&&(doc.manual.events||doc.manual.lessons)?" + 보완":"");
  $("change").textContent=ctx.mode==="demo"?"학교 연결":"학교 변경";
- const issues=Object.values(doc.sources).some(s=>s.status!=="ok");
+ const issues=doc.unassigned?.length||Object.values(doc.sources).some(s=>s.status!=="ok");
  const noRoom=ctx.mode==="neis"&&!doc.classes.includes(ctx.room);
  $("alert").hidden=!(ctx.mode==="neis"&&issues||ctx.mode==="manual"&&!doc.lessons.length&&!doc.events.length||noRoom);
- $("alert").innerHTML=(noRoom?esc(room(ctx.room))+'은(는) 목록에서 찾지 못했습니다. 상단에서 반 이름을 다시 확인하세요.<br>':'')+esc(dataStatus())+'<br>비어 있는 자료는 <button id="fixData"><u>직접 보완</u></button>할 수 있습니다. 빈 시간표가 휴업을 뜻하지는 않습니다.';
+ $("alert").innerHTML=(noRoom?esc(room(ctx.room))+'은(는) 목록에서 찾지 못했습니다. 상단에서 반 이름을 다시 확인하세요.<br>':'')+esc(dataStatus())+(doc.unassigned?.length?'<br>학급 미지정 수업 '+doc.unassigned.length+'건은 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.':'')+'<br>비어 있는 자료는 <button id="fixData"><u>직접 보완</u></button>할 수 있습니다. 빈 시간표가 휴업을 뜻하지는 않습니다.';
  $("fixData").onclick=()=>openData("manual");
  $("status").innerHTML=["neis","ai"].map((key,i)=>'<span><b class="'+(info.available[key]?'on':'')+'"></b>'+(i?'GPT':'NEIS')+(info.available[key]?' 키 있음':' 키 없음')+'</span>').join("");
 }
@@ -393,6 +401,7 @@ function openData(tab="lessons"){
  html+='<p><strong>'+esc(doc.school.name)+' · '+ctx.grade+'학년</strong></p><p class="hint">'+esc(ctx.start+' ~ '+ctx.end+' · '+dataStatus())+'</p>';
  if(tab==="lessons"){
   html+='<div class="field group"><label for="focusRoom">확인할 반</label><select id="focusRoom">'+opts([...new Set([ctx.room,...doc.classes])],ctx.room,room)+'</select></div><div id="lessonTable"></div>';
+  if(doc.unassigned?.length)html+='<details class="group"><summary>학급 미지정 수업 '+doc.unassigned.length+'건 · 시수 제외</summary><p>수강 학급은 학교의 수강 명단으로 확인하세요.</p>'+table(["날짜","교시","과목","강의실","학과·과정"],doc.unassigned.map(r=>[md(r.day),r.period,r.subject,r.location,r.course]))+'</details>';
  }else if(tab==="events"){
   html+='<button id="goToCalendar" class="btn outline group">'+icon("calendar")+'월간 달력 보기</button>';
   html+=doc.events.length?table(["날짜","행사명","대상 학년","참고","출처"],doc.events.map(e=>[md(e.day),e.title,e.grades.join(", ")||"미정",e.applies==="no"?"타 학년":e.applies==="unknown"?"확인 필요":e.kind==="해당없음"?"":e.kind,e.source])):'<p class="important group">일정 자료가 없습니다. 행사나 휴업이 없는 날로 단정할 수 없습니다.</p>';
@@ -420,7 +429,7 @@ function openData(tab="lessons"){
  };
 }
 function guide(){
- const links=[["학교기본정보","17020190531110010104913"],["학급정보","15320190408174919197546"],[LEVELS[level].title+" 시간표",level==="elementary"?"15020190408160341416743":"15120190408165334348844"],["학사일정","17220190722175038389180"],["급식식단정보","17320190722180924242823"]];
+ const links=[["학교기본정보","17020190531110010104913"],["학급정보","15320190408174919197546"],[LEVELS[level].title+" 시간표",level==="elementary"?"15020190408160341416743":level==="high"?"18620200826103326268120":"15120190408165334348844"],["학사일정","17220190722175038389180"],["급식식단정보","17320190722180924242823"]];
  openModal("사용법과 자료 출처",'<div class="details">'+
  '<h3>1. 학교를 연결하세요</h3><p>학교명과 주소를 확인한 뒤 학년, 반, 기간을 고르세요. 반 이름은 숫자와 문자 모두 지원합니다. 같은 학교·학년을 다시 조회하면 최신 자료를 확인합니다. 수업이나 일정이 비어 있으면 시간표·일정 보기에서 직접 보완할 수 있습니다.</p>'+
  '<h3>2. 수업 또는 학급 업무를 고르세요</h3><p>반별 시수는 선택한 기간의 시간표에 등장한 교시 기준입니다. 학습지와 시험지의 학년은 현재 학급과 별도로 정할 수 있습니다. 시험지에서 과목별 예시를 고르고 선택형과 단답형 수를 정하면 남은 문항은 서술형이 됩니다. 주요 내용을 쉼표나 줄바꿈으로 구분하고, 문항을 검토한 뒤 학생용과 정답·해설을 각각 인쇄하거나 PDF로 저장하세요. 문서에서 날짜를 찾지 못하면 네 자리 연도로 보완해 주세요.</p>'+
@@ -428,7 +437,7 @@ function guide(){
  '<p>가정통신문의 급식 날짜와 끼니는 같은 줄에 적고, 하루에 여러 끼니를 먹을 때는 끼니마다 한 줄씩 나누세요. 메뉴명을 확인할 때는 ‘4월 16일 중식 메뉴: 카레라이스’ 형식으로 적으세요. 식단 표기 차이는 학교의 최신 공지로 확인하세요.</p>'+
  '<h3>4. 교사가 검토한 후 사용하세요</h3><p>AI 버튼만 OpenAI API를 호출하며 사용료가 발생할 수 있습니다. 나이스에는 학교·학년·날짜 등 공개자료 조회 조건만 요청합니다. 실명과 개인 상담 내용, 비공개 문서는 입력하지 마세요. 검토한 초안은 복사하거나 TXT로 저장할 수 있습니다. 자동 발송하거나 나이스 기록을 변경하지 않습니다.</p>'+
  '<h3>공개 데이터와 조사 근거</h3><p class="links">'+links.map(([label,id])=>'<a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN'+id+'&infSeq=2" target="_blank" rel="noreferrer">'+label+'</a>').join("")+'</p>'+
- (level==="elementary"?'<p>초등학교 1~6학년의 학급과 학사일정은 나이스에서 가져옵니다. 등록 방식에 따라 과목명이나 대상 학년이 다를 수 있습니다. 초등학교 자료와 중학교 자료는 학교급별로 따로 조회합니다.</p>':
+ (level==="high"?'<p>고등학교 1~3학년의 시간표는 나이스 고등학교시간표에서 가져옵니다. 학급이 지정되지 않은 수업은 시간표·일정 보기에서 별도로 확인하세요. 개인별 선택과목은 학교 수강 명단과 대조해 주세요.</p>':level==="elementary"?'<p>초등학교 1~6학년의 학급과 학사일정은 나이스에서 가져옵니다. 등록 방식에 따라 과목명이나 대상 학년이 다를 수 있습니다. 초등학교 자료와 중학교 자료는 학교급별로 따로 조회합니다.</p>':
  '<p>OECD TALIS 2024 공개파일의 한국 중학교 교사 3,098명 중 문항별 유효 응답을 가중 집계했습니다. 과도한 행정업무 스트레스 49.6%, 이해도 점검을 위한 다양한 난이도 질문 66.1%는 관련 업무 지표입니다. 이 앱의 이용 의향은 조사하지 않았습니다. <a href="https://www.oecd.org/en/data/datasets/talis-2024-database.html" target="_blank" rel="noreferrer">조사 자료</a></p>')+
  '<p>예시 학급은 가상 자료입니다. 입력 자료는 브라우저 탭 안에서만 편집하고, 공개자료 조회 결과는 서버 메모리에서 잠시 재사용합니다.</p></div>',true)
 }
@@ -455,12 +464,12 @@ async function openCase(id,token,view){
  const next={...demoFor(level),mode:"neis",school_id,grade,room,start,end};
  const data=await call("context",next);
  if(token!==navigation)return false;
- ctx=next;doc=data;forms={[service]:service==="worksheet"?worksheetView.preset(id,grade,form.subject):form};
+ ctx=next;doc=data;forms={[service]:original==="concept"?worksheetView.preset(id,grade,form.subject):service==="worksheet"?{...form,grade}:form};
  header();
  if(view==="calendar"){handleNav("calendar",false);return true}
  handleNav(service,false);
  const hint=$("caseHint");
- const origin=service==="worksheet"?"이전 사례의 교과와 학습 주제를 학습지 설정으로 옮겼습니다. ":evidence?"학교가 공개한 최초 문서의 관련 내용을 요약했습니다. ":level==="elementary"?"실제 나이스 자료에 교사용 예시 입력을 결합했습니다. ":service==="notice"||service==="memo"?"공개 문서의 날짜를 정리한 시연입니다. ":"";
+ const origin=original==="concept"?"이전 사례의 교과와 학습 주제를 학습지 설정으로 옮겼습니다. ":evidence?"학교가 공개한 최초 문서의 관련 내용을 요약했습니다. ":level!=="middle"?"실제 나이스 자료에 교사용 예시 입력을 결합했습니다. ":service==="notice"||service==="memo"?"공개 문서의 날짜를 정리한 시연입니다. ":"";
  hint.textContent=id+" · "+origin+"현재 나이스 조회 결과는 수집 당시와 다를 수 있습니다. ";
  const link=document.createElement("a");
  link.href=source.book+"#"+id;link.target="_blank";link.rel="noopener";

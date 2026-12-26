@@ -20,7 +20,7 @@ STATUS = {"ok":"조회됨", "empty":"등록 내역 없음", "demo":"예시", "ma
           "partial":"누락 감지", "range":"조회량 초과", "format":"형식 확인 필요"}
 
 
-Level = Literal["elementary", "middle"]
+Level = Literal["elementary", "middle", "high"]
 
 
 class CalendarRequest(BaseModel):
@@ -49,7 +49,7 @@ class Form(BaseModel):
         if not 0 <= (self.end - self.start).days <= 30:
             raise ValueError("조회 기간은 1~31일입니다.")
         if self.grade > neis.MAX_GRADE[self.level]:
-            raise ValueError("중학교는 1~3학년만 선택할 수 있습니다.")
+            raise ValueError(f"{neis.LEVELS[self.level]}는 1~3학년만 선택할 수 있습니다.")
         if self.mode == "demo":
             demo_grade = 4 if self.level == "elementary" else 2
             if "grade" not in self.model_fields_set:
@@ -101,6 +101,7 @@ def _blank(p):
 def _demo(p):
     doc = _blank(p)
     elementary = p.level == "elementary"
+    high = p.level == "high"
     doc["declared"] = doc["classes"] = ["1", "2", "3"]
     scheduled = {"1": {13: 2, 14: 4, 16: 2, 17: 3, 20: 5, 22: 1, 23: 3},
                  "2": {13: 4, 15: 2, 17: 1, 21: 4, 22: 5, 23: 2},
@@ -110,19 +111,23 @@ def _demo(p):
             continue
         for room, days in scheduled.items():
             base = (["국어", "영어", "과학", "사회", "체육", "미술", "음악"] if elementary else
+                    ["문학", "영어Ⅰ", "물리학", "세계사", "체육", "미술", "정보"] if high else
                     ["국어", "영어", "과학", "역사", "체육", "미술", "기술·가정"])
             a = (int(room) + d.day) % 7
-            length = 5 if elementary and d.weekday() in (0, 3, 4) else 6
+            length = 7 if high else 5 if elementary and d.weekday() in (0, 3, 4) else 6
             for n, subj in enumerate((base[a:] + base[:a])[:length], 1):
                 if n == days.get(d.day):
-                    subj = "수학"
+                    subj = "대수" if high else "수학"
                 if d.day == 24:
-                    subj = "체육한마당" if elementary else "진로체험"
+                    subj = "지필평가" if high else "체육한마당" if elementary else "진로체험"
                 doc["lessons"].append(dict(day=d.isoformat(), room=room, period=n, subject=subj,
                                            source="예시", course="주간"))
     events = ([(14, "독서 나눔", [3, 4]), (16, "현장체험학습", [4]),
                (17, "수학여행", [6]), (21, "과학의 날", [1, 2, 3, 4, 5, 6]), (24, "체육한마당", [4, 5, 6])]
               if elementary else
+              [(14, "선택과목 설명회", [1,2]), (16, "진로 탐구 발표회", [2]),
+               (17, "대입 설명회", [3]), (21, "동아리 활동", [1,2,3]), (24, "1학기 중간 지필평가", [1,2,3])]
+              if high else
               [(14, "과학 탐구 발표회", [2]), (16, "현장체험학습", [2]),
                (17, "진로 설명회", [3]), (21, "동아리 활동", [1, 2, 3]), (24, "진로체험학습", [2])])
     for day, title, grades in events:
@@ -205,6 +210,8 @@ def build(p, fresh=False, public=None):
     if repetitions:
         warnings.append(f"요일별 기본 시간표를 {repetitions}교시에 적용했습니다. 휴업·변경 여부를 확인하세요.")
     if p.mode == "neis":
+        if doc.get("unassigned"):
+            warnings.append(f"학급이 지정되지 않은 강의실 수업 {len(doc['unassigned'])}건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.")
         for api, meta in doc["sources"].items():
             if meta["status"] != "ok":
                 label = {"SchoolSchedule":"학사일정","classInfo":"학급 정보",neis.TIMETABLE[p.level]:"시간표"}[api]

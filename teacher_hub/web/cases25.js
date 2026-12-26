@@ -10,7 +10,7 @@ if(worksheetFilter)worksheetFilter.textContent="학습지 주제 · 이전 사�
 for(const link of all('article[id^="case-R"] a.run'))link.textContent="이 주제로 학습지 만들기 ↗";
 const urlCase=()=>location.hash.slice(1).toUpperCase();
 if(["127.0.0.1","localhost"].includes(location.hostname)){
- const kind=location.pathname.endsWith("elementary25.html")?"elementary":"middle";
+ const kind=location.pathname.endsWith("elementary25.html")?"elementary":location.pathname.endsWith("high25.html")?"high":"middle";
  fetch("/api/info?include_registry=false&level="+kind).then(r=>r.ok?r.json():null).then(info=>{
   if(info?.available?.neis)document.body.classList.add("hosted");
  }).catch(()=>{});

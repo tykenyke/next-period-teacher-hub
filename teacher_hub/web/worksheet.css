@@ -9,6 +9,10 @@
 .ws-level label,.ws-tabs button{position:relative;margin:0;flex:1}
 .ws-level input{width:1px;height:1px;opacity:0;position:absolute}
 .ws-level span,.ws-tabs button{display:block;white-space:nowrap;font-size:13px;font-weight:600;text-align:center;padding:7px 9px;line-height:1.55;border-radius:7px;color:#526761;cursor:pointer}
+.ws-level>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ws-level span{padding-inline:1px;font-size:clamp(12px,1.1vw,13px)}
+.ws-level small{display:block;line-height:1.5;font-size:12px;margin-top:7px;color:#536c65}
+.ws-auto{background:#eaf5ef;color:#235849;margin-bottom:8px;border-radius:8px;padding:9px 12px;font-size:13px}
 .ws-level input:focus-visible+span{outline:2px solid var(--green)}
 .ws-level input:checked+span,.ws-tabs [aria-pressed="true"]{background:white;color:#006552;font-weight:730;box-shadow:0 1px 4px #203e3423}
 .worksheet .ws-counts .field{margin-bottom:6px}
@@ -38,7 +42,7 @@
 .ws-paper h3{font-size:23px;margin:7px 0 11px;line-height:1.35;letter-spacing:-.04em}
 .ws-head{padding-bottom:13px;border-bottom:2px solid var(--accent)}
 .ws-byline{font-size:12px;color:#425450}
-.ws-items{display:grid;grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+.ws-items{display:grid;grid-template-rows:repeat(var(--rows),minmax(min-content,1fr))}
 .ws-item{display:flex;gap:12px;align-items:start;padding:19px 0 8px}
 .ws-item>b{font-size:15px;color:var(--accent);font-weight:770;line-height:1.5;font-variant-numeric:tabular-nums}
 .ws-question{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;font-weight:550}
@@ -59,14 +63,44 @@
 }
 @media screen and (max-width:450px){
  .ws-controls .btn{width:100%}.ws-tabs{flex:1}.ws-paper h3{font-size:19px}.ws-item{gap:8px}
- .ws-stack{padding:6px}.ws-items{grid-template-rows:auto}
+ .ws-stack{padding:6px}.ws-stack .ws-items{grid-template-rows:auto}
  .worksheet .result .panel-top{gap:5px;flex-wrap:wrap}.worksheet .panel-top .pill{font-size:10px}
 }
+/* 미리보기의 폭과 무관하게 인쇄할 A4 크기로 문항과 정답을 측정한다. */
+.paper-probe{position:fixed;visibility:hidden;pointer-events:none;inset:0 auto auto -250mm;width:210mm;--ex-size:8.5pt}
+.paper-probe [data-edit]{display:none}
+.paper-probe .ex-photo{height:31mm}
+.ws-items.two-columns{position:relative;grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--half),minmax(min-content,1fr));column-gap:7mm}
+.two-columns::before{content:"";position:absolute;left:50%;height:100%;border-left:1px solid #c5d4ce}
+.two-columns .ws-item{gap:2mm;min-width:0}
+@media screen and (max-width:760px){
+ .ws-stack .ws-items.two-columns{grid-auto-flow:row;grid-template-columns:1fr;grid-template-rows:auto}
+ .ws-stack .two-columns::before{display:none}
+}
+.paper-probe .ws-paper:not(.exam-paper){display:flex;flex-direction:column;box-sizing:border-box;padding:15mm 16mm 11mm;width:210mm;height:296mm;min-height:0;font-size:12pt;line-height:1.45}
+.paper-probe .ws-head,.paper-probe .ws-page-no{flex-shrink:0}
+.paper-probe .ws-head{padding-bottom:4mm}
+.paper-probe .ws-paper h3{font-size:19pt;margin:3mm 0}
+.paper-probe :is(.ws-byline,.ws-strap,.ws-strap span:last-child,.ws-page-no){font-size:10pt}
+.paper-probe .ws-page-no{margin-top:4mm}
+.paper-probe .ws-items{flex:1;min-height:0}
+.paper-probe .ws-item{gap:4mm;padding:4mm 0 2mm}
+.paper-probe .ws-item>b{font-size:12pt}
+.paper-probe .ws-question p{font-size:10pt;margin-top:1mm;line-height:1.35}
+.paper-probe .ws-space{min-height:5mm}
+.paper-probe .junior .ws-item{font-size:14pt}
+.paper-probe .answers .ws-item{font-size:10.5pt}
+.paper-probe .ws-item.dense{font-size:10pt;line-height:1.35;padding-top:2.5mm}
+.paper-probe .answers .ws-item.dense,.paper-probe .answers .ws-item.dense p{font-size:9pt;line-height:1.3}
+.ws-paper.compact .ws-items .ws-item{font-size:10pt;line-height:1.35;padding:1.5mm 0 1mm}
+.ws-paper.compact .ws-item>b{font-size:10pt}
+.ws-paper.compact .ws-space{min-height:3.5mm}
+.ws-paper.compact .ws-question p{font-size:9pt;margin-top:.7mm}
 @page worksheet{size:A4 portrait;margin:0}
 @media print{
  body:has(#workspace:not([hidden]) .worksheet .ws-paper){page:worksheet;margin:0!important;padding:0!important}
  body:has(.worksheet .ws-paper) #workspace,body:has(.worksheet .ws-paper) #frame,body:has(.worksheet .ws-paper) #stage,.worksheet,.worksheet .result,.worksheet #out,.ws-stack{width:auto;max-width:none;min-height:0;margin:0!important;padding:0!important;border:none;box-shadow:none;background:#fff}
- .ws-controls,.ws-pager,.ws-note,.ws-item [data-edit]{display:none!important}
+ .ws-auto,.ws-controls,.ws-pager,.ws-note,.ws-item [data-edit]{display:none!important}
  .ws-paper,.ws-paper.active{page:worksheet;box-sizing:border-box;box-shadow:none;padding:15mm 16mm 11mm;width:210mm;height:296mm;display:flex;flex-direction:column;break-inside:avoid;break-after:page;font-size:12pt;line-height:1.45;color:#101c1a}
  .ws-paper:last-child{break-after:auto}
  .ws-head{padding-bottom:4mm}

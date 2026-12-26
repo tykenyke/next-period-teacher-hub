@@ -18,9 +18,9 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parent
 REGISTRY = ROOT / "data" / "schools.json"
-LEVELS = {"elementary": "초등학교", "middle": "중학교"}
-TIMETABLE = {"elementary": "elsTimetable", "middle": "misTimetable"}
-MAX_GRADE = {"elementary": 6, "middle": 3}
+LEVELS = {"elementary": "초등학교", "middle": "중학교", "high": "고등학교"}
+TIMETABLE = {"elementary": "elsTimetable", "middle": "misTimetable", "high": "hisTimetable"}
+MAX_GRADE = {"elementary": 6, "middle": 3, "high": 3}
 KST = timezone(timedelta(hours=9))
 OFFICES = dict(zip("B C D E F G H I J K M N P Q R S T".split(),
                    "서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주".split()))
@@ -36,8 +36,8 @@ def sources_for(level="middle"):
 
 def registry_file(level):
     if level not in LEVELS:
-        raise ValueError("초등학교 또는 중학교를 선택하세요.")
-    return REGISTRY if level == "middle" else REGISTRY.with_name("elementary_schools.json")
+        raise ValueError("초등학교, 중학교, 고등학교 중에서 선택하세요.")
+    return REGISTRY if level == "middle" else REGISTRY.with_name(f"{level}_schools.json")
 
 
 LOCK = threading.RLock()
@@ -123,7 +123,7 @@ def fetch(name, **params):
 def refresh_registry(level="middle"):
     destination = registry_file(level)
     raw = fetch("schoolInfo", SCHUL_KND_SC_NM=LEVELS[level])
-    distance = fetch("schoolInfo", SCHUL_KND_SC_NM="방송통신중학교") if level == "middle" else []
+    distance = fetch("schoolInfo", SCHUL_KND_SC_NM="방송통신"+LEVELS[level]) if level in {"middle","high"} else []
     schools = []
     for r in raw + distance:
         office, code = r["ATPT_OFCDC_SC_CODE"], str(r["SD_SCHUL_CODE"] or "").strip()
@@ -252,13 +252,35 @@ def _window(school, grade, start, end, level="middle"):
     with ThreadPoolExecutor(max_workers=3) as pool:
         fut = {api: pool.submit(_call, api, fields) for api, fields in jobs.items()}
         data = {api: f.result() for api, f in fut.items()}
-    classes = {clean_class(r.get("CLASS_NM")) for r in data["classInfo"][0]}
+    # 같은 반 번호를 여러 학과가 공유할 때 학과까지 포함해 구분한다.
+    def department(row):
+        return " ".join(str(row.get(k) or "").strip() for k in ("DDDEP_NM", "DGHT_CRSE_SC_NM")).strip()
+
+    groups = {}
+    if level == "high":
+        for row in data["classInfo"][0] + data[timetable][0]:
+            base_room = clean_class(row.get("CLASS_NM"))
+            if base_room and row.get("DDDEP_NM"):
+                groups.setdefault(base_room, set()).add(department(row))
+
+    def class_label(row):
+        label = clean_class(row.get("CLASS_NM"))
+        if len(groups.get(label, ())) > 1:
+            return f"{department(row)} {label}" if row.get("DDDEP_NM") else ""
+        return label
+
+    unassigned = []
+    classes = {class_label(r) for r in data["classInfo"][0]}
     declared = sorted(classes - {""})
     lessons, invalid = [], {timetable: 0}
     for r in data[timetable][0]:
-        room, subject = clean_class(r.get("CLASS_NM")), str(r.get("ITRT_CNTNT") or "").strip()
+        room, subject = class_label(r), str(r.get("ITRT_CNTNT") or "").strip()
         try:
             period = int(r.get("PERIO") or 0)
+            if level == "high" and not room and subject and 1 <= period <= 30:
+                unassigned.append(dict(day=iso(r["ALL_TI_YMD"]), period=period, subject=subject,
+                                       location=clean_class(r.get("CLRM_NM")) or "미정", course=department(r)))
+                continue
             if not (room and subject and 1 <= period <= 30):
                 raise ValueError
             lessons.append(dict(day=iso(r["ALL_TI_YMD"]), room=room, period=period, subject=subject,
@@ -272,7 +294,7 @@ def _window(school, grade, start, end, level="middle"):
                for name, (rows, code) in data.items()}
     return dict(level=level, school=school, grade=grade, start=start.isoformat(), end=end.isoformat(),
                 lessons=lessons, events=events, classes=sorted(classes - {""}), declared=declared,
-                sources=sources, fetched=now(), mode="neis")
+                sources=sources, fetched=now(), mode="neis", **({"unassigned":unassigned} if level=="high" else {}))
 
 
 def window(school_id, grade, start: date, end: date, fresh=False, level="middle"):

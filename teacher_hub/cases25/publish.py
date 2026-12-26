@@ -128,7 +128,7 @@ def tabline(t):
 
 
 def source_note(x):
-    timetable="elsTimetable" if x["task"].get("level")=="elementary" else "misTimetable"
+    timetable={"elementary":"elsTimetable","middle":"misTimetable","high":"hisTimetable"}[x["task"].get("level","middle")]
     return f'NEIS {x["school"]["id"]} · {x["task"]["start"]} ~ {x["task"]["end"]} · 학급 {x["sources"]["classInfo"]["rows"]}행 · 일정 {x["sources"]["SchoolSchedule"]["rows"]}행 · 시간표 {x["sources"][timetable]["rows"]:,}행 → {x["slots"]:,}교시'
 
 
@@ -180,14 +180,14 @@ def display(c,pos):
     task=c["task"]
     cat=task["service"]
     num=c["id"]
-    inputlabel={"plan":"교사가 설정한 학습 목표","concept":"공개 문항과 답안 요약","memo":"마감 추출용 입력","notice":"검사에 쓴 문장","week":"안내문 범위"}[cat]
-    summarylabel={"plan":"AI가 제안한 첫 차시와 추가 연습","concept":"AI 분류와 재설명","memo":"AI가 뽑은 확인 목록","notice":"AI가 구분한 날짜의 역할","week":"보호자용으로 편집한 예문"}[cat]
-    cols={"plan":["학급","차시","공개 교시"],"concept":["구분","날짜","근거"],"memo":["구분","날짜","당일 시간표"],
+    inputlabel={"worksheet":"학습지 설정","plan":"교사가 설정한 학습 목표","concept":"공개 문항과 답안 요약","memo":"마감 추출용 입력","notice":"검사에 쓴 문장","week":"안내문 범위"}[cat]
+    summarylabel={"worksheet":"학습지 검토","plan":"AI가 제안한 첫 차시와 추가 연습","concept":"AI 분류와 재설명","memo":"AI가 뽑은 확인 목록","notice":"AI가 구분한 날짜의 역할","week":"보호자용으로 편집한 예문"}[cat]
+    cols={"worksheet":["번호","난이도","문항"],"plan":["학급","차시","공개 교시"],"concept":["구분","날짜","근거"],"memo":["구분","날짜","당일 시간표"],
           "notice":["날짜와 역할","판정","대조한 자료"],"week":["날짜","상태","학급 안내 근거"]}[cat]
-    primary=task.get("level")=="elementary"
-    school_type="초등학교" if primary else "중학교"
-    query="level=elementary&amp;" if primary else ""
-    if primary:
+    level=task.get("level","middle")
+    school_type={"elementary":"초등학교", "high":"고등학교", "middle":"중학교"}[level]
+    query=f"level={level}&amp;" if level!="middle" else ""
+    if level!="middle":
         summarylabel="수업과 학급 운영에 적용하기"
         if cat=="concept":inputlabel="시연용 문항과 가상 응답"
     human=f'{s["region"]} {s["name"]}'
@@ -243,7 +243,7 @@ def display(c,pos):
     <p class="sub">NEIS 조회 시각 {timing} KST · 교육청 {h(s["office"])} · 학교 {h(s["code"])} · 학년 {task["grade"]}</p></div>
    </details>
    <details class="expand"><summary>앱의 전체 실행 결과{(" 및 학생용 활동지" if cat=="concept" and raw["letter"] else "")}</summary>
-    <div class="more"><p class="sub">{"앱 계산" if primary else "LangChain"} · {h(c["model"])} · {h(c["generated"][:16].replace("T"," "))} KST 저장본</p>
+    <div class="more"><p class="sub">{"앱 계산" if level!="middle" else "LangChain"} · {h(c["model"])} · {h(c["generated"][:16].replace("T"," "))} KST 저장본</p>
     <pre id="result-{num}">{h(raw["plain"])}</pre>{sheet}</div>
    </details>
    <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>{pos} / 25</span><button data-delta="1">다음 사례 →</button></div>
@@ -257,7 +257,7 @@ def page(data,online):
     nav=[]
     cover=[]
     groups=[]
-    for n,(kind,name) in enumerate(TITLES.items(),1):
+    for n,(kind,name) in enumerate(data.get("titles",TITLES).items(),1):
         group=[]
         coverblock=[]
         for c in cases:
@@ -276,6 +276,7 @@ def page(data,online):
     options="".join(f'<option>{h(val)}</option>' for val in sorted(locs))
     stories="".join(display(v,i) for i,v in enumerate(cases,1))
     school_type=data.get("school_type","중학교")
+    year,month,day=data.get("collected","2026-12-19").split("-")
     methods=" · ".join(link(k,v) for k,v in data.get("sources",LINKS).items())
     intro,method=data.get("note",INTRO),data.get("regionMethod",METH)
     guidance=data.get("guidance","실행 결과는 저장된 초안입니다. 공개 문서의 해당 부분을 요약하고, 날짜와 교시를 풀어 썼습니다. 재수업 5건은 TIMSS 2011 8학년 공개 문항의 예시 답안과 국내 학교의 시간표를 조합했습니다. 해당 학교 학생의 답안이나 성적은 수집하지 않았습니다.")
@@ -299,13 +300,13 @@ def page(data,online):
   <p class="introlead">17개 지역에서 고른 학교 자료를 다섯 가지 교사 업무에 적용했습니다. 각 사례는 다음 쪽부터 한 장씩 읽을 수 있습니다.</p>
   <div class="toc">{"".join(cover)}</div>
   <div class="method">{guide}</div>
-  <div class="printbar"><span>2026.12.19 수집　·　교육청 코드 기준</span><b>목차　 /　 01</b></div>
+  <div class="printbar"><span>{year}.{month}.{day} 수집　·　교육청 코드 기준</span><b>목차　 /　 01</b></div>
 </div>
 <header class="hero">
  <div class="wrap">
   <div class="brandline"><span class="brand">다음 교시 <em>교사 업무 사례집</em></span><div class="hero-actions"><button id="guide">자료와 검증 방법</button><button data-print="all">전체 인쇄</button></div></div>
   <h1>전국 {school_type} 25개교의 수업과 학급 운영</h1>
-  <p>17개 지역 · 기능별 5건 · 2026년 12월 19일 수집</p>
+  <p>17개 지역 · 기능별 5건 · {year}년 {month}월 {day}일 수집</p>
  </div>
 </header>
 <main class="wrap">
@@ -347,7 +348,7 @@ def publish():
     markdown(data)
     schoolform={x["id"]:{k:v for k,v in x["task"].items() if k!="ai"} for x in xs}
     (WEB/"case-presets.json").write_text(jsn(schoolform),encoding="utf8")
-    (WEB/"cases25.js").write_text((BASE/"reader.js").read_text(encoding="utf8"),encoding="utf8")
+    # 학교급별 앱 연결을 처리하는 web/cases25.js는 오프라인 reader.js와 별도로 유지한다.
     (WEB/"cases25.html").write_text(page(data,True),encoding="utf8")
     (BASE/"index.html").write_text(page(data,False),encoding="utf8")
 

@@ -2,20 +2,20 @@
 const examView=(()=>{
  const circles="①②③④⑤", letters="ㄱㄴㄷㄹㅁ";
  const subjects=["국어","수학","영어","과학","사회","역사","도덕","정보","음악","미술","체육","기술·가정","실과"];
- const style=s=>["국어","영어","수학","과학","사회"].find(name=>s.includes(name))||(["역사","지리","한국사"].includes(s)?"사회":"일반");
+ const style=s=>["국어","영어","수학","과학","사회"].find(name=>s.includes(name))||Object.keys(info.subject_styles).find(k=>info.subject_styles[k].some(name=>s.startsWith(name)))||"일반";
  const label={국어:"읽기 지문",영어:"영어 지문·대화",수학:"수식·그래프",과학:"탐구 자료·보기",사회:"도표·자료 분석",일반:"교과 자료"};
  function example(subject,grade){
-  const key=subject==="수학"&&level==="elementary"?(grade>=5?"곱셈":"덧셈"):subject;
+  const key=level==="high"&&(subject==="대수"||subject==="수학")?"등차수열":subject==="수학"&&level==="elementary"?(grade>=5?"곱셈":"덧셈"):subject;
   return info.exam_examples[key]||["",""];
  }
  function defaults(v){
   if(v.subject)return v;
-  const subject="수학",grade=ctx.grade;
+  const subject=level==="high"?"대수":"수학",grade=ctx.grade;
   const [unit,content]=example(subject,grade);
   return {subject,grade,unit,content};
  }
  function subjectField(subject,field){
-  const list=[...new Set([...subjects,...doc.subjects])],custom=!list.includes(subject);
+  const list=[...new Set([...subjects,...doc.subjects,...(level==="high"?Object.values(info.subject_styles).flat():[])])],custom=!list.includes(subject);
   return field("subject","교과목",`<select id="subject">${opts([...list,"직접 입력"],custom?"직접 입력":subject)}</select>
    <input id="customSubject" aria-label="직접 입력할 교과목" placeholder="교과목 입력" maxlength="24" value="${custom?esc(subject):""}" ${custom?"required":"hidden disabled"}>`);
  }
@@ -27,7 +27,7 @@ const examView=(()=>{
    <details class="exam-meta"><summary id="metaSummary"></summary>
     <div class="split">
      ${field("examTheme","머리말 양식",`<select id="examTheme">${opts(["영역형","학교 시험형"],h.theme||"영역형")}</select>`)}
-     ${field("examMinutes","시험 시간(분)",`<input id="examMinutes" type="number" min="1" max="240" required value="${esc(h.minutes??(level==="elementary"?40:45))}">`)}
+     ${field("examMinutes","시험 시간(분)",`<input id="examMinutes" type="number" min="1" max="240" required value="${esc(h.minutes??(level==="elementary"?40:level==="high"?50:45))}">`)}
      ${field("examPeriod","교시",`<select id="examPeriod">${opts(["표시 안 함",...Array.from({length:9},(_,i)=>"제 "+(i+1)+"교시")],h.period||"제 1교시")}</select>`)}
      ${field("examDate","시행일",`<input id="examDate" type="date" value="${esc(h.date)}">`)}
     </div>
@@ -35,13 +35,13 @@ const examView=(()=>{
    </details></div>`;
  }
  function typeFields(v,field){
-  const amount=(id,title,n)=>field(id,title,`<input type="number" min="0" max="40" required id="${id}" value="${esc(n)}">`);
+  const amount=(id,title,n)=>field(id,title,`<input type="number" min="0" required id="${id}" value="${esc(n)}">`);
   return `<div class="exam-types">
    ${amount("choiceCount","선택형",v.choice_count??6)}${amount("shortCount","단답형",v.short_count??1)}
    ${field("longCount","서술형",'<output id="longCount"></output>')}</div>
    <div id="examPoints"></div>
    <details class="ws-help"><summary>출제 방법과 기본 예시 범위</summary>
-    <p>AI는 입력한 단원과 주요 내용으로 출제합니다. 기본 출제는 수학 계산, 과학 실험, 사회 인구 자료, 국어와 영어 지문 예시(각 8문항까지)를 지원합니다. 그 외 과목은 서술형으로 만들거나, ‘용어:뜻’을 한 줄에 하나씩 5쌍 이상 입력하세요. 선택형·단답형 문제 수만큼 용어가 필요합니다.</p>
+    <p>AI는 입력한 단원과 주요 내용으로 출제합니다. 기본 출제는 수학 계산과 등차수열, 과학 실험, 사회 인구 자료, 국어와 영어 지문 예시(행사 안내문 포함)를 지원합니다. 그 외 과목은 서술형으로 만들거나, ‘용어:뜻’을 한 줄에 하나씩 5쌍 이상 입력하세요. 문항 수가 용어 수를 넘으면 짝 찾기와 복습 문제도 만듭니다.</p>
     <p>직접 출제하면 빈 문항에 지문, 표, 사진과 선택지를 넣을 수 있습니다. 시험명과 인쇄 정보, 첨부한 그림은 AI에 전송하지 않습니다.</p>
    </details>`;
  }
@@ -95,7 +95,7 @@ const examView=(()=>{
   button.onclick=manual;
  }
  function adjustCounts(n){
-  if(!Number.isInteger(n)||n<1||n>40)return;
+  if(!Number.isSafeInteger(n)||n<1)return;
   $("choiceCount").value=Math.min(Number($("choiceCount").value),n);
   $("shortCount").value=Math.min(Number($("shortCount").value),n-Number($("choiceCount").value));
  }
@@ -105,12 +105,15 @@ const examView=(()=>{
   if(!v.unit.trim()){$("unit").reportValidity();return}
   if(!v.content.trim())v.content=v.unit;
   if(!worksheetView.validate(v))return;
+  let scale=1;
+  while(100*scale<v.count)scale*=10;
+  const total=100*scale;
   const list=Array.from({length:v.count},(_,i)=>{
    const kind=i<v.choice_count?"선택형":i<v.choice_count+v.short_count?"단답형":"서술형";
    return {number:i+1,kind,question:"",material:"",statements:[],choices:kind==="선택형"?Array(5).fill(""):[],
-    answer:"",explanation:"",points:Math.floor(100/v.count)+Number(i>=v.count-100%v.count)};
+    answer:"",explanation:"",points:(Math.floor(total/v.count)+Number(i>=v.count-total%v.count))/scale};
   });
-  const sheets=Array.from({length:v.pages},(_,i)=>list.splice(0,Math.ceil(list.length/(v.pages-i))));
+  const sheets=[list]; // 미리보기에서 학생용과 정답지를 같은 번호로 나눈다.
   dirty();forms.exam=v;
   forms.examDraft={ai:"manual",settings:{...v,level,style:style(v.subject)},sheets};
   showResult(forms.examDraft);
@@ -265,6 +268,9 @@ const examView=(()=>{
  }
  let observer,expanded=false;
  function leave(){observer?.disconnect();observer=null;expanded=false}
+ function fits(sheet){
+  return ![sheet,...sheet.querySelectorAll(".ex-col")].some(c=>c.scrollHeight>c.clientHeight+2||c.scrollWidth>c.clientWidth+2);
+ }
  function fit(){
   observer?.disconnect();
   const stack=document.querySelector(".ws-stack");
@@ -273,10 +279,9 @@ const examView=(()=>{
   for(const [i,frame] of frames.entries()){
    const sheet=frame.firstElementChild;
    let size=level==="elementary"&&result.settings.grade<=2?13:11.5;
-   const columns=sheet.querySelectorAll(".ex-col");
    while(size>=8.5){
     sheet.style.setProperty("--ex-size",size+"pt");
-    if(![...columns,sheet].some(c=>c.scrollHeight>c.clientHeight+2||c.scrollWidth>c.clientWidth+2))break;
+    if(fits(sheet))break;
     size-=.5;
    }
    if(size<8.5)bad.push(i+1);
@@ -285,7 +290,7 @@ const examView=(()=>{
   if(bad.length){
    const note=$("out").querySelector(".ws-note");
    note.classList.add("ex-warning");
-   note.textContent=bad.join(", ")+"쪽이 인쇄 범위를 넘습니다. 지문이나 선택지를 줄이거나 쪽수를 늘려 다시 출제하세요.";
+   note.textContent=bad.join(", ")+"쪽이 인쇄 범위를 넘습니다. 수정 버튼에서 해당 지문이나 선택지를 줄여 주세요.";
    stack.before(note);
   }
   $("print").disabled=$("wsPrint").disabled=!!bad.length;
@@ -309,5 +314,5 @@ const examView=(()=>{
  function turn(n){
   document.querySelectorAll(".exam-frame").forEach((f,i)=>f.classList.toggle("on",n===i));
  }
- return {adjustCounts,defaults,subjectField,headingFields,typeFields,read,hint,bind,paper,plain,edit,fit,turn,leave};
+ return {style,adjustCounts,defaults,subjectField,headingFields,typeFields,read,hint,bind,paper,plain,edit,fit,fits,turn,leave};
 })();

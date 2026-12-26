@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>다음 교시 · 전국 고등학교 25개교 사례집</title>
+<style>@font-face{font-family:Prep;src:url("PretendardVariable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#f3f5f2;--ink:#192e2b;--faint:#566b64;--deep:#113b34;--mint:#b6f5d0;--teal:#096750;--line:#dce4df;--tint:#e8f6ee;color:var(--ink);background:var(--bg);font-family:Prep,"Malgun Gothic",sans-serif;font-size:15px;line-height:1.58;letter-spacing:-.017em;font-synthesis:none;word-break:keep-all;overflow-wrap:anywhere}
+*{box-sizing:border-box}
+body,h1,h2,h3,h4,p,dd,dl,pre{margin:0}
+a,button,input,select{font:inherit;color:inherit}
+button,input,select{border:1px solid var(--line);border-radius:8px;background:#fff;min-height:38px;padding:7px 13px}
+button,select,summary{cursor:pointer}
+button{font-weight:610;font-size:14px;white-space:nowrap}
+button:disabled{opacity:.5;cursor:default}
+button:hover:not(:disabled){border-color:#83b299}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #14a886;outline-offset:3px}
+[hidden]{display:none!important}
+.cover,.printbar,.run,#pick{display:none}
+.wrap{width:min(1200px,94%);margin:auto}
+.hero{background:var(--deep);color:#fff;padding:24px 0 29px}
+.brandline,.copyhead,.casebar,.acts,.switcher,.filterline,.metaline,.flag{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brandline{padding-bottom:24px}
+.brand{font-size:18px;font-weight:770;letter-spacing:-.04em;color:var(--mint)}
+.brand em{font-style:normal;font-size:14px;font-weight:520;letter-spacing:-.01em;color:#d1e8db;border-left:1px solid #488075;padding-left:14px;margin-left:10px}
+.hero h1{font-size:clamp(24px,3vw,35px);line-height:1.27;letter-spacing:-.046em;font-weight:740}
+.hero p{font-size:15px;margin-top:9px;color:#c1ddd3}
+.hero-actions{display:flex;gap:9px}
+.hero-actions button{background:transparent;border-color:#598079;color:#e9f8f0;font-size:13px}
+.hero-actions button:hover{background:#265247}
+#methods{margin-top:18px;padding:24px 28px;background:#fff;border-radius:12px;border:1px solid var(--line)}
+#methods h2{font-size:19px}
+#methods p{margin-top:6px;color:#3c554d}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:22px 0}
+.tabs button{background:transparent;border:1px solid transparent;border-radius:30px;color:#455952;font-size:15px;padding:7px 17px;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--deep);color:white}
+.tabs button:not([aria-pressed=true]):hover{background:#e4eae5}
+.workspace{display:grid;grid-template-columns:minmax(280px,315px) 1fr;align-items:start;gap:22px}
+aside,.sheet,#nothing{background:white;border:1px solid var(--line);box-shadow:0 3px 7px #1f504205;border-radius:16px}
+aside{position:sticky;top:10px;min-width:0;overflow:hidden}
+.tools{padding:16px 15px 8px;border-bottom:1px solid var(--line)}
+.search{display:flex;gap:6px}
+.search input,.search select{font-size:14px;padding:7px 9px}
+#q{min-width:50px;flex:1}
+.search select{width:83px}
+.filterline{font-size:13px;padding:8px 1px 0;color:var(--faint)}
+.filterline button{border:0;padding:0 2px;min-height:28px;color:var(--teal);font-size:13px}
+#links{max-height:min(765px,calc(100vh - 150px));overflow:auto;padding:0 9px 15px;scrollbar-width:thin;scrollbar-color:#cadaD1 white}
+#links h3{font-size:13px;color:#547168;padding:16px 10px 6px;font-weight:640}
+#links a{border-radius:10px;padding:11px 10px;display:flex;gap:10px;color:var(--ink);line-height:1.42;text-decoration:none}
+#links a:hover{background:#f3f6f4}
+#links a[aria-current=true]{background:#e5f4eb;color:#075945}
+#links span{font-size:12px;font-weight:650;letter-spacing:.012em;color:#438274;padding-top:2px;font-variant-numeric:tabular-nums}
+#links strong{font-weight:680;display:block}
+#links small{display:block;color:var(--faint);margin-top:3px;font-size:13px}
+#stories{min-width:0}
+#nothing{padding:32px}
+#nothing h2{font-size:20px;margin-bottom:20px}
+.sheet{--ac:#096650;--shade:#e9f6ef;overflow:hidden}
+.sheet.concept{--ac:#245a92;--shade:#eaf3fc}
+.sheet.memo{--ac:#865019;--shade:#fcf2e5}
+.sheet.notice{--ac:#8d433d;--shade:#fbefee}
+.sheet.week{--ac:#4e528d;--shade:#f1effb}
+.casebar{color:var(--ac);background:var(--shade);padding:16px 32px}
+.casebar b{display:flex;align-items:center;gap:10px;font-weight:690}
+.casebar b span{font-size:13px;border:1px solid currentColor;line-height:1.6;border-radius:6px;padding:1px 6px;font-weight:750}
+.casepage{font-weight:540;font-size:13px;letter-spacing:.01em}
+.inner{padding:30px 34px 24px}
+.metaline{justify-content:flex-start;flex-wrap:wrap;color:var(--faint);font-size:14px;gap:4px 11px}
+.metaline strong{font-size:16px;color:var(--ink);font-weight:690}
+.metaline time{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums}
+.sheet h2{font-size:clamp(23px,2.3vw,29px);line-height:1.29;letter-spacing:-.038em;margin-top:12px;font-weight:735}
+.sheet h2:focus{outline:none}
+.answer{color:var(--ac);font-size:18px;line-height:1.42;margin-top:8px;font-weight:670}
+.counts{display:grid;gap:10px 0;border:1px solid var(--line);border-radius:11px;padding:14px 0;margin-top:21px}
+.counts.three{grid-template-columns:repeat(3,1fr)}
+.counts>div{padding:0 19px}
+.three>div+div{border-left:1px solid var(--line)}
+.counts dt{font-size:13px;font-weight:520;line-height:1.5;color:var(--faint)}
+.counts dd{font-size:16px;font-weight:670;margin-top:3px;line-height:1.44;letter-spacing:-.019em;font-variant-numeric:tabular-nums}
+.counts.plan>div{display:grid;grid-template-columns:78px 1fr;align-items:baseline}
+.counts.plan dd{margin:0;font-size:15px;white-space:pre-wrap}
+.piece{margin:22px 0 0}
+.sheet h3{font-size:16px;font-weight:700;margin:0 0 4px;line-height:1.55}
+.sheet p{font-size:16px;line-height:1.65;color:#283e38}
+.sheet p.answer{color:var(--ac);font-size:18px}
+.sheet p.sub,.sheet .sub{font-size:14px;line-height:1.58;color:#60726c;margin-top:5px}
+.indata p,.suggestion p{white-space:pre-line}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:10px}
+.days>div{background:#f6f6fb;border-top:2px solid #c4c7e0;padding:8px 9px;line-height:1.48;font-size:13px}
+.days b,.days span{display:block}
+.days b{color:var(--ac);margin-bottom:4px}
+@media screen and (max-width:965px){.days{grid-template-columns:1fr;gap:3px}.days>div{display:flex;gap:10px;padding:6px 10px;border:none}.days b{min-width:76px;margin:0}}
+.copyhead button{font-size:12px;min-height:27px;padding:4px 9px;border-radius:6px;color:var(--teal)}
+.copyhead{margin:0 0 4px}
+.copyhead h3{margin-bottom:0}
+.suggestion{background:var(--shade);padding:17px 20px;border-radius:10px;margin-top:19px}
+.suggestion h3{color:var(--ac)}
+.caution h3{color:#865019}
+.sourcebox{margin-top:21px;padding-top:15px;border-top:1px solid var(--line)}
+.sourcebox p,.sourcebox a{font-size:13px;line-height:1.65;color:var(--faint)}
+.sourcebox a{color:var(--teal)}
+.sourcebox .sources{margin-top:5px}
+.acts{justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:20px 0}
+.hosted .run{display:inline-flex;border-radius:8px;align-items:center;min-height:39px;padding:7px 15px;background:var(--deep);color:white;text-decoration:none;font-size:14px;font-weight:650}
+.hosted .run:hover{background:var(--teal)}
+.expand{border-top:1px solid var(--line)}
+.expand summary{padding:15px 0;font-weight:665;font-size:15px}
+.expand[open] summary{color:var(--teal)}
+h4{font-weight:630;font-size:15px;margin:9px 0}
+.tbl{overflow:auto;margin:9px 0 14px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;line-height:1.55}
+td,th{border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top;white-space:pre-line}
+th{background:#eff3f0;font-weight:620}
+td:first-child{min-width:70px}
+td:nth-child(2){min-width:80px}
+td:last-child{min-width:85px}
+.more{padding-bottom:20px}
+.quality{background:#f9f4e7;padding:10px 13px;border-radius:8px;font-size:14px}
+pre{white-space:pre-wrap;font:inherit;font-size:14px;background:#f5f7f4;padding:18px;border-radius:8px;margin:10px 0 16px}
+.checked{list-style:none;padding:0;margin:0}
+.checked li:before{content:"✓";color:#0c7254;margin-right:8px}
+.switcher{display:flex;gap:6px;border-top:1px solid var(--line);padding-top:17px;font-size:13px;color:var(--faint)}
+footer{font-size:13px;color:var(--faint);text-align:center;margin:25px 0 38px}
+#msg{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);padding:12px 20px;background:var(--deep);color:white;border-radius:11px;box-shadow:0 3px 10px #0224;max-width:92vw;z-index:50}
+@media screen and (max-width:965px){
+ .workspace{grid-template-columns:255px 1fr;gap:12px}
+ .inner{padding:22px}
+ .casebar{padding:13px 21px}
+ .metaline time{margin:0}
+ .tabs button{font-size:14px;padding:7px 10px}
+ .counts>div{padding:0 13px}
+ .sheet p{font-size:15px}
+}
+@media screen and (max-width:780px){
+ .workspace{display:block}
+ .hero{padding:16px 0 20px}
+ .brandline{padding-bottom:18px}
+ .brand em,.casepage{display:none}
+ .hero-actions button{padding:6px 8px;min-height:32px;font-size:12px}
+ .hero p{font-size:13px}
+ .tabs{padding:11px 0;gap:3px}
+ .tabs button{min-height:33px;padding:5px 8px;font-size:13px}
+ aside{position:static;margin-bottom:12px}
+ .tools{padding:10px 12px;border:0}
+ #links{display:none}
+ #pick{display:block;width:100%;margin:5px 0 0;font-size:14px;padding:6px;min-height:36px}
+ .filterline{padding:3px 0 0}
+ .inner{padding:18px}
+ .casebar{padding:12px 17px}
+ .sheet h2{font-size:23px}
+ .sheet p.answer{font-size:16px}
+ .counts.three{display:block}
+ .counts>div,.counts.plan>div{display:grid;grid-template-columns:86px 1fr;align-items:baseline}
+ .counts dd,.counts.plan dd{font-size:14px;line-height:1.55;margin:0}
+ .three>div+div{border:none;padding-top:5px}
+ .piece{margin-top:17px}
+ .suggestion{padding:14px}
+ .sourcebox p{font-size:13px}
+ .switcher button{font-size:13px}
+ td,th{padding:7px 6px;font-size:13px}
+ .acts button,.acts a.run{font-size:13px;min-height:35px;padding:6px 9px}
+}
+@page{size:A4 portrait;margin:0}
+@media print{
+ html,body{width:210mm;min-height:297mm;margin:0;background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .hero,main>footer,aside,.tabs,#methods,.copyhead button,.onlineextras,#nothing,#msg{display:none!important}
+ .workspace,main.wrap,#stories{display:block;width:100%;padding:0;margin:0}
+ body:not(.single) .sheet[hidden],body:not(.single) .cover{display:flex!important}
+ .sheet,.cover{width:210mm;min-height:296.7mm;background:white;break-after:page;display:flex;flex-direction:column;position:relative;padding:14mm 16mm 11mm;overflow:visible;box-shadow:none;border-radius:0;border:0}
+ .sheet:last-child{break-after:auto}
+ .casebar,.flag{background:none;border-top:4px solid var(--ac,var(--teal));padding:10px 0 12px;font-size:15px}
+ .casebar b span{border:none;font-size:14px;color:white;background:var(--ac);padding:1px 8px}
+ .casebar .casepage{color:#63746d}
+ .inner{padding:0;flex:1;display:flex;flex-direction:column}
+ .metaline{font-size:13.5px;line-height:1.65}
+ .metaline strong{font-size:16px}
+ .sheet h2{font-size:25.5px;margin:10px 0 0;line-height:1.33;letter-spacing:-.033em}
+ .sheet p.answer{font-size:17px;margin-top:7px;line-height:1.42}
+ .sheet p{font-size:15.2px;line-height:1.56}
+ .sheet p.sub{font-size:13.2px;line-height:1.52}
+ .counts{margin-top:16px;padding:12px 0;gap:6px 0}
+ .counts dd{font-size:15.2px}
+ .counts dt{font-size:12.8px}
+ .counts.plan dd{font-size:14px}
+ .counts>div{padding-inline:15px}
+ .piece{margin-top:17px}
+ .sheet h3{font-size:15.5px;margin:0 0 3px}
+ .copyhead{margin:0}
+ .suggestion{padding:13px 17px;margin-top:16px}
+ .sheet.notice .piece{margin-top:15px}
+ .notice .indata p{font-size:14px}
+ .sourcebox{padding-top:11px;margin-top:17px}
+ .sourcebox p,.sourcebox a{font-size:12.5px;line-height:1.5}
+ .printbar{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:12px;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+ .printbar strong,.printbar b{color:var(--ac,var(--teal))}
+ .flag{font-weight:640;color:var(--teal);padding:8px 0 14px;font-size:13.5px}
+ .cover h1{font-size:28px;line-height:1.25;letter-spacing:-.035em}
+ .cover .introlead{font-size:14px;color:var(--faint);margin-top:8px}
+ .toc{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+ .toc section{display:grid;grid-template-columns:118px 1fr;border-top:1px solid #bfcfc6;padding-top:7px}
+ .toc section h3{font-size:14px;line-height:1.65;color:var(--teal);font-weight:660;grid-row:1/6}
+ .toc section a{display:grid;grid-template-columns:32px 144px 1fr;gap:2px;font-size:13.3px;line-height:1.77;color:var(--ink);text-decoration:none;align-items:baseline}
+ .toc section b{font-weight:630}
+ .toc section small{font-size:11.5px;color:var(--teal)}
+ .toc section span{color:#3f534d}
+ .method{font-size:12.3px;line-height:1.55;color:#41534c;border-top:1px solid var(--line);padding-top:8px}
+ .method p+p{margin-top:3px}
+}
+</style></head>
+<body>
+<div class="cover">
+  <div class="flag">다음 교시　 /　 2026 교사 업무 사례집 <span>NEIS　×　LangChain</span></div>
+  <h1>전국 고등학교 25개교의 수업과 학급 운영</h1>
+  <p class="introlead">17개 지역에서 고른 학교 자료를 다섯 가지 교사 업무에 적용했습니다. 각 사례는 다음 쪽부터 한 장씩 읽을 수 있습니다.</p>
+  <div class="toc"><section><h3>반별 진도 조정</h3><a href="#case-P01"><small>P01</small><b>서울 서울고등학교</b><span>통합사회1 · 반별 수업 진도 맞추기</span></a><a href="#case-P02"><small>P02</small><b>부산 부산고등학교</b><span>대수 · 반별 수업 진도 맞추기</span></a><a href="#case-P03"><small>P03</small><b>대구 강동고등학교</b><span>물리학Ⅱ · 반별 수업 진도 맞추기</span></a><a href="#case-P04"><small>P04</small><b>인천 가림고등학교</b><span>공통국어1 · 반별 수업 진도 맞추기</span></a><a href="#case-P05"><small>P05</small><b>대전 대덕고등학교</b><span>기하 · 반별 수업 진도 맞추기</span></a></section><section><h3>학습지 만들기</h3><a href="#case-R01"><small>R01</small><b>울산 강동고등학교</b><span>공통국어1 · 설득하는 글 읽기</span></a><a href="#case-R02"><small>R02</small><b>세종 고운고등학교</b><span>대수 · 등차수열</span></a><a href="#case-R03"><small>R03</small><b>강원 가곡고등학교</b><span>통합과학1 · 물질의 규칙성</span></a><a href="#case-R04"><small>R04</small><b>충북 괴산고등학교</b><span>경제 · 합리적 선택</span></a><a href="#case-R05"><small>R05</small><b>경북 가은고등학교</b><span>화법과 작문 · 주장과 반론</span></a></section><section><h3>공문 마감 관리</h3><a href="#case-M01"><small>M01</small><b>충남 갈산고등학교</b><span>진로 활동 보고서 회수 일정</span></a><a href="#case-M02"><small>M02</small><b>전북 고산고등학교</b><span>동아리 활동 계획서 회수 일정</span></a><a href="#case-M03"><small>M03</small><b>제주 남녕고등학교</b><span>선택과목 희망 조사표 회수 일정</span></a><a href="#case-M04"><small>M04</small><b>서울 선린인터넷고등학교</b><span>산학 협력 프로그램 신청서 회수 일정</span></a><a href="#case-M05"><small>M05</small><b>부산 가야고등학교</b><span>독서 모임 참가 신청서 회수 일정</span></a></section><section><h3>가정통신문 교차검사</h3><a href="#case-N01"><small>N01</small><b>경기 가온고등학교</b><span>진로 특강 일정 대조</span></a><a href="#case-N02"><small>N02</small><b>대구 강북고등학교</b><span>학급 토론 일정 대조</span></a><a href="#case-N03"><small>N03</small><b>대전 대전고등학교</b><span>수학 모둠 활동 일정 대조</span></a><a href="#case-N04"><small>N04</small><b>울산 남목고등학교</b><span>독서 발표 일정 대조</span></a><a href="#case-N05"><small>N05</small><b>전남 강진고등학교</b><span>진학 설명회 일정 대조</span></a></section><section><h3>학부모 주간 안내장</h3><a href="#case-W01"><small>W01</small><b>경남 간디고등학교</b><span>과학 탐구 주간 안내</span></a><a href="#case-W02"><small>W02</small><b>인천 가정고등학교</b><span>영어 독해 주간 안내</span></a><a href="#case-W03"><small>W03</small><b>세종 다정고등학교</b><span>단원 평가 주간 안내</span></a><a href="#case-W04"><small>W04</small><b>광주 고려고등학교</b><span>진로 탐색 주간 안내</span></a><a href="#case-W05"><small>W05</small><b>광주 광덕고등학교</b><span>수학 발표 주간 안내</span></a></section></div>
+  <div class="method"><p>공개 시간표와 학사일정을 활용한 로컬 시연입니다. 학교의 실제 업무 처리 결과나 도입 여부는 알 수 없습니다.</p><p>교육청 코드 기준으로 광주(F10)와 전남(Q10)을 구분했다. 17개 지역에서 한두 학교씩 골랐고, 기능별로 지역과 학교가 모두 다르다. 시연 목적의 선별 사례로 전국 빈도나 효과를 추정할 수 없다.</p><p>학교·학년·기간별 원본 시간표에서 형식이 불완전한 행을 빼고 같은 날짜·반·교시를 한 번만 센다. 시험·수련·휴업 등 수업 변경 가능성이 높은 교시는 보류한다. 학사일정 미등록을 취소나 오류로 판단하지 않는다.</p><p>고등학교 시간표 13,244행을 조회하고 125개 조건을 확인했습니다.</p><p><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN17020190531110010104913&amp;infSeq=2" target="_blank" rel="noopener noreferrer">학교기본정보 ↗</a> · <a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN15320190408174919197546&amp;infSeq=1&amp;page=1&amp;rows=10" target="_blank" rel="noopener noreferrer">학급정보 ↗</a> · <a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN17220190722175038389180&amp;infSeq=2" target="_blank" rel="noopener noreferrer">학사일정 ↗</a> · <a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p></div>
+  <div class="printbar"><span>2026.12.26 수집　·　교육청 코드 기준</span><b>목차　 /　 01</b></div>
+</div>
+<header class="hero">
+ <div class="wrap">
+  <div class="brandline"><span class="brand">다음 교시 <em>교사 업무 사례집</em></span><div class="hero-actions"><button id="guide">자료와 검증 방법</button><button data-print="all">전체 인쇄</button></div></div>
+  <h1>전국 고등학교 25개교의 수업과 학급 운영</h1>
+  <p>17개 지역 · 기능별 5건 · 2026년 12월 26일 수집</p>
+ </div>
+</header>
+<main class="wrap">
+ <section id="methods" hidden><h2>자료와 검증 방법</h2><p>공개 시간표와 학사일정을 활용한 로컬 시연입니다. 학교의 실제 업무 처리 결과나 도입 여부는 알 수 없습니다.</p><p>교육청 코드 기준으로 광주(F10)와 전남(Q10)을 구분했다. 17개 지역에서 한두 학교씩 골랐고, 기능별로 지역과 학교가 모두 다르다. 시연 목적의 선별 사례로 전국 빈도나 효과를 추정할 수 없다.</p><p>학교·학년·기간별 원본 시간표에서 형식이 불완전한 행을 빼고 같은 날짜·반·교시를 한 번만 센다. 시험·수련·휴업 등 수업 변경 가능성이 높은 교시는 보류한다. 학사일정 미등록을 취소나 오류로 판단하지 않는다.</p><p>고등학교 시간표 13,244행을 조회하고 125개 조건을 확인했습니다.</p><p><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN17020190531110010104913&amp;infSeq=2" target="_blank" rel="noopener noreferrer">학교기본정보 ↗</a> · <a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN15320190408174919197546&amp;infSeq=1&amp;page=1&amp;rows=10" target="_blank" rel="noopener noreferrer">학급정보 ↗</a> · <a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN17220190722175038389180&amp;infSeq=2" target="_blank" rel="noopener noreferrer">학사일정 ↗</a> · <a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  <p>실제 학교 공문이나 가정통신문이 아닌 가상의 교사 입력과 공개 일정의 대조 예시입니다. 개인별 수강 내역은 조회하지 않습니다.</p>
+  <p>세부 검사 수는 각 기능의 기대값을 대조한 수입니다. 학교 효과나 정확도에 대한 통계는 아닙니다. 화면에서는 학교명을 눌러 이동하고, 하단에서 나이스 근거와 실제 앱 출력을 펼칠 수 있습니다. 전체 인쇄 시 표지와 요약 25쪽이 나옵니다.</p>
+ </section>
+ <nav aria-label="업무별 사례" class="tabs"><button data-filter="all" aria-pressed="true">전체 25</button><button data-filter="plan" aria-pressed="false">반별 진도 조정</button><button data-filter="worksheet" aria-pressed="false">학습지 만들기</button><button data-filter="memo" aria-pressed="false">공문 마감 관리</button><button data-filter="notice" aria-pressed="false">가정통신문 교차검사</button><button data-filter="week" aria-pressed="false">학부모 주간 안내장</button></nav>
+ <div class="workspace">
+  <aside>
+   <div class="tools"><div class="search"><input id="q" type="search" placeholder="학교, 과목, 행사 검색" aria-label="사례 검색"><select id="region" aria-label="지역 선택"><option value="">전국</option><option>강원</option><option>경기</option><option>경남</option><option>경북</option><option>광주</option><option>대구</option><option>대전</option><option>부산</option><option>서울</option><option>세종</option><option>울산</option><option>인천</option><option>전남</option><option>전북</option><option>제주</option><option>충남</option><option>충북</option></select></div>
+   <div class="filterline"><span id="matches" role="status">25개 사례</span><button id="clear">전체 보기</button></div>
+   <select id="pick" aria-label="사례 선택"></select></div>
+   <div id="links"><section data-group="plan"><h3>01　반별 진도 조정</h3><a href="#P01" data-id="P01" data-region="서울" data-keywords="통합사회1 · 반별 수업 진도 맞추기 목표 5차시와 각 반에서 가능한 수업 횟수를 비교합니다. 1반 7차시 · 2반 9차시 · 3반 8차시 · 4반 8차시 · 5반 8차시 · 6반 8차시 통합사회1 · 목표 5차시
+지역의 사회 현상을 시간적·공간적 관점에서 비교한다. 1학년 1반 반별 진도 조정"><span>P01</span><div><strong>서울 서울고등학교</strong><small>통합사회1 · 반별 수업 진도 맞추기</small></div></a><a href="#P02" data-id="P02" data-region="부산" data-keywords="대수 · 반별 수업 진도 맞추기 목표 5차시와 각 반에서 가능한 수업 횟수를 비교합니다. 1반 8차시 · 2반 8차시 · 3반 8차시 · 4반 8차시 · 5반 8차시 · 6반 8차시 대수 · 목표 5차시
+등차수열의 일반항을 추론하고 합을 구한다. 2학년 1반 반별 진도 조정"><span>P02</span><div><strong>부산 부산고등학교</strong><small>대수 · 반별 수업 진도 맞추기</small></div></a><a href="#P03" data-id="P03" data-region="대구" data-keywords="물리학Ⅱ · 반별 수업 진도 맞추기 목표 5차시와 각 반에서 가능한 수업 횟수를 비교합니다. 1반 6차시 · 2반 미확인 · 3반 미확인 · 4반 미확인 · 5반 미확인 · 6반 미확인 물리학Ⅱ · 목표 5차시
+힘의 합성과 분해를 이용해 평형 조건을 설명한다. 3학년 1반 반별 진도 조정"><span>P03</span><div><strong>대구 강동고등학교</strong><small>물리학Ⅱ · 반별 수업 진도 맞추기</small></div></a><a href="#P04" data-id="P04" data-region="인천" data-keywords="공통국어1 · 반별 수업 진도 맞추기 목표 5차시와 각 반에서 가능한 수업 횟수를 비교합니다. 1반 8차시 · 2반 8차시 · 3반 8차시 · 4반 8차시 · 5반 8차시 · 6반 8차시 공통국어1 · 목표 5차시
+토론에서 주장과 근거를 구분하여 반론을 구성한다. 1학년 1반 반별 진도 조정"><span>P04</span><div><strong>인천 가림고등학교</strong><small>공통국어1 · 반별 수업 진도 맞추기</small></div></a><a href="#P05" data-id="P05" data-region="대전" data-keywords="기하 · 반별 수업 진도 맞추기 목표 5차시와 각 반에서 가능한 수업 횟수를 비교합니다. 1반 8차시 · 2반 미확인 · 3반 미확인 · 4반 8차시 · 5반 미확인 · 6반 미확인 기하 · 목표 5차시
+이차곡선의 초점과 정의를 연결해 설명한다. 3학년 1반 반별 진도 조정"><span>P05</span><div><strong>대전 대덕고등학교</strong><small>기하 · 반별 수업 진도 맞추기</small></div></a></section><section data-group="worksheet"><h3>02　학습지 만들기</h3><a href="#R01" data-id="R01" data-region="울산" data-keywords="공통국어1 · 설득하는 글 읽기 4/13(월) 2교시에 활용할 학습지를 준비합니다. 4/13(월) 2교시 · 4/14(화) 3교시 · 4/16(목) 2교시 · 4/17(금) 1교시 · 4/20(월) 2교시 공통국어1 · 설득하는 글 읽기
+주장의 타당성, 근거의 신뢰성
+복합 응용 · 8문제 1학년 1반 학습지 만들기"><span>R01</span><div><strong>울산 강동고등학교</strong><small>공통국어1 · 설득하는 글 읽기</small></div></a><a href="#R02" data-id="R02" data-region="세종" data-keywords="대수 · 등차수열 4/13(월) 5교시에 활용할 학습지를 준비합니다. 4/13(월) 5교시 · 4/15(수) 4교시 · 4/16(목) 5교시 · 4/17(금) 2교시 · 4/20(월) 5교시 대수 · 등차수열
+일반항, 공차, 수열의 합
+혼합 · 8문제 2학년 1반 학습지 만들기"><span>R02</span><div><strong>세종 고운고등학교</strong><small>대수 · 등차수열</small></div></a><a href="#R03" data-id="R03" data-region="강원" data-keywords="통합과학1 · 물질의 규칙성 4/13(월) 1교시에 활용할 학습지를 준비합니다. 4/13(월) 1교시 · 4/13(월) 2교시 · 4/15(수) 3교시 · 4/17(금) 6교시 · 4/20(월) 1교시 통합과학1 · 물질의 규칙성
+주기율표, 원소의 성질
+고난도 · 8문제 1학년 1반 학습지 만들기"><span>R03</span><div><strong>강원 가곡고등학교</strong><small>통합과학1 · 물질의 규칙성</small></div></a><a href="#R04" data-id="R04" data-region="충북" data-keywords="경제 · 합리적 선택 4/13(월) 6교시에 활용할 학습지를 준비합니다. 4/13(월) 6교시 · 4/14(화) 3교시 · 4/16(목) 2교시 · 4/16(목) 7교시 · 4/20(월) 5교시 경제 · 합리적 선택
+기회비용, 매몰비용
+최상위 · 8문제 2학년 1반 학습지 만들기"><span>R04</span><div><strong>충북 괴산고등학교</strong><small>경제 · 합리적 선택</small></div></a><a href="#R05" data-id="R05" data-region="경북" data-keywords="화법과 작문 · 주장과 반론 4/13(월) 2교시에 활용할 학습지를 준비합니다. 4/13(월) 2교시 · 4/14(화) 5교시 · 4/16(목) 1교시 · 4/17(금) 4교시 · 4/20(월) 2교시 화법과 작문 · 주장과 반론
+청중 분석, 반론의 타당성
+심화 · 8문제 3학년 1반 학습지 만들기"><span>R05</span><div><strong>경북 가은고등학교</strong><small>화법과 작문 · 주장과 반론</small></div></a></section><section data-group="memo"><h3>03　공문 마감 관리</h3><a href="#M01" data-id="M01" data-region="충남" data-keywords="진로 활동 보고서 회수 일정 4/24(금) 마감이라면 4/22(수)에 안내하고 4/23(목)에 취합할 수 있습니다. 해당 반의 마감 전 수업 후보일은 9일입니다. 진로 활동 보고서 제출 마감은 2026년 4월 24일입니다. 담임교사는 미제출 여부를 확인해 주세요. 3학년 1반 공문 마감 관리"><span>M01</span><div><strong>충남 갈산고등학교</strong><small>진로 활동 보고서 회수 일정</small></div></a><a href="#M02" data-id="M02" data-region="전북" data-keywords="동아리 활동 계획서 회수 일정 4/24(금) 마감이라면 4/22(수)에 안내하고 4/23(목)에 취합할 수 있습니다. 해당 반의 마감 전 수업 후보일은 9일입니다. 동아리 활동 계획서 제출 마감은 2026년 4월 24일입니다. 담임교사는 미제출 여부를 확인해 주세요. 1학년 1반 공문 마감 관리"><span>M02</span><div><strong>전북 고산고등학교</strong><small>동아리 활동 계획서 회수 일정</small></div></a><a href="#M03" data-id="M03" data-region="제주" data-keywords="선택과목 희망 조사표 회수 일정 4/24(금) 마감이라면 4/22(수)에 안내하고 4/23(목)에 취합할 수 있습니다. 해당 반의 마감 전 수업 후보일은 9일입니다. 선택과목 희망 조사표 제출 마감은 2026년 4월 24일입니다. 담임교사는 미제출 여부를 확인해 주세요. 2학년 1반 공문 마감 관리"><span>M03</span><div><strong>제주 남녕고등학교</strong><small>선택과목 희망 조사표 회수 일정</small></div></a><a href="#M04" data-id="M04" data-region="서울" data-keywords="산학 협력 프로그램 신청서 회수 일정 4/24(금) 마감이라면 4/21(화)에 안내하고 4/22(수)에 취합할 수 있습니다. 해당 반의 마감 전 수업 후보일은 8일입니다. 산학 협력 프로그램 신청서 제출 마감은 2026년 4월 24일입니다. 담임교사는 미제출 여부를 확인해 주세요. 3학년 7반 공문 마감 관리"><span>M04</span><div><strong>서울 선린인터넷고등학교</strong><small>산학 협력 프로그램 신청서 회수 일정</small></div></a><a href="#M05" data-id="M05" data-region="부산" data-keywords="독서 모임 참가 신청서 회수 일정 4/24(금) 마감이라면 4/22(수)에 안내하고 4/23(목)에 취합할 수 있습니다. 해당 반의 마감 전 수업 후보일은 9일입니다. 독서 모임 참가 신청서 제출 마감은 2026년 4월 24일입니다. 담임교사는 미제출 여부를 확인해 주세요. 1학년 1반 공문 마감 관리"><span>M05</span><div><strong>부산 가야고등학교</strong><small>독서 모임 참가 신청서 회수 일정</small></div></a></section><section data-group="notice"><h3>04　가정통신문 교차검사</h3><a href="#N01" data-id="N01" data-region="경기" data-keywords="진로 특강 일정 대조 수업을 계획한 날의 공개 일정과 해당 교시 시간표를 함께 확인합니다. 1. 2026년 4월 21일 · 일정 → 원문 확인 3학년은 2026년 4월 21일 3교시에 진로 특강을 진행합니다. 3학년 디지털미디어과 주간 1반 가정통신문 교차검사"><span>N01</span><div><strong>경기 가온고등학교</strong><small>진로 특강 일정 대조</small></div></a><a href="#N02" data-id="N02" data-region="대구" data-keywords="학급 토론 일정 대조 수업을 계획한 날의 공개 일정과 해당 교시 시간표를 함께 확인합니다. 1. 2026년 4월 22일 · 일정 → 원문 확인 2학년은 2026년 4월 22일 3교시에 학급 토론을 진행합니다. 2학년 1반 가정통신문 교차검사"><span>N02</span><div><strong>대구 강북고등학교</strong><small>학급 토론 일정 대조</small></div></a><a href="#N03" data-id="N03" data-region="대전" data-keywords="수학 모둠 활동 일정 대조 수업을 계획한 날의 공개 일정과 해당 교시 시간표를 함께 확인합니다. 1. 2026년 4월 24일 · 일정 → 원문 확인 2학년은 2026년 4월 24일 3교시에 수학 모둠 활동을 진행합니다. 2학년 1반 가정통신문 교차검사"><span>N03</span><div><strong>대전 대전고등학교</strong><small>수학 모둠 활동 일정 대조</small></div></a><a href="#N04" data-id="N04" data-region="울산" data-keywords="독서 발표 일정 대조 수업을 계획한 날의 공개 일정과 해당 교시 시간표를 함께 확인합니다. 1. 2026년 4월 23일 · 일정 → 원문 확인 3학년은 2026년 4월 23일 3교시에 독서 발표를 진행합니다. 3학년 1반 가정통신문 교차검사"><span>N04</span><div><strong>울산 남목고등학교</strong><small>독서 발표 일정 대조</small></div></a><a href="#N05" data-id="N05" data-region="전남" data-keywords="진학 설명회 일정 대조 수업을 계획한 날의 공개 일정과 해당 교시 시간표를 함께 확인합니다. 1. 2026년 10월 20일 · 일정 → 원문 확인 2학년은 2026년 10월 20일 3교시에 진학 설명회를 진행합니다. 2학년 1반 가정통신문 교차검사"><span>N05</span><div><strong>전남 강진고등학교</strong><small>진학 설명회 일정 대조</small></div></a></section><section data-group="week"><h3>05　학부모 주간 안내장</h3><a href="#W01" data-id="W01" data-region="경남" data-keywords="과학 탐구 주간 안내 담임 메모와 이번 주 학급별 수업·행사를 안내문 한 장으로 정리합니다. 4/13(월) · 1 공통수학1 · 2 한국사1 · 3 통합과학1 · 4 통합과학1 · 5 자율·자치활동 · 6 공통영어1 · 7 공통영어1 1학년 1반 · 4/13(월) 시작
+과학 탐구 준비물을 확인해 주세요. 1학년 1반 학부모 주간 안내장"><span>W01</span><div><strong>경남 간디고등학교</strong><small>과학 탐구 주간 안내</small></div></a><a href="#W02" data-id="W02" data-region="인천" data-keywords="영어 독해 주간 안내 담임 메모와 이번 주 학급별 수업·행사를 안내문 한 장으로 정리합니다. 4/13(월) · 1 물리학ⅡC · 2 사회문제 탐구A · 3 음악 감상과 비평 · 4 음악 감상과 비평 · 5 한문ⅡB · 6 일본어ⅡE 3학년 1반 · 4/13(월) 시작
+영어 독해 준비물을 확인해 주세요. 3학년 1반 학부모 주간 안내장"><span>W02</span><div><strong>인천 가정고등학교</strong><small>영어 독해 주간 안내</small></div></a><a href="#W03" data-id="W03" data-region="세종" data-keywords="단원 평가 주간 안내 담임 메모와 이번 주 학급별 수업·행사를 안내문 한 장으로 정리합니다. 4/13(월) · 1 공통국어1 · 2 한국사1 · 3 과학탐구실험1 · 4 공통영어1 · 5 체육1 · 6 통합과학1 · 7 공통수학1 1학년 1반 · 4/13(월) 시작
+단원 평가 준비물을 확인해 주세요. 1학년 1반 학부모 주간 안내장"><span>W03</span><div><strong>세종 다정고등학교</strong><small>단원 평가 주간 안내</small></div></a><a href="#W04" data-id="W04" data-region="광주" data-keywords="진로 탐색 주간 안내 담임 메모와 이번 주 학급별 수업·행사를 안내문 한 장으로 정리합니다. 10/19(월) · 독도교육주간 · 탐구주간 / 4 미적분Ⅰ · 6 독서와 작문 · 7 스포츠 생활2 2학년 6반 · 10/19(월) 시작
+진로 탐색 준비물을 확인해 주세요. 2학년 6반 학부모 주간 안내장"><span>W04</span><div><strong>광주 고려고등학교</strong><small>진로 탐색 주간 안내</small></div></a><a href="#W05" data-id="W05" data-region="광주" data-keywords="수학 발표 주간 안내 담임 메모와 이번 주 학급별 수업·행사를 안내문 한 장으로 정리합니다. 10/19(월) · 흡연, 약물 오남용 예방교육 / 1 자율·자치활동 · 2 인공지능 기초 · 3 통합과학2 · 4 통합사회2 · 5 미술 · 6 한국사2 · 7 공통국어2 1학년 4반 · 10/19(월) 시작
+수학 발표 준비물을 확인해 주세요. 1학년 4반 학부모 주간 안내장"><span>W05</span><div><strong>광주 광덕고등학교</strong><small>수학 발표 주간 안내</small></div></a></section></div>
+  </aside>
+  <div id="stories"><section id="nothing" hidden><h2>조건에 맞는 사례가 없습니다.</h2><button id="restart">전체 사례로 돌아가기</button></section>
+<article id="case-P01" data-kind="plan" data-region="서울" class="sheet plan">
+ <div class="casebar"><b><span>P01</span> 반별 진도 조정</b><span class="casepage">다음 교시　/　01 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>서울 서울고등학교</strong> <span>1학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">통합사회1 · 반별 수업 진도 맞추기</h2>
+  <p class="answer">목표 5차시와 각 반에서 가능한 수업 횟수를 비교합니다.</p>
+  <dl class="counts plan"><div><dt>비교 가능</dt><dd>14/14반</dd></div><div><dt>공통 후보</dt><dd>7차시</dd></div><div><dt>반별 차이</dt><dd>2차시</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>교사가 설정한 학습 목표</h3><button data-copy="data-P01">입력 복사</button></div><p id="data-P01">통합사회1 · 목표 5차시
+지역의 사회 현상을 시간적·공간적 관점에서 비교한다.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>1반 7차시 · 2반 9차시 · 3반 8차시 · 4반 8차시 · 5반 8차시 · 6반 8차시</p><p class="sub">등록된 교시로 계산한 후보입니다. 실제 이수 진도는 교사가 확인해야 합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>공통으로 진행할 내용과 시간이 더 있는 반의 추가 활동을 나누세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>선택과목별 이동 수업과 학급 단위 수업을 구분해 계획하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS B10-7010083 · 2026-04-13 ~ 2026-04-24 · 학급 14행 · 일정 2행 · 시간표 966행 → 812교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>P01　 /　 02</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=P01" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-P01">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">학급</th><th scope="col">차시</th><th scope="col">공개 교시</th></tr></thead><tbody><tr><td>1반</td><td>7차시</td><td>4/13(월) 5교시 · 4/14(화) 1교시 · 4/16(목) 2교시 · 4/17(금) 2교시 · 4/21(화) 1교시 · 4/23(목) 2교시 · 4/24(금) 1교시</td></tr><tr><td>2반</td><td>9차시</td><td>4/13(월) 2교시 · 4/15(수) 2교시 · 4/15(수) 6교시 · 4/16(목) 4교시 · 4/20(월) 2교시 · 4/22(수) 2교시 · 4/22(수) 6교시 · 4/23(목) 4교시 · 4/24(금) 1교시</td></tr><tr><td>3반</td><td>8차시</td><td>4/13(월) 3교시 · 4/14(화) 7교시 · 4/16(목) 6교시 · 4/17(금) 4교시 · 4/20(월) 3교시 · 4/21(화) 7교시 · 4/23(목) 6교시 · 4/24(금) 1교시</td></tr><tr><td>4반</td><td>8차시</td><td>4/13(월) 3교시 · 4/14(화) 7교시 · 4/15(수) 2교시 · 4/17(금) 3교시 · 4/20(월) 3교시 · 4/21(화) 7교시 · 4/22(수) 2교시 · 4/24(금) 1교시</td></tr><tr><td>5반</td><td>8차시</td><td>4/14(화) 1교시 · 4/15(수) 2교시 · 4/16(목) 4교시 · 4/17(금) 1교시 · 4/21(화) 1교시 · 4/22(수) 2교시 · 4/23(목) 4교시 · 4/24(금) 1교시</td></tr><tr><td>6반</td><td>8차시</td><td>4/13(월) 1교시 · 4/15(수) 4교시 · 4/16(목) 6교시 · 4/17(금) 2교시 · 4/20(월) 1교시 · 4/22(수) 4교시 · 4/23(목) 6교시 · 4/24(금) 1교시</td></tr><tr><td>7반</td><td>8차시</td><td>4/13(월) 2교시 · 4/14(화) 7교시 · 4/15(수) 5교시 · 4/17(금) 5교시 · 4/20(월) 2교시 · 4/21(화) 7교시 · 4/22(수) 5교시 · 4/24(금) 1교시</td></tr><tr><td>8반</td><td>9차시</td><td>4/13(월) 4교시 · 4/14(화) 5교시 · 4/15(수) 3교시 · 4/16(목) 1교시 · 4/20(월) 4교시 · 4/21(화) 5교시 · 4/22(수) 3교시 · 4/23(목) 1교시 · 4/24(금) 1교시</td></tr><tr><td>9반</td><td>8차시</td><td>4/13(월) 1교시 · 4/14(화) 2교시 · 4/15(수) 3교시 · 4/17(금) 2교시 · 4/20(월) 1교시 · 4/21(화) 2교시 · 4/22(수) 3교시 · 4/24(금) 1교시</td></tr><tr><td>10반</td><td>8차시</td><td>4/13(월) 5교시 · 4/14(화) 3교시 · 4/16(목) 2교시 · 4/17(금) 1교시 · 4/20(월) 5교시 · 4/21(화) 3교시 · 4/23(목) 2교시 · 4/24(금) 1교시</td></tr><tr><td>11반</td><td>8차시</td><td>4/14(화) 6교시 · 4/15(수) 1교시 · 4/16(목) 4교시 · 4/17(금) 4교시 · 4/21(화) 6교시 · 4/22(수) 1교시 · 4/23(목) 4교시 · 4/24(금) 1교시</td></tr><tr><td>12반</td><td>9차시</td><td>4/13(월) 2교시 · 4/14(화) 4교시 · 4/15(수) 4교시 · 4/16(목) 1교시 · 4/20(월) 2교시 · 4/21(화) 4교시 · 4/22(수) 4교시 · 4/23(목) 1교시 · 4/24(금) 1교시</td></tr><tr><td>13반</td><td>8차시</td><td>4/13(월) 6교시 · 4/14(화) 4교시 · 4/16(목) 4교시 · 4/17(금) 5교시 · 4/20(월) 6교시 · 4/21(화) 4교시 · 4/23(목) 4교시 · 4/24(금) 1교시</td></tr><tr><td>14반</td><td>9차시</td><td>4/13(월) 6교시 · 4/14(화) 6교시 · 4/15(수) 1교시 · 4/16(목) 3교시 · 4/20(월) 6교시 · 4/21(화) 6교시 · 4/22(수) 1교시 · 4/23(목) 3교시 · 4/24(금) 1교시</td></tr></tbody></table></div><div class="quality">hisTimetable에서 형식이 불완전한 154건을 제외했습니다.</div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">행사명</th><th scope="col">대상</th><th scope="col">현재 학년</th></tr></thead><tbody><tr><td>4/17(금)</td><td>장애인식개선교육</td><td>1·2·3학년</td><td>해당</td></tr></tbody></table></div>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:14 KST · 교육청 B10 · 학교 7010083 · 학년 1</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-P01">1학년 통합사회1 · 반별 수업 기회
+서울고등학교 · 1학년 · 2026-04-13 ~ 2026-04-24
+등록된 교시로 계산한 후보입니다. 실제 이수 진도는 교사가 확인해야 합니다.
+• 비교 가능  14/14반
+• 공통 후보  7차시
+• 반별 차이  2차시
+
+[반별 수업 후보]
+1반 · 7차시 · 4/13(월) 5교시 · 4/14(화) 1교시 · 4/16(목) 2교시 · 4/17(금) 2교시 · 4/21(화) 1교시 · 4/23(목) 2교시 · 4/24(금) 1교시
+2반 · 9차시 · 4/13(월) 2교시 · 4/15(수) 2교시 · 4/15(수) 6교시 · 4/16(목) 4교시 · 4/20(월) 2교시 · 4/22(수) 2교시 · 4/22(수) 6교시 · 4/23(목) 4교시 · 4/24(금) 1교시
+3반 · 8차시 · 4/13(월) 3교시 · 4/14(화) 7교시 · 4/16(목) 6교시 · 4/17(금) 4교시 · 4/20(월) 3교시 · 4/21(화) 7교시 · 4/23(목) 6교시 · 4/24(금) 1교시
+4반 · 8차시 · 4/13(월) 3교시 · 4/14(화) 7교시 · 4/15(수) 2교시 · 4/17(금) 3교시 · 4/20(월) 3교시 · 4/21(화) 7교시 · 4/22(수) 2교시 · 4/24(금) 1교시
+5반 · 8차시 · 4/14(화) 1교시 · 4/15(수) 2교시 · 4/16(목) 4교시 · 4/17(금) 1교시 · 4/21(화) 1교시 · 4/22(수) 2교시 · 4/23(목) 4교시 · 4/24(금) 1교시
+6반 · 8차시 · 4/13(월) 1교시 · 4/15(수) 4교시 · 4/16(목) 6교시 · 4/17(금) 2교시 · 4/20(월) 1교시 · 4/22(수) 4교시 · 4/23(목) 6교시 · 4/24(금) 1교시
+7반 · 8차시 · 4/13(월) 2교시 · 4/14(화) 7교시 · 4/15(수) 5교시 · 4/17(금) 5교시 · 4/20(월) 2교시 · 4/21(화) 7교시 · 4/22(수) 5교시 · 4/24(금) 1교시
+8반 · 9차시 · 4/13(월) 4교시 · 4/14(화) 5교시 · 4/15(수) 3교시 · 4/16(목) 1교시 · 4/20(월) 4교시 · 4/21(화) 5교시 · 4/22(수) 3교시 · 4/23(목) 1교시 · 4/24(금) 1교시
+9반 · 8차시 · 4/13(월) 1교시 · 4/14(화) 2교시 · 4/15(수) 3교시 · 4/17(금) 2교시 · 4/20(월) 1교시 · 4/21(화) 2교시 · 4/22(수) 3교시 · 4/24(금) 1교시
+10반 · 8차시 · 4/13(월) 5교시 · 4/14(화) 3교시 · 4/16(목) 2교시 · 4/17(금) 1교시 · 4/20(월) 5교시 · 4/21(화) 3교시 · 4/23(목) 2교시 · 4/24(금) 1교시
+11반 · 8차시 · 4/14(화) 6교시 · 4/15(수) 1교시 · 4/16(목) 4교시 · 4/17(금) 4교시 · 4/21(화) 6교시 · 4/22(수) 1교시 · 4/23(목) 4교시 · 4/24(금) 1교시
+12반 · 9차시 · 4/13(월) 2교시 · 4/14(화) 4교시 · 4/15(수) 4교시 · 4/16(목) 1교시 · 4/20(월) 2교시 · 4/21(화) 4교시 · 4/22(수) 4교시 · 4/23(목) 1교시 · 4/24(금) 1교시
+13반 · 8차시 · 4/13(월) 6교시 · 4/14(화) 4교시 · 4/16(목) 4교시 · 4/17(금) 5교시 · 4/20(월) 6교시 · 4/21(화) 4교시 · 4/23(목) 4교시 · 4/24(금) 1교시
+14반 · 9차시 · 4/13(월) 6교시 · 4/14(화) 6교시 · 4/15(수) 1교시 · 4/16(목) 3교시 · 4/20(월) 6교시 · 4/21(화) 6교시 · 4/22(수) 1교시 · 4/23(목) 3교시 · 4/24(금) 1교시
+
+[수업 조정 제안]
+공통 활동 · 확인된 반을 기준으로 첫 5차시까지 같은 학습 목표를 다룰 수 있습니다.
+여유 교시 · 평가 범위를 늘리기 전에 보충 설명이나 연습 시간을 배정해 보세요.
+
+확인 사항
+hisTimetable에서 형식이 불완전한 154건을 제외했습니다.
+
+출처  나이스 공개자료 B10-7010083 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>1 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-P02" data-kind="plan" data-region="부산" class="sheet plan">
+ <div class="casebar"><b><span>P02</span> 반별 진도 조정</b><span class="casepage">다음 교시　/　02 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>부산 부산고등학교</strong> <span>2학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">대수 · 반별 수업 진도 맞추기</h2>
+  <p class="answer">목표 5차시와 각 반에서 가능한 수업 횟수를 비교합니다.</p>
+  <dl class="counts plan"><div><dt>비교 가능</dt><dd>7/7반</dd></div><div><dt>공통 후보</dt><dd>8차시</dd></div><div><dt>반별 차이</dt><dd>0차시</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>교사가 설정한 학습 목표</h3><button data-copy="data-P02">입력 복사</button></div><p id="data-P02">대수 · 목표 5차시
+등차수열의 일반항을 추론하고 합을 구한다.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>1반 8차시 · 2반 8차시 · 3반 8차시 · 4반 8차시 · 5반 8차시 · 6반 8차시</p><p class="sub">등록된 교시로 계산한 후보입니다. 실제 이수 진도는 교사가 확인해야 합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>공통으로 진행할 내용과 시간이 더 있는 반의 추가 활동을 나누세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>선택과목별 이동 수업과 학급 단위 수업을 구분해 계획하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS C10-7150100 · 2026-04-13 ~ 2026-04-24 · 학급 7행 · 일정 1행 · 시간표 462행 → 462교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>P02　 /　 03</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=P02" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-P02">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">학급</th><th scope="col">차시</th><th scope="col">공개 교시</th></tr></thead><tbody><tr><td>1반</td><td>8차시</td><td>4/13(월) 4교시 · 4/14(화) 4교시 · 4/14(화) 7교시 · 4/17(금) 1교시 · 4/20(월) 4교시 · 4/21(화) 4교시 · 4/21(화) 7교시 · 4/24(금) 1교시</td></tr><tr><td>2반</td><td>8차시</td><td>4/13(월) 2교시 · 4/14(화) 4교시 · 4/16(목) 4교시 · 4/17(금) 1교시 · 4/20(월) 2교시 · 4/21(화) 4교시 · 4/23(목) 4교시 · 4/24(금) 1교시</td></tr><tr><td>3반</td><td>8차시</td><td>4/13(월) 2교시 · 4/14(화) 6교시 · 4/15(수) 1교시 · 4/15(수) 2교시 · 4/20(월) 2교시 · 4/21(화) 6교시 · 4/22(수) 1교시 · 4/22(수) 2교시</td></tr><tr><td>4반</td><td>8차시</td><td>4/13(월) 6교시 · 4/14(화) 7교시 · 4/16(목) 3교시 · 4/17(금) 3교시 · 4/20(월) 6교시 · 4/21(화) 7교시 · 4/23(목) 3교시 · 4/24(금) 3교시</td></tr><tr><td>5반</td><td>8차시</td><td>4/13(월) 3교시 · 4/13(월) 6교시 · 4/15(수) 2교시 · 4/17(금) 5교시 · 4/20(월) 3교시 · 4/20(월) 6교시 · 4/22(수) 2교시 · 4/24(금) 5교시</td></tr><tr><td>6반</td><td>8차시</td><td>4/13(월) 7교시 · 4/15(수) 1교시 · 4/15(수) 4교시 · 4/17(금) 2교시 · 4/20(월) 7교시 · 4/22(수) 1교시 · 4/22(수) 4교시 · 4/24(금) 2교시</td></tr><tr><td>7반</td><td>8차시</td><td>4/13(월) 2교시 · 4/14(화) 3교시 · 4/16(목) 6교시 · 4/17(금) 1교시 · 4/20(월) 2교시 · 4/21(화) 3교시 · 4/23(목) 6교시 · 4/24(금) 1교시</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:14 KST · 교육청 C10 · 학교 7150100 · 학년 2</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-P02">2학년 대수 · 반별 수업 기회
+부산고등학교 · 2학년 · 2026-04-13 ~ 2026-04-24
+등록된 교시로 계산한 후보입니다. 실제 이수 진도는 교사가 확인해야 합니다.
+• 비교 가능  7/7반
+• 공통 후보  8차시
+• 반별 차이  0차시
+
+[반별 수업 후보]
+1반 · 8차시 · 4/13(월) 4교시 · 4/14(화) 4교시 · 4/14(화) 7교시 · 4/17(금) 1교시 · 4/20(월) 4교시 · 4/21(화) 4교시 · 4/21(화) 7교시 · 4/24(금) 1교시
+2반 · 8차시 · 4/13(월) 2교시 · 4/14(화) 4교시 · 4/16(목) 4교시 · 4/17(금) 1교시 · 4/20(월) 2교시 · 4/21(화) 4교시 · 4/23(목) 4교시 · 4/24(금) 1교시
+3반 · 8차시 · 4/13(월) 2교시 · 4/14(화) 6교시 · 4/15(수) 1교시 · 4/15(수) 2교시 · 4/20(월) 2교시 · 4/21(화) 6교시 · 4/22(수) 1교시 · 4/22(수) 2교시
+4반 · 8차시 · 4/13(월) 6교시 · 4/14(화) 7교시 · 4/16(목) 3교시 · 4/17(금) 3교시 · 4/20(월) 6교시 · 4/21(화) 7교시 · 4/23(목) 3교시 · 4/24(금) 3교시
+5반 · 8차시 · 4/13(월) 3교시 · 4/13(월) 6교시 · 4/15(수) 2교시 · 4/17(금) 5교시 · 4/20(월) 3교시 · 4/20(월) 6교시 · 4/22(수) 2교시 · 4/24(금) 5교시
+6반 · 8차시 · 4/13(월) 7교시 · 4/15(수) 1교시 · 4/15(수) 4교시 · 4/17(금) 2교시 · 4/20(월) 7교시 · 4/22(수) 1교시 · 4/22(수) 4교시 · 4/24(금) 2교시
+7반 · 8차시 · 4/13(월) 2교시 · 4/14(화) 3교시 · 4/16(목) 6교시 · 4/17(금) 1교시 · 4/20(월) 2교시 · 4/21(화) 3교시 · 4/23(목) 6교시 · 4/24(금) 1교시
+
+[수업 조정 제안]
+공통 활동 · 확인된 반을 기준으로 첫 5차시까지 같은 학습 목표를 다룰 수 있습니다.
+여유 교시 · 평가 범위를 늘리기 전에 보충 설명이나 연습 시간을 배정해 보세요.
+
+출처  나이스 공개자료 C10-7150100 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>2 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-P03" data-kind="plan" data-region="대구" class="sheet plan">
+ <div class="casebar"><b><span>P03</span> 반별 진도 조정</b><span class="casepage">다음 교시　/　03 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>대구 강동고등학교</strong> <span>3학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">물리학Ⅱ · 반별 수업 진도 맞추기</h2>
+  <p class="answer">목표 5차시와 각 반에서 가능한 수업 횟수를 비교합니다.</p>
+  <dl class="counts plan"><div><dt>비교 가능</dt><dd>1/9반</dd></div><div><dt>공통 후보</dt><dd>6차시</dd></div><div><dt>반별 차이</dt><dd>비교 보류</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>교사가 설정한 학습 목표</h3><button data-copy="data-P03">입력 복사</button></div><p id="data-P03">물리학Ⅱ · 목표 5차시
+힘의 합성과 분해를 이용해 평형 조건을 설명한다.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>1반 6차시 · 2반 미확인 · 3반 미확인 · 4반 미확인 · 5반 미확인 · 6반 미확인</p><p class="sub">등록된 교시로 계산한 후보입니다. 실제 이수 진도는 교사가 확인해야 합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>공통으로 진행할 내용과 시간이 더 있는 반의 추가 활동을 나누세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>선택과목별 이동 수업과 학급 단위 수업을 구분해 계획하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS D10-7240223 · 2026-04-13 ~ 2026-04-24 · 학급 9행 · 일정 1행 · 시간표 610행 → 594교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>P03　 /　 04</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=P03" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-P03">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">학급</th><th scope="col">차시</th><th scope="col">공개 교시</th></tr></thead><tbody><tr><td>1반</td><td>6차시</td><td>4/13(월) 1교시 · 4/13(월) 2교시 · 4/14(화) 5교시 · 4/20(월) 1교시 · 4/20(월) 2교시 · 4/21(화) 5교시</td></tr><tr><td>2반</td><td>미확인</td><td>수업 후보 없음</td></tr><tr><td>3반</td><td>미확인</td><td>수업 후보 없음</td></tr><tr><td>4반</td><td>미확인</td><td>수업 후보 없음</td></tr><tr><td>5반</td><td>미확인</td><td>수업 후보 없음</td></tr><tr><td>6반</td><td>미확인</td><td>수업 후보 없음</td></tr><tr><td>7반</td><td>미확인</td><td>수업 후보 없음</td></tr><tr><td>8반</td><td>미확인</td><td>수업 후보 없음</td></tr><tr><td>9반</td><td>미확인</td><td>수업 후보 없음</td></tr></tbody></table></div><div class="quality">학급이 지정되지 않은 강의실 수업 16건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요. 8개 반은 해당 과목의 등록 교시가 없어 비교 계산에서 제외했습니다. 0차시로 간주하지 않습니다. 한 반의 수업 후보만 계산했습니다. 다른 반과의 격차는 판단하지 않습니다.</div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:15 KST · 교육청 D10 · 학교 7240223 · 학년 3</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-P03">3학년 물리학Ⅱ · 반별 수업 기회
+강동고등학교 · 3학년 · 2026-04-13 ~ 2026-04-24
+등록된 교시로 계산한 후보입니다. 실제 이수 진도는 교사가 확인해야 합니다.
+• 비교 가능  1/9반
+• 공통 후보  6차시
+• 반별 차이  비교 보류
+
+[반별 수업 후보]
+1반 · 6차시 · 4/13(월) 1교시 · 4/13(월) 2교시 · 4/14(화) 5교시 · 4/20(월) 1교시 · 4/20(월) 2교시 · 4/21(화) 5교시
+2반 · 미확인 · 수업 후보 없음
+3반 · 미확인 · 수업 후보 없음
+4반 · 미확인 · 수업 후보 없음
+5반 · 미확인 · 수업 후보 없음
+6반 · 미확인 · 수업 후보 없음
+7반 · 미확인 · 수업 후보 없음
+8반 · 미확인 · 수업 후보 없음
+9반 · 미확인 · 수업 후보 없음
+
+[수업 조정 제안]
+공통 활동 · 확인된 반을 기준으로 첫 5차시까지 같은 학습 목표를 다룰 수 있습니다.
+여유 교시 · 평가 범위를 늘리기 전에 보충 설명이나 연습 시간을 배정해 보세요.
+
+확인 사항
+학급이 지정되지 않은 강의실 수업 16건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.
+8개 반은 해당 과목의 등록 교시가 없어 비교 계산에서 제외했습니다. 0차시로 간주하지 않습니다.
+한 반의 수업 후보만 계산했습니다. 다른 반과의 격차는 판단하지 않습니다.
+
+출처  나이스 공개자료 D10-7240223 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>3 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-P04" data-kind="plan" data-region="인천" class="sheet plan">
+ <div class="casebar"><b><span>P04</span> 반별 진도 조정</b><span class="casepage">다음 교시　/　04 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>인천 가림고등학교</strong> <span>1학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">공통국어1 · 반별 수업 진도 맞추기</h2>
+  <p class="answer">목표 5차시와 각 반에서 가능한 수업 횟수를 비교합니다.</p>
+  <dl class="counts plan"><div><dt>비교 가능</dt><dd>11/11반</dd></div><div><dt>공통 후보</dt><dd>8차시</dd></div><div><dt>반별 차이</dt><dd>0차시</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>교사가 설정한 학습 목표</h3><button data-copy="data-P04">입력 복사</button></div><p id="data-P04">공통국어1 · 목표 5차시
+토론에서 주장과 근거를 구분하여 반론을 구성한다.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>1반 8차시 · 2반 8차시 · 3반 8차시 · 4반 8차시 · 5반 8차시 · 6반 8차시</p><p class="sub">등록된 교시로 계산한 후보입니다. 실제 이수 진도는 교사가 확인해야 합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>공통으로 진행할 내용과 시간이 더 있는 반의 추가 활동을 나누세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>선택과목별 이동 수업과 학급 단위 수업을 구분해 계획하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS E10-7310207 · 2026-04-13 ~ 2026-04-24 · 학급 11행 · 일정 1행 · 시간표 737행 → 737교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>P04　 /　 05</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=P04" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-P04">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">학급</th><th scope="col">차시</th><th scope="col">공개 교시</th></tr></thead><tbody><tr><td>1반</td><td>8차시</td><td>4/13(월) 3교시 · 4/15(수) 3교시 · 4/16(목) 5교시 · 4/17(금) 1교시 · 4/20(월) 3교시 · 4/22(수) 3교시 · 4/23(목) 5교시 · 4/24(금) 1교시</td></tr><tr><td>2반</td><td>8차시</td><td>4/13(월) 4교시 · 4/14(화) 2교시 · 4/15(수) 1교시 · 4/16(목) 3교시 · 4/20(월) 4교시 · 4/21(화) 2교시 · 4/22(수) 1교시 · 4/23(목) 3교시</td></tr><tr><td>3반</td><td>8차시</td><td>4/14(화) 1교시 · 4/15(수) 5교시 · 4/16(목) 4교시 · 4/17(금) 4교시 · 4/21(화) 1교시 · 4/22(수) 5교시 · 4/23(목) 4교시 · 4/24(금) 4교시</td></tr><tr><td>4반</td><td>8차시</td><td>4/13(월) 6교시 · 4/14(화) 1교시 · 4/15(수) 5교시 · 4/16(목) 3교시 · 4/20(월) 6교시 · 4/21(화) 1교시 · 4/21(화) 6교시 · 4/23(목) 3교시</td></tr><tr><td>5반</td><td>8차시</td><td>4/13(월) 2교시 · 4/14(화) 5교시 · 4/15(수) 6교시 · 4/17(금) 1교시 · 4/20(월) 2교시 · 4/21(화) 5교시 · 4/22(수) 6교시 · 4/24(금) 1교시</td></tr><tr><td>6반</td><td>8차시</td><td>4/13(월) 4교시 · 4/14(화) 5교시 · 4/16(목) 1교시 · 4/17(금) 2교시 · 4/20(월) 4교시 · 4/21(화) 5교시 · 4/23(목) 1교시 · 4/24(금) 2교시</td></tr><tr><td>7반</td><td>8차시</td><td>4/14(화) 2교시 · 4/15(수) 2교시 · 4/16(목) 7교시 · 4/17(금) 1교시 · 4/21(화) 2교시 · 4/22(수) 2교시 · 4/23(목) 7교시 · 4/24(금) 1교시</td></tr><tr><td>8반</td><td>8차시</td><td>4/13(월) 2교시 · 4/13(월) 3교시 · 4/14(화) 6교시 · 4/16(목) 5교시 · 4/20(월) 2교시 · 4/21(화) 6교시 · 4/22(수) 4교시 · 4/23(목) 5교시</td></tr><tr><td>9반</td><td>8차시</td><td>4/14(화) 1교시 · 4/15(수) 5교시 · 4/16(목) 2교시 · 4/17(금) 3교시 · 4/21(화) 1교시 · 4/22(수) 3교시 · 4/23(목) 2교시 · 4/24(금) 3교시</td></tr><tr><td>10반</td><td>8차시</td><td>4/13(월) 5교시 · 4/14(화) 7교시 · 4/15(수) 1교시 · 4/16(목) 2교시 · 4/20(월) 5교시 · 4/21(화) 7교시 · 4/22(수) 1교시 · 4/23(목) 2교시</td></tr><tr><td>11반</td><td>8차시</td><td>4/13(월) 4교시 · 4/14(화) 4교시 · 4/16(목) 7교시 · 4/17(금) 4교시 · 4/20(월) 4교시 · 4/21(화) 4교시 · 4/23(목) 7교시 · 4/24(금) 4교시</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:15 KST · 교육청 E10 · 학교 7310207 · 학년 1</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-P04">1학년 공통국어1 · 반별 수업 기회
+가림고등학교 · 1학년 · 2026-04-13 ~ 2026-04-24
+등록된 교시로 계산한 후보입니다. 실제 이수 진도는 교사가 확인해야 합니다.
+• 비교 가능  11/11반
+• 공통 후보  8차시
+• 반별 차이  0차시
+
+[반별 수업 후보]
+1반 · 8차시 · 4/13(월) 3교시 · 4/15(수) 3교시 · 4/16(목) 5교시 · 4/17(금) 1교시 · 4/20(월) 3교시 · 4/22(수) 3교시 · 4/23(목) 5교시 · 4/24(금) 1교시
+2반 · 8차시 · 4/13(월) 4교시 · 4/14(화) 2교시 · 4/15(수) 1교시 · 4/16(목) 3교시 · 4/20(월) 4교시 · 4/21(화) 2교시 · 4/22(수) 1교시 · 4/23(목) 3교시
+3반 · 8차시 · 4/14(화) 1교시 · 4/15(수) 5교시 · 4/16(목) 4교시 · 4/17(금) 4교시 · 4/21(화) 1교시 · 4/22(수) 5교시 · 4/23(목) 4교시 · 4/24(금) 4교시
+4반 · 8차시 · 4/13(월) 6교시 · 4/14(화) 1교시 · 4/15(수) 5교시 · 4/16(목) 3교시 · 4/20(월) 6교시 · 4/21(화) 1교시 · 4/21(화) 6교시 · 4/23(목) 3교시
+5반 · 8차시 · 4/13(월) 2교시 · 4/14(화) 5교시 · 4/15(수) 6교시 · 4/17(금) 1교시 · 4/20(월) 2교시 · 4/21(화) 5교시 · 4/22(수) 6교시 · 4/24(금) 1교시
+6반 · 8차시 · 4/13(월) 4교시 · 4/14(화) 5교시 · 4/16(목) 1교시 · 4/17(금) 2교시 · 4/20(월) 4교시 · 4/21(화) 5교시 · 4/23(목) 1교시 · 4/24(금) 2교시
+7반 · 8차시 · 4/14(화) 2교시 · 4/15(수) 2교시 · 4/16(목) 7교시 · 4/17(금) 1교시 · 4/21(화) 2교시 · 4/22(수) 2교시 · 4/23(목) 7교시 · 4/24(금) 1교시
+8반 · 8차시 · 4/13(월) 2교시 · 4/13(월) 3교시 · 4/14(화) 6교시 · 4/16(목) 5교시 · 4/20(월) 2교시 · 4/21(화) 6교시 · 4/22(수) 4교시 · 4/23(목) 5교시
+9반 · 8차시 · 4/14(화) 1교시 · 4/15(수) 5교시 · 4/16(목) 2교시 · 4/17(금) 3교시 · 4/21(화) 1교시 · 4/22(수) 3교시 · 4/23(목) 2교시 · 4/24(금) 3교시
+10반 · 8차시 · 4/13(월) 5교시 · 4/14(화) 7교시 · 4/15(수) 1교시 · 4/16(목) 2교시 · 4/20(월) 5교시 · 4/21(화) 7교시 · 4/22(수) 1교시 · 4/23(목) 2교시
+11반 · 8차시 · 4/13(월) 4교시 · 4/14(화) 4교시 · 4/16(목) 7교시 · 4/17(금) 4교시 · 4/20(월) 4교시 · 4/21(화) 4교시 · 4/23(목) 7교시 · 4/24(금) 4교시
+
+[수업 조정 제안]
+공통 활동 · 확인된 반을 기준으로 첫 5차시까지 같은 학습 목표를 다룰 수 있습니다.
+여유 교시 · 평가 범위를 늘리기 전에 보충 설명이나 연습 시간을 배정해 보세요.
+
+출처  나이스 공개자료 E10-7310207 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>4 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-P05" data-kind="plan" data-region="대전" class="sheet plan">
+ <div class="casebar"><b><span>P05</span> 반별 진도 조정</b><span class="casepage">다음 교시　/　05 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>대전 대덕고등학교</strong> <span>3학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">기하 · 반별 수업 진도 맞추기</h2>
+  <p class="answer">목표 5차시와 각 반에서 가능한 수업 횟수를 비교합니다.</p>
+  <dl class="counts plan"><div><dt>비교 가능</dt><dd>6/10반</dd></div><div><dt>공통 후보</dt><dd>8차시</dd></div><div><dt>반별 차이</dt><dd>0차시</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>교사가 설정한 학습 목표</h3><button data-copy="data-P05">입력 복사</button></div><p id="data-P05">기하 · 목표 5차시
+이차곡선의 초점과 정의를 연결해 설명한다.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>1반 8차시 · 2반 미확인 · 3반 미확인 · 4반 8차시 · 5반 미확인 · 6반 미확인</p><p class="sub">등록된 교시로 계산한 후보입니다. 실제 이수 진도는 교사가 확인해야 합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>공통으로 진행할 내용과 시간이 더 있는 반의 추가 활동을 나누세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>선택과목별 이동 수업과 학급 단위 수업을 구분해 계획하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS G10-7430030 · 2026-04-13 ~ 2026-04-24 · 학급 10행 · 일정 2행 · 시간표 660행 → 660교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>P05　 /　 06</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=P05" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-P05">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">학급</th><th scope="col">차시</th><th scope="col">공개 교시</th></tr></thead><tbody><tr><td>1반</td><td>8차시</td><td>4/14(화) 7교시 · 4/15(수) 6교시 · 4/16(목) 5교시 · 4/17(금) 2교시 · 4/21(화) 7교시 · 4/22(수) 6교시 · 4/23(목) 5교시 · 4/24(금) 2교시</td></tr><tr><td>2반</td><td>미확인</td><td>수업 후보 없음</td></tr><tr><td>3반</td><td>미확인</td><td>수업 후보 없음</td></tr><tr><td>4반</td><td>8차시</td><td>4/13(월) 1교시 · 4/14(화) 3교시 · 4/15(수) 4교시 · 4/16(목) 2교시 · 4/20(월) 1교시 · 4/21(화) 3교시 · 4/22(수) 4교시 · 4/23(목) 2교시</td></tr><tr><td>5반</td><td>미확인</td><td>수업 후보 없음</td></tr><tr><td>6반</td><td>미확인</td><td>수업 후보 없음</td></tr><tr><td>7반</td><td>8차시</td><td>4/13(월) 3교시 · 4/14(화) 4교시 · 4/15(수) 3교시 · 4/16(목) 1교시 · 4/20(월) 3교시 · 4/21(화) 4교시 · 4/22(수) 3교시 · 4/23(목) 1교시</td></tr><tr><td>8반</td><td>8차시</td><td>4/13(월) 5교시 · 4/14(화) 1교시 · 4/15(수) 2교시 · 4/17(금) 4교시 · 4/20(월) 5교시 · 4/21(화) 1교시 · 4/22(수) 2교시 · 4/24(금) 4교시</td></tr><tr><td>9반</td><td>8차시</td><td>4/13(월) 6교시 · 4/14(화) 3교시 · 4/15(수) 5교시 · 4/16(목) 6교시 · 4/20(월) 6교시 · 4/21(화) 3교시 · 4/22(수) 5교시 · 4/23(목) 6교시</td></tr><tr><td>10반</td><td>8차시</td><td>4/14(화) 6교시 · 4/15(수) 1교시 · 4/16(목) 3교시 · 4/17(금) 1교시 · 4/21(화) 6교시 · 4/22(수) 1교시 · 4/23(목) 3교시 · 4/24(금) 1교시</td></tr></tbody></table></div><div class="quality">4개 반은 해당 과목의 등록 교시가 없어 비교 계산에서 제외했습니다. 0차시로 간주하지 않습니다.</div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">행사명</th><th scope="col">대상</th><th scope="col">현재 학년</th></tr></thead><tbody><tr><td>4/24(금)</td><td>1학기 중간고사(2)</td><td>2학년</td><td>타 학년</td></tr></tbody></table></div>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:17 KST · 교육청 G10 · 학교 7430030 · 학년 3</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-P05">3학년 기하 · 반별 수업 기회
+대덕고등학교 · 3학년 · 2026-04-13 ~ 2026-04-24
+등록된 교시로 계산한 후보입니다. 실제 이수 진도는 교사가 확인해야 합니다.
+• 비교 가능  6/10반
+• 공통 후보  8차시
+• 반별 차이  0차시
+
+[반별 수업 후보]
+1반 · 8차시 · 4/14(화) 7교시 · 4/15(수) 6교시 · 4/16(목) 5교시 · 4/17(금) 2교시 · 4/21(화) 7교시 · 4/22(수) 6교시 · 4/23(목) 5교시 · 4/24(금) 2교시
+2반 · 미확인 · 수업 후보 없음
+3반 · 미확인 · 수업 후보 없음
+4반 · 8차시 · 4/13(월) 1교시 · 4/14(화) 3교시 · 4/15(수) 4교시 · 4/16(목) 2교시 · 4/20(월) 1교시 · 4/21(화) 3교시 · 4/22(수) 4교시 · 4/23(목) 2교시
+5반 · 미확인 · 수업 후보 없음
+6반 · 미확인 · 수업 후보 없음
+7반 · 8차시 · 4/13(월) 3교시 · 4/14(화) 4교시 · 4/15(수) 3교시 · 4/16(목) 1교시 · 4/20(월) 3교시 · 4/21(화) 4교시 · 4/22(수) 3교시 · 4/23(목) 1교시
+8반 · 8차시 · 4/13(월) 5교시 · 4/14(화) 1교시 · 4/15(수) 2교시 · 4/17(금) 4교시 · 4/20(월) 5교시 · 4/21(화) 1교시 · 4/22(수) 2교시 · 4/24(금) 4교시
+9반 · 8차시 · 4/13(월) 6교시 · 4/14(화) 3교시 · 4/15(수) 5교시 · 4/16(목) 6교시 · 4/20(월) 6교시 · 4/21(화) 3교시 · 4/22(수) 5교시 · 4/23(목) 6교시
+10반 · 8차시 · 4/14(화) 6교시 · 4/15(수) 1교시 · 4/16(목) 3교시 · 4/17(금) 1교시 · 4/21(화) 6교시 · 4/22(수) 1교시 · 4/23(목) 3교시 · 4/24(금) 1교시
+
+[수업 조정 제안]
+공통 활동 · 확인된 반을 기준으로 첫 5차시까지 같은 학습 목표를 다룰 수 있습니다.
+여유 교시 · 평가 범위를 늘리기 전에 보충 설명이나 연습 시간을 배정해 보세요.
+
+확인 사항
+4개 반은 해당 과목의 등록 교시가 없어 비교 계산에서 제외했습니다. 0차시로 간주하지 않습니다.
+
+출처  나이스 공개자료 G10-7430030 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>5 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-R01" data-kind="worksheet" data-region="울산" class="sheet worksheet">
+ <div class="casebar"><b><span>R01</span> 학습지 만들기</b><span class="casepage">다음 교시　/　06 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>울산 강동고등학교</strong> <span>1학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">공통국어1 · 설득하는 글 읽기</h2>
+  <p class="answer">4/13(월) 2교시에 활용할 학습지를 준비합니다.</p>
+  <dl class="counts three"><div><dt>교과</dt><dd>공통국어1</dd></div><div><dt>문항</dt><dd>8개</dd></div><div><dt>수업 후보</dt><dd>8교시</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>학습지 설정</h3><button data-copy="data-R01">입력 복사</button></div><p id="data-R01">공통국어1 · 설득하는 글 읽기
+주장의 타당성, 근거의 신뢰성
+복합 응용 · 8문제</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>4/13(월) 2교시 · 4/14(화) 3교시 · 4/16(목) 2교시 · 4/17(금) 1교시 · 4/20(월) 2교시</p><p class="sub">단원과 난이도는 시연을 위해 지정했습니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>실제 수업 진도와 맞는지 보고 문제와 정답·해설을 따로 인쇄하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>첫 문제를 함께 해결하고 마지막 문제의 접근 방법을 친구와 비교하게 합니다.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS H10-7480237 · 2026-04-13 ~ 2026-04-24 · 학급 6행 · 일정 1행 · 시간표 420행 → 420교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>R01　 /　 07</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=R01" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-R01">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">번호</th><th scope="col">난이도</th><th scope="col">문항</th></tr></thead><tbody><tr><td>1</td><td>복합 응용</td><td>‘주장의 타당성’ 다른 단원의 개념 하나와 연결해 생활 속 문제를 해결하고 두 개념의 역할을 쓰세요.</td></tr><tr><td>2</td><td>복합 응용</td><td>‘근거의 신뢰성’ 다른 단원의 개념 하나와 연결해 생활 속 문제를 해결하고 두 개념의 역할을 쓰세요.</td></tr><tr><td>3</td><td>복합 응용</td><td>‘주장의 타당성’ 글과 도표에서 단서를 하나씩 찾는 문제를 만들고 두 단서가 모두 필요한 이유를 쓰세요.</td></tr><tr><td>4</td><td>복합 응용</td><td>‘근거의 신뢰성’ 글과 도표에서 단서를 하나씩 찾는 문제를 만들고 두 단서가 모두 필요한 이유를 쓰세요.</td></tr><tr><td>5</td><td>복합 응용</td><td>‘주장의 타당성’ 앞서 배운 원리와 연결되는 사례를 찾아 공통점과 각각의 역할을 설명하세요.</td></tr><tr><td>6</td><td>복합 응용</td><td>‘근거의 신뢰성’ 앞서 배운 원리와 연결되는 사례를 찾아 공통점과 각각의 역할을 설명하세요.</td></tr><tr><td>7</td><td>복합 응용</td><td>‘주장의 타당성’ 두 조건을 동시에 만족하는 예를 만들고 한 조건을 없애면 무엇이 달라지는지 쓰세요.</td></tr><tr><td>8</td><td>복합 응용</td><td>‘근거의 신뢰성’ 두 조건을 동시에 만족하는 예를 만들고 한 조건을 없애면 무엇이 달라지는지 쓰세요.</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>요청한 문항 수와 해당 교과의 수업 후보 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:17 KST · 교육청 H10 · 학교 7480237 · 학년 1</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-R01">1. ‘주장의 타당성’ 다른 단원의 개념 하나와 연결해 생활 속 문제를 해결하고 두 개념의 역할을 쓰세요.
+2. ‘근거의 신뢰성’ 다른 단원의 개념 하나와 연결해 생활 속 문제를 해결하고 두 개념의 역할을 쓰세요.
+3. ‘주장의 타당성’ 글과 도표에서 단서를 하나씩 찾는 문제를 만들고 두 단서가 모두 필요한 이유를 쓰세요.
+4. ‘근거의 신뢰성’ 글과 도표에서 단서를 하나씩 찾는 문제를 만들고 두 단서가 모두 필요한 이유를 쓰세요.
+5. ‘주장의 타당성’ 앞서 배운 원리와 연결되는 사례를 찾아 공통점과 각각의 역할을 설명하세요.
+6. ‘근거의 신뢰성’ 앞서 배운 원리와 연결되는 사례를 찾아 공통점과 각각의 역할을 설명하세요.
+7. ‘주장의 타당성’ 두 조건을 동시에 만족하는 예를 만들고 한 조건을 없애면 무엇이 달라지는지 쓰세요.
+8. ‘근거의 신뢰성’ 두 조건을 동시에 만족하는 예를 만들고 한 조건을 없애면 무엇이 달라지는지 쓰세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>6 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-R02" data-kind="worksheet" data-region="세종" class="sheet worksheet">
+ <div class="casebar"><b><span>R02</span> 학습지 만들기</b><span class="casepage">다음 교시　/　07 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>세종 고운고등학교</strong> <span>2학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">대수 · 등차수열</h2>
+  <p class="answer">4/13(월) 5교시에 활용할 학습지를 준비합니다.</p>
+  <dl class="counts three"><div><dt>교과</dt><dd>대수</dd></div><div><dt>문항</dt><dd>8개</dd></div><div><dt>수업 후보</dt><dd>8교시</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>학습지 설정</h3><button data-copy="data-R02">입력 복사</button></div><p id="data-R02">대수 · 등차수열
+일반항, 공차, 수열의 합
+혼합 · 8문제</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>4/13(월) 5교시 · 4/15(수) 4교시 · 4/16(목) 5교시 · 4/17(금) 2교시 · 4/20(월) 5교시</p><p class="sub">단원과 난이도는 시연을 위해 지정했습니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>실제 수업 진도와 맞는지 보고 문제와 정답·해설을 따로 인쇄하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>첫 문제를 함께 해결하고 마지막 문제의 접근 방법을 친구와 비교하게 합니다.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS I10-9300178 · 2026-04-13 ~ 2026-04-24 · 학급 9행 · 일정 1행 · 시간표 628행 → 612교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>R02　 /　 08</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=R02" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-R02">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">번호</th><th scope="col">난이도</th><th scope="col">문항</th></tr></thead><tbody><tr><td>1</td><td>기초</td><td>첫째항이 1, 공차가 2인 등차수열의 제5항을 구하세요.</td></tr><tr><td>2</td><td>표준</td><td>등차수열 2, 5, 8, …의 첫 6개 항의 합을 구하세요.</td></tr><tr><td>3</td><td>심화</td><td>등차수열의 제2항은 7, 제7항은 27입니다. 첫째항은?</td></tr><tr><td>4</td><td>복합 응용</td><td>등차수열의 제2항은 9, 제4항은 19입니다. 첫 8개 항의 합은?</td></tr><tr><td>5</td><td>복합 응용</td><td>등차수열의 제2항은 11, 제4항은 23입니다. 첫 9개 항의 합은?</td></tr><tr><td>6</td><td>고난도</td><td>첫째항 6, 공차 7인 등차수열의 첫 k개 항의 합이 375입니다. 자연수 k는?</td></tr><tr><td>7</td><td>최상위</td><td>첫째항이 15이고 공차가 -2인 등차수열에서 첫 k개 항의 합이 가질 수 있는 최댓값은? (k는 자연수)</td></tr><tr><td>8</td><td>경시 수준</td><td>공차가 0이 아닌 등차수열의 첫 k항의 합을 S(k)라 합니다. S(8) = S(20)일 때 S(m) = 0인 자연수 m은?</td></tr></tbody></table></div><div class="quality">학급이 지정되지 않은 강의실 수업 16건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.</div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>요청한 문항 수와 해당 교과의 수업 후보 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:17 KST · 교육청 I10 · 학교 9300178 · 학년 2</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-R02">1. 첫째항이 1, 공차가 2인 등차수열의 제5항을 구하세요.
+2. 등차수열 2, 5, 8, …의 첫 6개 항의 합을 구하세요.
+3. 등차수열의 제2항은 7, 제7항은 27입니다. 첫째항은?
+4. 등차수열의 제2항은 9, 제4항은 19입니다. 첫 8개 항의 합은?
+5. 등차수열의 제2항은 11, 제4항은 23입니다. 첫 9개 항의 합은?
+6. 첫째항 6, 공차 7인 등차수열의 첫 k개 항의 합이 375입니다. 자연수 k는?
+7. 첫째항이 15이고 공차가 -2인 등차수열에서 첫 k개 항의 합이 가질 수 있는 최댓값은? (k는 자연수)
+8. 공차가 0이 아닌 등차수열의 첫 k항의 합을 S(k)라 합니다. S(8) = S(20)일 때 S(m) = 0인 자연수 m은?</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>7 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-R03" data-kind="worksheet" data-region="강원" class="sheet worksheet">
+ <div class="casebar"><b><span>R03</span> 학습지 만들기</b><span class="casepage">다음 교시　/　08 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>강원 가곡고등학교</strong> <span>1학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">통합과학1 · 물질의 규칙성</h2>
+  <p class="answer">4/13(월) 1교시에 활용할 학습지를 준비합니다.</p>
+  <dl class="counts three"><div><dt>교과</dt><dd>통합과학1</dd></div><div><dt>문항</dt><dd>8개</dd></div><div><dt>수업 후보</dt><dd>8교시</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>학습지 설정</h3><button data-copy="data-R03">입력 복사</button></div><p id="data-R03">통합과학1 · 물질의 규칙성
+주기율표, 원소의 성질
+고난도 · 8문제</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>4/13(월) 1교시 · 4/13(월) 2교시 · 4/15(수) 3교시 · 4/17(금) 6교시 · 4/20(월) 1교시</p><p class="sub">단원과 난이도는 시연을 위해 지정했습니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>실제 수업 진도와 맞는지 보고 문제와 정답·해설을 따로 인쇄하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>첫 문제를 함께 해결하고 마지막 문제의 접근 방법을 친구와 비교하게 합니다.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS K10-7801089 · 2026-04-13 ~ 2026-04-24 · 학급 1행 · 일정 1행 · 시간표 72행 → 72교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>R03　 /　 09</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=R03" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-R03">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">번호</th><th scope="col">난이도</th><th scope="col">문항</th></tr></thead><tbody><tr><td>1</td><td>고난도</td><td>‘주기율표’ 결과를 하나 정하고 그 결과에 필요한 조건을 거꾸로 찾아 하나씩 검증하세요.</td></tr><tr><td>2</td><td>고난도</td><td>‘원소의 성질’ 결과를 하나 정하고 그 결과에 필요한 조건을 거꾸로 찾아 하나씩 검증하세요.</td></tr><tr><td>3</td><td>고난도</td><td>‘주기율표’ 같은 결과에 도달할 수 있는 원인을 두 가지 제시하고 어느 쪽인지 확인할 방법을 쓰세요.</td></tr><tr><td>4</td><td>고난도</td><td>‘원소의 성질’ 같은 결과에 도달할 수 있는 원인을 두 가지 제시하고 어느 쪽인지 확인할 방법을 쓰세요.</td></tr><tr><td>5</td><td>고난도</td><td>‘주기율표’ 친구가 결론만 적어 둔 상황을 가정해 빠진 전제와 중간 단계를 역순으로 복원하세요.</td></tr><tr><td>6</td><td>고난도</td><td>‘원소의 성질’ 친구가 결론만 적어 둔 상황을 가정해 빠진 전제와 중간 단계를 역순으로 복원하세요.</td></tr><tr><td>7</td><td>고난도</td><td>‘주기율표’ 잘못된 결과가 나온 예를 만들고 거꾸로 검토해 오류가 처음 생긴 곳을 찾으세요.</td></tr><tr><td>8</td><td>고난도</td><td>‘원소의 성질’ 잘못된 결과가 나온 예를 만들고 거꾸로 검토해 오류가 처음 생긴 곳을 찾으세요.</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>요청한 문항 수와 해당 교과의 수업 후보 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:18 KST · 교육청 K10 · 학교 7801089 · 학년 1</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-R03">1. ‘주기율표’ 결과를 하나 정하고 그 결과에 필요한 조건을 거꾸로 찾아 하나씩 검증하세요.
+2. ‘원소의 성질’ 결과를 하나 정하고 그 결과에 필요한 조건을 거꾸로 찾아 하나씩 검증하세요.
+3. ‘주기율표’ 같은 결과에 도달할 수 있는 원인을 두 가지 제시하고 어느 쪽인지 확인할 방법을 쓰세요.
+4. ‘원소의 성질’ 같은 결과에 도달할 수 있는 원인을 두 가지 제시하고 어느 쪽인지 확인할 방법을 쓰세요.
+5. ‘주기율표’ 친구가 결론만 적어 둔 상황을 가정해 빠진 전제와 중간 단계를 역순으로 복원하세요.
+6. ‘원소의 성질’ 친구가 결론만 적어 둔 상황을 가정해 빠진 전제와 중간 단계를 역순으로 복원하세요.
+7. ‘주기율표’ 잘못된 결과가 나온 예를 만들고 거꾸로 검토해 오류가 처음 생긴 곳을 찾으세요.
+8. ‘원소의 성질’ 잘못된 결과가 나온 예를 만들고 거꾸로 검토해 오류가 처음 생긴 곳을 찾으세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>8 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-R04" data-kind="worksheet" data-region="충북" class="sheet worksheet">
+ <div class="casebar"><b><span>R04</span> 학습지 만들기</b><span class="casepage">다음 교시　/　09 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>충북 괴산고등학교</strong> <span>2학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">경제 · 합리적 선택</h2>
+  <p class="answer">4/13(월) 6교시에 활용할 학습지를 준비합니다.</p>
+  <dl class="counts three"><div><dt>교과</dt><dd>경제</dd></div><div><dt>문항</dt><dd>8개</dd></div><div><dt>수업 후보</dt><dd>8교시</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>학습지 설정</h3><button data-copy="data-R04">입력 복사</button></div><p id="data-R04">경제 · 합리적 선택
+기회비용, 매몰비용
+최상위 · 8문제</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>4/13(월) 6교시 · 4/14(화) 3교시 · 4/16(목) 2교시 · 4/16(목) 7교시 · 4/20(월) 5교시</p><p class="sub">단원과 난이도는 시연을 위해 지정했습니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>실제 수업 진도와 맞는지 보고 문제와 정답·해설을 따로 인쇄하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>첫 문제를 함께 해결하고 마지막 문제의 접근 방법을 친구와 비교하게 합니다.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS M10-8000033 · 2026-04-13 ~ 2026-04-24 · 학급 6행 · 일정 1행 · 시간표 430행 → 420교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>R04　 /　 10</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=R04" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-R04">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">번호</th><th scope="col">난이도</th><th scope="col">문항</th></tr></thead><tbody><tr><td>1</td><td>최상위</td><td>‘기회비용’ 같은 자료를 다르게 해석한 두 주장을 세우고 반례를 통해 더 타당한 쪽을 고르세요.</td></tr><tr><td>2</td><td>최상위</td><td>‘매몰비용’ 같은 자료를 다르게 해석한 두 주장을 세우고 반례를 통해 더 타당한 쪽을 고르세요.</td></tr><tr><td>3</td><td>최상위</td><td>‘기회비용’ 서로 어긋나는 두 가설을 만들고 둘 중 하나만 성립하는 사례로 판별하세요.</td></tr><tr><td>4</td><td>최상위</td><td>‘매몰비용’ 서로 어긋나는 두 가설을 만들고 둘 중 하나만 성립하는 사례로 판별하세요.</td></tr><tr><td>5</td><td>최상위</td><td>‘기회비용’ 처음에는 타당해 보이나 극단적인 조건에서는 틀리는 주장을 만들고 반례를 설명하세요.</td></tr><tr><td>6</td><td>최상위</td><td>‘매몰비용’ 처음에는 타당해 보이나 극단적인 조건에서는 틀리는 주장을 만들고 반례를 설명하세요.</td></tr><tr><td>7</td><td>최상위</td><td>‘기회비용’ 두 해결책의 우열이 바뀌는 조건을 제시하고 양쪽에서 각각의 근거를 비교하세요.</td></tr><tr><td>8</td><td>최상위</td><td>‘매몰비용’ 두 해결책의 우열이 바뀌는 조건을 제시하고 양쪽에서 각각의 근거를 비교하세요.</td></tr></tbody></table></div><div class="quality">학급이 지정되지 않은 강의실 수업 10건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.</div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>요청한 문항 수와 해당 교과의 수업 후보 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:18 KST · 교육청 M10 · 학교 8000033 · 학년 2</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-R04">1. ‘기회비용’ 같은 자료를 다르게 해석한 두 주장을 세우고 반례를 통해 더 타당한 쪽을 고르세요.
+2. ‘매몰비용’ 같은 자료를 다르게 해석한 두 주장을 세우고 반례를 통해 더 타당한 쪽을 고르세요.
+3. ‘기회비용’ 서로 어긋나는 두 가설을 만들고 둘 중 하나만 성립하는 사례로 판별하세요.
+4. ‘매몰비용’ 서로 어긋나는 두 가설을 만들고 둘 중 하나만 성립하는 사례로 판별하세요.
+5. ‘기회비용’ 처음에는 타당해 보이나 극단적인 조건에서는 틀리는 주장을 만들고 반례를 설명하세요.
+6. ‘매몰비용’ 처음에는 타당해 보이나 극단적인 조건에서는 틀리는 주장을 만들고 반례를 설명하세요.
+7. ‘기회비용’ 두 해결책의 우열이 바뀌는 조건을 제시하고 양쪽에서 각각의 근거를 비교하세요.
+8. ‘매몰비용’ 두 해결책의 우열이 바뀌는 조건을 제시하고 양쪽에서 각각의 근거를 비교하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>9 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-R05" data-kind="worksheet" data-region="경북" class="sheet worksheet">
+ <div class="casebar"><b><span>R05</span> 학습지 만들기</b><span class="casepage">다음 교시　/　10 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>경북 가은고등학교</strong> <span>3학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">화법과 작문 · 주장과 반론</h2>
+  <p class="answer">4/13(월) 2교시에 활용할 학습지를 준비합니다.</p>
+  <dl class="counts three"><div><dt>교과</dt><dd>화법과 작문</dd></div><div><dt>문항</dt><dd>8개</dd></div><div><dt>수업 후보</dt><dd>8교시</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>학습지 설정</h3><button data-copy="data-R05">입력 복사</button></div><p id="data-R05">화법과 작문 · 주장과 반론
+청중 분석, 반론의 타당성
+심화 · 8문제</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>4/13(월) 2교시 · 4/14(화) 5교시 · 4/16(목) 1교시 · 4/17(금) 4교시 · 4/20(월) 2교시</p><p class="sub">단원과 난이도는 시연을 위해 지정했습니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>실제 수업 진도와 맞는지 보고 문제와 정답·해설을 따로 인쇄하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>첫 문제를 함께 해결하고 마지막 문제의 접근 방법을 친구와 비교하게 합니다.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS R10-8750075 · 2026-04-13 ~ 2026-04-24 · 학급 1행 · 일정 1행 · 시간표 68행 → 68교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>R05　 /　 11</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=R05" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-R05">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">번호</th><th scope="col">난이도</th><th scope="col">문항</th></tr></thead><tbody><tr><td>1</td><td>심화</td><td>‘청중 분석’ 조건 한 가지가 바뀌면 결과가 어떻게 달라질지 근거를 들어 예측하세요.</td></tr><tr><td>2</td><td>심화</td><td>‘반론의 타당성’ 조건 한 가지가 바뀌면 결과가 어떻게 달라질지 근거를 들어 예측하세요.</td></tr><tr><td>3</td><td>심화</td><td>‘청중 분석’ 틀리기 쉬운 설명을 하나 만들고 반례를 들어 바로잡으세요.</td></tr><tr><td>4</td><td>심화</td><td>‘반론의 타당성’ 틀리기 쉬운 설명을 하나 만들고 반례를 들어 바로잡으세요.</td></tr><tr><td>5</td><td>심화</td><td>‘청중 분석’ 같은 내용을 서로 다른 두 방법으로 설명하고 장단점을 비교하세요.</td></tr><tr><td>6</td><td>심화</td><td>‘반론의 타당성’ 같은 내용을 서로 다른 두 방법으로 설명하고 장단점을 비교하세요.</td></tr><tr><td>7</td><td>심화</td><td>‘청중 분석’ 스스로 탐구 질문을 만들고 답을 확인하기 위한 자료와 절차를 쓰세요.</td></tr><tr><td>8</td><td>심화</td><td>‘반론의 타당성’ 스스로 탐구 질문을 만들고 답을 확인하기 위한 자료와 절차를 쓰세요.</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>요청한 문항 수와 해당 교과의 수업 후보 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:20 KST · 교육청 R10 · 학교 8750075 · 학년 3</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-R05">1. ‘청중 분석’ 조건 한 가지가 바뀌면 결과가 어떻게 달라질지 근거를 들어 예측하세요.
+2. ‘반론의 타당성’ 조건 한 가지가 바뀌면 결과가 어떻게 달라질지 근거를 들어 예측하세요.
+3. ‘청중 분석’ 틀리기 쉬운 설명을 하나 만들고 반례를 들어 바로잡으세요.
+4. ‘반론의 타당성’ 틀리기 쉬운 설명을 하나 만들고 반례를 들어 바로잡으세요.
+5. ‘청중 분석’ 같은 내용을 서로 다른 두 방법으로 설명하고 장단점을 비교하세요.
+6. ‘반론의 타당성’ 같은 내용을 서로 다른 두 방법으로 설명하고 장단점을 비교하세요.
+7. ‘청중 분석’ 스스로 탐구 질문을 만들고 답을 확인하기 위한 자료와 절차를 쓰세요.
+8. ‘반론의 타당성’ 스스로 탐구 질문을 만들고 답을 확인하기 위한 자료와 절차를 쓰세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>10 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-M01" data-kind="memo" data-region="충남" class="sheet memo">
+ <div class="casebar"><b><span>M01</span> 공문 마감 관리</b><span class="casepage">다음 교시　/　11 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>충남 갈산고등학교</strong> <span>3학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">진로 활동 보고서 회수 일정</h2>
+  <p class="answer">4/24(금) 마감이라면 4/22(수)에 안내하고 4/23(목)에 취합할 수 있습니다.</p>
+  <dl class="counts three"><div><dt>대상 판독</dt><dd>확인 필요</dd></div><div><dt>기한 후보</dt><dd>4/24(금)</dd></div><div><dt>마감 전 수업일</dt><dd>9일</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>마감 추출용 입력</h3><button data-copy="data-M01">입력 복사</button></div><p id="data-M01">진로 활동 보고서 제출 마감은 2026년 4월 24일입니다. 담임교사는 미제출 여부를 확인해 주세요.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>해당 반의 마감 전 수업 후보일은 9일입니다.</p><p class="sub">공식 마감은 원문을 따릅니다. 그 전의 학급 수업일만 안내·회수 후보로 사용합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>최종 제출 경로와 정확한 마감 시각을 원문에서 확인하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>회수일 당일 결석 학생의 보완 제출 방법을 미리 정하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS N10-8140032 · 2026-04-13 ~ 2026-04-24 · 학급 3행 · 일정 1행 · 시간표 210행 → 66교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>M01　 /　 12</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=M01" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-M01">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">구분</th><th scope="col">날짜</th><th scope="col">당일 시간표</th></tr></thead><tbody><tr><td>안내</td><td>4/22(수)</td><td>스포츠 생활</td></tr><tr><td>취합</td><td>4/23(목)</td><td>미술 창작 · 진로활동 · 진로활동</td></tr><tr><td>마감</td><td>4/24(금)</td><td>진로활동 · 일본어Ⅱ</td></tr></tbody></table></div><div class="quality">학급이 지정되지 않은 강의실 수업 144건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.</div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>마감 전 안내 및 취합일 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:19 KST · 교육청 N10 · 학교 8140032 · 학년 3</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-M01">공문에서 확인할 일
+갈산고등학교 · 3학년 1반 · 2026-04-13 ~ 2026-04-24
+공식 마감은 원문을 따릅니다. 그 전의 학급 수업일만 안내·회수 후보로 사용합니다.
+• 대상 판독  확인 필요
+• 기한 후보  4/24(금)
+• 마감 전 수업일  9일
+
+[원문 대조]
+원문 1 · 2026년 4월 24일
+
+[학급 안내와 회수 일정]
+마감 후보 · 4/24(금) · 2026-04-24 · 교사 지정
+사전 안내 후보 · 4/22(수) · 학급이 수업하는 날 중 마감 직전 두 번째 날
+취합·누락 확인 후보 · 4/23(목) · 조회 범위에서 마감 전 마지막 학급 수업일
+
+확인 사항
+학급이 지정되지 않은 강의실 수업 144건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.
+
+출처  나이스 공개자료 N10-8140032 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>11 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-M02" data-kind="memo" data-region="전북" class="sheet memo">
+ <div class="casebar"><b><span>M02</span> 공문 마감 관리</b><span class="casepage">다음 교시　/　12 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>전북 고산고등학교</strong> <span>1학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">동아리 활동 계획서 회수 일정</h2>
+  <p class="answer">4/24(금) 마감이라면 4/22(수)에 안내하고 4/23(목)에 취합할 수 있습니다.</p>
+  <dl class="counts three"><div><dt>대상 판독</dt><dd>확인 필요</dd></div><div><dt>기한 후보</dt><dd>4/24(금)</dd></div><div><dt>마감 전 수업일</dt><dd>9일</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>마감 추출용 입력</h3><button data-copy="data-M02">입력 복사</button></div><p id="data-M02">동아리 활동 계획서 제출 마감은 2026년 4월 24일입니다. 담임교사는 미제출 여부를 확인해 주세요.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>해당 반의 마감 전 수업 후보일은 9일입니다.</p><p class="sub">공식 마감은 원문을 따릅니다. 그 전의 학급 수업일만 안내·회수 후보로 사용합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>최종 제출 경로와 정확한 마감 시각을 원문에서 확인하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>회수일 당일 결석 학생의 보완 제출 방법을 미리 정하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS P10-8321168 · 2026-04-13 ~ 2026-04-24 · 학급 3행 · 일정 1행 · 시간표 252행 → 162교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>M02　 /　 13</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=M02" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-M02">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">구분</th><th scope="col">날짜</th><th scope="col">당일 시간표</th></tr></thead><tbody><tr><td>안내</td><td>4/22(수)</td><td>통합과학1 · 공통영어1</td></tr><tr><td>취합</td><td>4/23(목)</td><td>공통수학1 · 통합과학1 · 통합사회1 · 공통국어1</td></tr><tr><td>마감</td><td>4/24(금)</td><td>언어생활 탐구 · 생태-통합기행1 · 생태-통합기행1 · 자율·자치활동 · 동아리활동 · 동아리활동</td></tr></tbody></table></div><div class="quality">학급이 지정되지 않은 강의실 수업 90건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.</div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>마감 전 안내 및 취합일 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:19 KST · 교육청 P10 · 학교 8321168 · 학년 1</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-M02">공문에서 확인할 일
+고산고등학교 · 1학년 1반 · 2026-04-13 ~ 2026-04-24
+공식 마감은 원문을 따릅니다. 그 전의 학급 수업일만 안내·회수 후보로 사용합니다.
+• 대상 판독  확인 필요
+• 기한 후보  4/24(금)
+• 마감 전 수업일  9일
+
+[원문 대조]
+원문 1 · 2026년 4월 24일
+
+[학급 안내와 회수 일정]
+마감 후보 · 4/24(금) · 2026-04-24 · 교사 지정
+사전 안내 후보 · 4/22(수) · 학급이 수업하는 날 중 마감 직전 두 번째 날
+취합·누락 확인 후보 · 4/23(목) · 조회 범위에서 마감 전 마지막 학급 수업일
+
+확인 사항
+학급이 지정되지 않은 강의실 수업 90건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.
+
+출처  나이스 공개자료 P10-8321168 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>12 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-M03" data-kind="memo" data-region="제주" class="sheet memo">
+ <div class="casebar"><b><span>M03</span> 공문 마감 관리</b><span class="casepage">다음 교시　/　13 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>제주 남녕고등학교</strong> <span>2학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">선택과목 희망 조사표 회수 일정</h2>
+  <p class="answer">4/24(금) 마감이라면 4/22(수)에 안내하고 4/23(목)에 취합할 수 있습니다.</p>
+  <dl class="counts three"><div><dt>대상 판독</dt><dd>확인 필요</dd></div><div><dt>기한 후보</dt><dd>4/24(금)</dd></div><div><dt>마감 전 수업일</dt><dd>9일</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>마감 추출용 입력</h3><button data-copy="data-M03">입력 복사</button></div><p id="data-M03">선택과목 희망 조사표 제출 마감은 2026년 4월 24일입니다. 담임교사는 미제출 여부를 확인해 주세요.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>해당 반의 마감 전 수업 후보일은 9일입니다.</p><p class="sub">공식 마감은 원문을 따릅니다. 그 전의 학급 수업일만 안내·회수 후보로 사용합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>최종 제출 경로와 정확한 마감 시각을 원문에서 확인하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>회수일 당일 결석 학생의 보완 제출 방법을 미리 정하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS T10-9290076 · 2026-04-13 ~ 2026-04-24 · 학급 13행 · 일정 2행 · 시간표 956행 → 908교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>M03　 /　 14</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=M03" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-M03">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">구분</th><th scope="col">날짜</th><th scope="col">당일 시간표</th></tr></thead><tbody><tr><td>안내</td><td>4/22(수)</td><td>지구과학 · 일본어 · 대수 · 물리학 · 문학 · 생명과학 · 화학</td></tr><tr><td>취합</td><td>4/23(목)</td><td>영어Ⅰ · 화학 · 대수 · 문학 · 지구과학 · 음악 연주와 창작</td></tr><tr><td>마감</td><td>4/24(금)</td><td>영어Ⅰ · 대수 · 생명과학 · 문학 · 일본어 · 동아리활동</td></tr></tbody></table></div><div class="quality">학급이 지정되지 않은 강의실 수업 48건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.</div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">행사명</th><th scope="col">대상</th><th scope="col">현재 학년</th></tr></thead><tbody><tr><td>4/18(토)</td><td>학부모 진로진학 아카데미</td><td>1학년</td><td>타 학년</td></tr></tbody></table></div>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>마감 전 안내 및 취합일 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:21 KST · 교육청 T10 · 학교 9290076 · 학년 2</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-M03">공문에서 확인할 일
+남녕고등학교 · 2학년 1반 · 2026-04-13 ~ 2026-04-24
+공식 마감은 원문을 따릅니다. 그 전의 학급 수업일만 안내·회수 후보로 사용합니다.
+• 대상 판독  확인 필요
+• 기한 후보  4/24(금)
+• 마감 전 수업일  9일
+
+[원문 대조]
+원문 1 · 2026년 4월 24일
+
+[학급 안내와 회수 일정]
+마감 후보 · 4/24(금) · 2026-04-24 · 교사 지정
+사전 안내 후보 · 4/22(수) · 학급이 수업하는 날 중 마감 직전 두 번째 날
+취합·누락 확인 후보 · 4/23(목) · 조회 범위에서 마감 전 마지막 학급 수업일
+
+확인 사항
+학급이 지정되지 않은 강의실 수업 48건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.
+
+출처  나이스 공개자료 T10-9290076 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>13 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-M04" data-kind="memo" data-region="서울" class="sheet memo">
+ <div class="casebar"><b><span>M04</span> 공문 마감 관리</b><span class="casepage">다음 교시　/　14 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>서울 선린인터넷고등학교</strong> <span>3학년 7반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">산학 협력 프로그램 신청서 회수 일정</h2>
+  <p class="answer">4/24(금) 마감이라면 4/21(화)에 안내하고 4/22(수)에 취합할 수 있습니다.</p>
+  <dl class="counts three"><div><dt>대상 판독</dt><dd>확인 필요</dd></div><div><dt>기한 후보</dt><dd>4/24(금)</dd></div><div><dt>마감 전 수업일</dt><dd>8일</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>마감 추출용 입력</h3><button data-copy="data-M04">입력 복사</button></div><p id="data-M04">산학 협력 프로그램 신청서 제출 마감은 2026년 4월 24일입니다. 담임교사는 미제출 여부를 확인해 주세요.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>해당 반의 마감 전 수업 후보일은 8일입니다.</p><p class="sub">공식 마감은 원문을 따릅니다. 그 전의 학급 수업일만 안내·회수 후보로 사용합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>최종 제출 경로와 정확한 마감 시각을 원문에서 확인하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>회수일 당일 결석 학생의 보완 제출 방법을 미리 정하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS B10-7010536 · 2026-04-13 ~ 2026-04-24 · 학급 10행 · 일정 1행 · 시간표 550행 → 550교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>M04　 /　 15</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=M04" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-M04">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">구분</th><th scope="col">날짜</th><th scope="col">당일 시간표</th></tr></thead><tbody><tr><td>안내</td><td>4/21(화)</td><td>성공적인 직업생활 · 확률과 통계 · * 빅데이터 수집 · * 빅데이터 수집 · * 사무행정 회계처리 · * 사무행정 회계처리 · 마케팅과 광고</td></tr><tr><td>취합</td><td>4/22(수)</td><td>기업과 경영 · 독서 · * 사무행정 회계처리 · 진로 영어 · 독서 · 성공적인 직업생활 · 동아리활동</td></tr><tr><td>마감</td><td>4/24(금)</td><td>중간고사 · 중간고사</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>마감 전 안내 및 취합일 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:22 KST · 교육청 B10 · 학교 7010536 · 학년 3</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-M04">공문에서 확인할 일
+선린인터넷고등학교 · 3학년 7반 · 2026-04-13 ~ 2026-04-24
+공식 마감은 원문을 따릅니다. 그 전의 학급 수업일만 안내·회수 후보로 사용합니다.
+• 대상 판독  확인 필요
+• 기한 후보  4/24(금)
+• 마감 전 수업일  8일
+
+[원문 대조]
+원문 1 · 2026년 4월 24일
+
+[학급 안내와 회수 일정]
+마감 후보 · 4/24(금) · 2026-04-24 · 교사 지정
+당일 유의 · 확인 · 주말 또는 학급 시간표 미확인일입니다. 공식 마감일과 실제 제출 경로를 따로 확인하세요.
+사전 안내 후보 · 4/21(화) · 학급이 수업하는 날 중 마감 직전 두 번째 날
+취합·누락 확인 후보 · 4/22(수) · 조회 범위에서 마감 전 마지막 학급 수업일
+
+출처  나이스 공개자료 B10-7010536 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>14 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-M05" data-kind="memo" data-region="부산" class="sheet memo">
+ <div class="casebar"><b><span>M05</span> 공문 마감 관리</b><span class="casepage">다음 교시　/　15 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>부산 가야고등학교</strong> <span>1학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">독서 모임 참가 신청서 회수 일정</h2>
+  <p class="answer">4/24(금) 마감이라면 4/22(수)에 안내하고 4/23(목)에 취합할 수 있습니다.</p>
+  <dl class="counts three"><div><dt>대상 판독</dt><dd>확인 필요</dd></div><div><dt>기한 후보</dt><dd>4/24(금)</dd></div><div><dt>마감 전 수업일</dt><dd>9일</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>마감 추출용 입력</h3><button data-copy="data-M05">입력 복사</button></div><p id="data-M05">독서 모임 참가 신청서 제출 마감은 2026년 4월 24일입니다. 담임교사는 미제출 여부를 확인해 주세요.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>해당 반의 마감 전 수업 후보일은 9일입니다.</p><p class="sub">공식 마감은 원문을 따릅니다. 그 전의 학급 수업일만 안내·회수 후보로 사용합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>최종 제출 경로와 정확한 마감 시각을 원문에서 확인하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>회수일 당일 결석 학생의 보완 제출 방법을 미리 정하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS C10-7150119 · 2026-04-13 ~ 2026-04-24 · 학급 8행 · 일정 1행 · 시간표 413행 → 413교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>M05　 /　 16</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=M05" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-M05">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">구분</th><th scope="col">날짜</th><th scope="col">당일 시간표</th></tr></thead><tbody><tr><td>안내</td><td>4/22(수)</td><td>공통수학1 · 진로·직업 탐구 · 통합사회1 · 통합과학1</td></tr><tr><td>취합</td><td>4/23(목)</td><td>통합과학1 · 공통영어1 · 한국사1 · 공통수학1</td></tr><tr><td>마감</td><td>4/24(금)</td><td>정보 · 공통영어1 · 공통국어1 · 한국사1</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>마감 전 안내 및 취합일 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:22 KST · 교육청 C10 · 학교 7150119 · 학년 1</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-M05">공문에서 확인할 일
+가야고등학교 · 1학년 1반 · 2026-04-13 ~ 2026-04-24
+공식 마감은 원문을 따릅니다. 그 전의 학급 수업일만 안내·회수 후보로 사용합니다.
+• 대상 판독  확인 필요
+• 기한 후보  4/24(금)
+• 마감 전 수업일  9일
+
+[원문 대조]
+원문 1 · 2026년 4월 24일
+
+[학급 안내와 회수 일정]
+마감 후보 · 4/24(금) · 2026-04-24 · 교사 지정
+사전 안내 후보 · 4/22(수) · 학급이 수업하는 날 중 마감 직전 두 번째 날
+취합·누락 확인 후보 · 4/23(목) · 조회 범위에서 마감 전 마지막 학급 수업일
+
+출처  나이스 공개자료 C10-7150119 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>15 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-N01" data-kind="notice" data-region="경기" class="sheet notice">
+ <div class="casebar"><b><span>N01</span> 가정통신문 교차검사</b><span class="casepage">다음 교시　/　16 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>경기 가온고등학교</strong> <span>3학년 디지털미디어과 주간 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">진로 특강 일정 대조</h2>
+  <p class="answer">수업을 계획한 날의 공개 일정과 해당 교시 시간표를 함께 확인합니다.</p>
+  <dl class="counts three"><div><dt>표기된 날짜</dt><dd>1건</dd></div><div><dt>달력 오류</dt><dd>0건</dd></div><div><dt>원문 확인</dt><dd>1건</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>검사에 쓴 문장</h3><button data-copy="data-N01">입력 복사</button></div><p id="data-N01">3학년은 2026년 4월 21일 3교시에 진로 특강을 진행합니다.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>1. 2026년 4월 21일 · 일정 → 원문 확인</p><p class="sub">일정이 보이지 않아도 오류로 단정하지 않습니다. 기간 표기는 시작일과 종료일을 점검합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>겹치는 일정의 대상과 시간을 확인한 뒤 배포 문구를 결정하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>정기시험, 수업 교환, 학년별 행사에 따른 변경을 학교 최종 공지와 대조하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS J10-7530907 · 2026-04-13 ~ 2026-04-24 · 학급 10행 · 일정 5행 · 시간표 590행 → 590교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>N01　 /　 17</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=N01" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-N01">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">날짜와 역할</th><th scope="col">판정</th><th scope="col">대조한 자료</th></tr></thead><tbody><tr><td>1. 2026년 4월 21일 · 일정</td><td>원문 확인</td><td>일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.
+당일 자료 · 1학기 1차 정기시험(1·2·3학년, NEIS)
+3교시 · 실용 경제(NEIS)</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">행사명</th><th scope="col">대상</th><th scope="col">현재 학년</th></tr></thead><tbody><tr><td>4/21(화)</td><td>1학기 1차 정기시험</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>4/22(수)</td><td>1학기 1차 정기시험</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>4/23(목)</td><td>1학기 1차 정기시험</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>4/24(금)</td><td>1학기 1차 정기시험</td><td>1·2·3학년</td><td>해당</td></tr></tbody></table></div>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:18 KST · 교육청 J10 · 학교 7530907 · 학년 3</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-N01">발송 전 날짜·학년 대조
+가온고등학교 · 3학년 디지털미디어과 주간 1반 · 2026-04-13 ~ 2026-04-24
+일정이 보이지 않아도 오류로 단정하지 않습니다. 기간 표기는 시작일과 종료일을 점검합니다.
+• 표기된 날짜  1건
+• 달력 오류  0건
+• 원문 확인  1건
+
+[날짜별 대조 결과]
+1. 2026년 4월 21일 · 일정 · 원문 확인 · 일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.
+당일 자료 · 1학기 1차 정기시험(1·2·3학년, NEIS)
+3교시 · 실용 경제(NEIS)
+
+출처  나이스 공개자료 J10-7530907 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>16 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-N02" data-kind="notice" data-region="대구" class="sheet notice">
+ <div class="casebar"><b><span>N02</span> 가정통신문 교차검사</b><span class="casepage">다음 교시　/　17 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>대구 강북고등학교</strong> <span>2학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">학급 토론 일정 대조</h2>
+  <p class="answer">수업을 계획한 날의 공개 일정과 해당 교시 시간표를 함께 확인합니다.</p>
+  <dl class="counts three"><div><dt>표기된 날짜</dt><dd>1건</dd></div><div><dt>달력 오류</dt><dd>0건</dd></div><div><dt>원문 확인</dt><dd>1건</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>검사에 쓴 문장</h3><button data-copy="data-N02">입력 복사</button></div><p id="data-N02">2학년은 2026년 4월 22일 3교시에 학급 토론을 진행합니다.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>1. 2026년 4월 22일 · 일정 → 원문 확인</p><p class="sub">일정이 보이지 않아도 오류로 단정하지 않습니다. 기간 표기는 시작일과 종료일을 점검합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>겹치는 일정의 대상과 시간을 확인한 뒤 배포 문구를 결정하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>정기시험, 수업 교환, 학년별 행사에 따른 변경을 학교 최종 공지와 대조하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS D10-7240068 · 2026-04-13 ~ 2026-04-24 · 학급 10행 · 일정 3행 · 시간표 720행 → 480교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>N02　 /　 18</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=N02" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-N02">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">날짜와 역할</th><th scope="col">판정</th><th scope="col">대조한 자료</th></tr></thead><tbody><tr><td>1. 2026년 4월 22일 · 일정</td><td>원문 확인</td><td>일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.
+당일 자료 · 금요일 수업(1·2·3학년, NEIS)
+3교시 · 영어Ⅰ(NEIS)</td></tr></tbody></table></div><div class="quality">학급이 지정되지 않은 강의실 수업 240건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.</div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">행사명</th><th scope="col">대상</th><th scope="col">현재 학년</th></tr></thead><tbody><tr><td>4/22(수)</td><td>금요일 수업</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>4/24(금)</td><td>수요일 수업</td><td>1·2·3학년</td><td>해당</td></tr></tbody></table></div>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:22 KST · 교육청 D10 · 학교 7240068 · 학년 2</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-N02">발송 전 날짜·학년 대조
+강북고등학교 · 2학년 1반 · 2026-04-13 ~ 2026-04-24
+일정이 보이지 않아도 오류로 단정하지 않습니다. 기간 표기는 시작일과 종료일을 점검합니다.
+• 표기된 날짜  1건
+• 달력 오류  0건
+• 원문 확인  1건
+
+[날짜별 대조 결과]
+1. 2026년 4월 22일 · 일정 · 원문 확인 · 일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.
+당일 자료 · 금요일 수업(1·2·3학년, NEIS)
+3교시 · 영어Ⅰ(NEIS)
+
+확인 사항
+학급이 지정되지 않은 강의실 수업 240건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.
+
+출처  나이스 공개자료 D10-7240068 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>17 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-N03" data-kind="notice" data-region="대전" class="sheet notice">
+ <div class="casebar"><b><span>N03</span> 가정통신문 교차검사</b><span class="casepage">다음 교시　/　18 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>대전 대전고등학교</strong> <span>2학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">수학 모둠 활동 일정 대조</h2>
+  <p class="answer">수업을 계획한 날의 공개 일정과 해당 교시 시간표를 함께 확인합니다.</p>
+  <dl class="counts three"><div><dt>표기된 날짜</dt><dd>1건</dd></div><div><dt>달력 오류</dt><dd>0건</dd></div><div><dt>원문 확인</dt><dd>1건</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>검사에 쓴 문장</h3><button data-copy="data-N03">입력 복사</button></div><p id="data-N03">2학년은 2026년 4월 24일 3교시에 수학 모둠 활동을 진행합니다.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>1. 2026년 4월 24일 · 일정 → 원문 확인</p><p class="sub">일정이 보이지 않아도 오류로 단정하지 않습니다. 기간 표기는 시작일과 종료일을 점검합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>겹치는 일정의 대상과 시간을 확인한 뒤 배포 문구를 결정하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>정기시험, 수업 교환, 학년별 행사에 따른 변경을 학교 최종 공지와 대조하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS G10-7430031 · 2026-04-13 ~ 2026-04-24 · 학급 12행 · 일정 2행 · 시간표 768행 → 768교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>N03　 /　 19</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=N03" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-N03">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">날짜와 역할</th><th scope="col">판정</th><th scope="col">대조한 자료</th></tr></thead><tbody><tr><td>1. 2026년 4월 24일 · 일정</td><td>원문 확인</td><td>일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.
+당일 자료 · 중간고사(1·2·3학년, NEIS)
+3교시 · 중간고사(NEIS) · 중간고사</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">행사명</th><th scope="col">대상</th><th scope="col">현재 학년</th></tr></thead><tbody><tr><td>4/24(금)</td><td>중간고사</td><td>1·2·3학년</td><td>해당</td></tr></tbody></table></div>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:25 KST · 교육청 G10 · 학교 7430031 · 학년 2</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-N03">발송 전 날짜·학년 대조
+대전고등학교 · 2학년 1반 · 2026-04-13 ~ 2026-04-24
+일정이 보이지 않아도 오류로 단정하지 않습니다. 기간 표기는 시작일과 종료일을 점검합니다.
+• 표기된 날짜  1건
+• 달력 오류  0건
+• 원문 확인  1건
+
+[날짜별 대조 결과]
+1. 2026년 4월 24일 · 일정 · 원문 확인 · 일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.
+당일 자료 · 중간고사(1·2·3학년, NEIS)
+3교시 · 중간고사(NEIS) · 중간고사
+
+출처  나이스 공개자료 G10-7430031 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>18 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-N04" data-kind="notice" data-region="울산" class="sheet notice">
+ <div class="casebar"><b><span>N04</span> 가정통신문 교차검사</b><span class="casepage">다음 교시　/　19 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>울산 남목고등학교</strong> <span>3학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">독서 발표 일정 대조</h2>
+  <p class="answer">수업을 계획한 날의 공개 일정과 해당 교시 시간표를 함께 확인합니다.</p>
+  <dl class="counts three"><div><dt>표기된 날짜</dt><dd>1건</dd></div><div><dt>달력 오류</dt><dd>0건</dd></div><div><dt>원문 확인</dt><dd>1건</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>검사에 쓴 문장</h3><button data-copy="data-N04">입력 복사</button></div><p id="data-N04">3학년은 2026년 4월 23일 3교시에 독서 발표를 진행합니다.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>1. 2026년 4월 23일 · 일정 → 원문 확인</p><p class="sub">일정이 보이지 않아도 오류로 단정하지 않습니다. 기간 표기는 시작일과 종료일을 점검합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>겹치는 일정의 대상과 시간을 확인한 뒤 배포 문구를 결정하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>정기시험, 수업 교환, 학년별 행사에 따른 변경을 학교 최종 공지와 대조하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS H10-7480124 · 2026-04-13 ~ 2026-04-24 · 학급 8행 · 일정 3행 · 시간표 472행 → 64교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>N04　 /　 20</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=N04" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-N04">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">날짜와 역할</th><th scope="col">판정</th><th scope="col">대조한 자료</th></tr></thead><tbody><tr><td>1. 2026년 4월 23일 · 일정</td><td>원문 확인</td><td>일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.
+당일 자료 · 1차 정기시험(1·2·3학년, NEIS)
+3교시 시간표 미확인</td></tr></tbody></table></div><div class="quality">학급이 지정되지 않은 강의실 수업 408건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.</div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">행사명</th><th scope="col">대상</th><th scope="col">현재 학년</th></tr></thead><tbody><tr><td>4/23(목)</td><td>1차 정기시험</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>4/24(금)</td><td>1차 정기시험</td><td>1·2·3학년</td><td>해당</td></tr></tbody></table></div>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:25 KST · 교육청 H10 · 학교 7480124 · 학년 3</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-N04">발송 전 날짜·학년 대조
+남목고등학교 · 3학년 1반 · 2026-04-13 ~ 2026-04-24
+일정이 보이지 않아도 오류로 단정하지 않습니다. 기간 표기는 시작일과 종료일을 점검합니다.
+• 표기된 날짜  1건
+• 달력 오류  0건
+• 원문 확인  1건
+
+[날짜별 대조 결과]
+1. 2026년 4월 23일 · 일정 · 원문 확인 · 일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.
+당일 자료 · 1차 정기시험(1·2·3학년, NEIS)
+3교시 시간표 미확인
+
+확인 사항
+학급이 지정되지 않은 강의실 수업 408건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.
+
+출처  나이스 공개자료 H10-7480124 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>19 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-N05" data-kind="notice" data-region="전남" class="sheet notice">
+ <div class="casebar"><b><span>N05</span> 가정통신문 교차검사</b><span class="casepage">다음 교시　/　20 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>전남 강진고등학교</strong> <span>2학년 1반</span> <time>2026.10.19 – 10.30</time></div>
+  <h2 tabindex="-1">진학 설명회 일정 대조</h2>
+  <p class="answer">수업을 계획한 날의 공개 일정과 해당 교시 시간표를 함께 확인합니다.</p>
+  <dl class="counts three"><div><dt>표기된 날짜</dt><dd>1건</dd></div><div><dt>달력 오류</dt><dd>0건</dd></div><div><dt>원문 확인</dt><dd>1건</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>검사에 쓴 문장</h3><button data-copy="data-N05">입력 복사</button></div><p id="data-N05">2학년은 2026년 10월 20일 3교시에 진학 설명회를 진행합니다.</p></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>1. 2026년 10월 20일 · 일정 → 원문 확인</p><p class="sub">일정이 보이지 않아도 오류로 단정하지 않습니다. 기간 표기는 시작일과 종료일을 점검합니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>겹치는 일정의 대상과 시간을 확인한 뒤 배포 문구를 결정하세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>정기시험, 수업 교환, 학년별 행사에 따른 변경을 학교 최종 공지와 대조하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS Q10-7140181 · 2026-10-19 ~ 2026-10-30 · 학급 6행 · 일정 8행 · 시간표 408행 → 408교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>N05　 /　 21</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=N05" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-N05">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">날짜와 역할</th><th scope="col">판정</th><th scope="col">대조한 자료</th></tr></thead><tbody><tr><td>1. 2026년 10월 20일 · 일정</td><td>원문 확인</td><td>일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.
+당일 자료 · 전국연합학력평가(1·2·3학년, NEIS)
+3교시 · 독서와 작문(NEIS)</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">행사명</th><th scope="col">대상</th><th scope="col">현재 학년</th></tr></thead><tbody><tr><td>10/20(화)</td><td>전국연합학력평가</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/21(수)</td><td>수학여행</td><td>1학년</td><td>타 학년</td></tr><tr><td>10/21(수)</td><td>야영수련활동</td><td>2학년</td><td>해당</td></tr><tr><td>10/22(목)</td><td>수학여행</td><td>1학년</td><td>타 학년</td></tr><tr><td>10/22(목)</td><td>야영수련활동</td><td>2학년</td><td>해당</td></tr><tr><td>10/23(금)</td><td>수학여행</td><td>1학년</td><td>타 학년</td></tr><tr><td>10/23(금)</td><td>야영수련활동</td><td>2학년</td><td>해당</td></tr></tbody></table></div>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:43 KST · 교육청 Q10 · 학교 7140181 · 학년 2</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-N05">발송 전 날짜·학년 대조
+강진고등학교 · 2학년 1반 · 2026-10-19 ~ 2026-10-30
+일정이 보이지 않아도 오류로 단정하지 않습니다. 기간 표기는 시작일과 종료일을 점검합니다.
+• 표기된 날짜  1건
+• 달력 오류  0건
+• 원문 확인  1건
+
+[날짜별 대조 결과]
+1. 2026년 10월 20일 · 일정 · 원문 확인 · 일치하는 공개 일정이 확인되지 않습니다. 미등록·별칭일 수 있습니다.
+당일 자료 · 전국연합학력평가(1·2·3학년, NEIS)
+3교시 · 독서와 작문(NEIS)
+
+출처  나이스 공개자료 Q10-7140181 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>20 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-W01" data-kind="week" data-region="경남" class="sheet week">
+ <div class="casebar"><b><span>W01</span> 학부모 주간 안내장</b><span class="casepage">다음 교시　/　21 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>경남 간디고등학교</strong> <span>1학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">과학 탐구 주간 안내</h2>
+  <p class="answer">담임 메모와 이번 주 학급별 수업·행사를 안내문 한 장으로 정리합니다.</p>
+  <dl class="counts three"><div><dt>안내 기간</dt><dd>4/13~4/19</dd></div><div><dt>수업 확인일</dt><dd>5일</dd></div><div><dt>행사 후보</dt><dd>1건</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>안내문 범위</h3><button data-copy="data-W01">입력 복사</button></div><p id="data-W01">1학년 1반 · 4/13(월) 시작
+과학 탐구 준비물을 확인해 주세요.</p><div class="days"><div><b>4/13(월)</b><span>시간표 수록</span></div><div><b>4/14(화)</b><span>시간표 수록</span></div><div><b>4/15(수)</b><span>시간표 수록</span></div><div><b>4/16(목)</b><span>세월호 추모일</span></div><div><b>4/17(금)</b><span>시간표 수록</span></div></div></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>4/13(월) · 1 공통수학1 · 2 한국사1 · 3 통합과학1 · 4 통합과학1 · 5 자율·자치활동 · 6 공통영어1 · 7 공통영어1</p><p class="sub">대상 학년이 확인된 행사와 수업 후보만 표시합니다. 하교 시각과 준비물은 추정하지 않습니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>다른 학년 행사와 수강생만 참여하는 활동을 구분해 주세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>요일별 근거를 펼쳐 수업이 비어 있는 날의 일정을 보완하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS S10-9010438 · 2026-04-13 ~ 2026-04-24 · 학급 2행 · 일정 5행 · 시간표 146행 → 134교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>W01　 /　 22</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=W01" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-W01">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">상태</th><th scope="col">학급 안내 근거</th></tr></thead><tbody><tr><td>4/13(월)</td><td></td><td>1 공통수학1 · 2 한국사1 · 3 통합과학1 · 4 통합과학1 · 5 자율·자치활동 · 6 공통영어1 · 7 공통영어1</td></tr><tr><td>4/14(화)</td><td></td><td>1 공통국어1 · 2 공통국어1 · 3 체육1 · 4 체육1 · 5 통합사회1 · 6 통합사회1 · 7 공통영어1</td></tr><tr><td>4/15(수)</td><td></td><td>1 음악 · 2 음악 · 3 공통국어1 · 4 통합과학1 · 5 공통수학1 · 6 공통수학1 · 7 동아리활동</td></tr><tr><td>4/16(목)</td><td></td><td>세월호 추모일 / 1 통합사회1 · 2 음악 · 3 삶과 철학1 · 4 삶과 철학1 · 5 동아리활동</td></tr><tr><td>4/17(금)</td><td></td><td>1 한국사1 · 2 한국사1 · 3 이동학습1 · 4 자율·자치활동 · 5 이동학습1 · 6 이동학습1 · 7 이동학습1</td></tr><tr><td>4/18(토)</td><td>4교시 보류</td><td>토요휴업일</td></tr></tbody></table></div><div class="quality">학급이 지정되지 않은 강의실 수업 4건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.</div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">행사명</th><th scope="col">대상</th><th scope="col">현재 학년</th></tr></thead><tbody><tr><td>4/16(목)</td><td>세월호 추모일</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>4/20(월)</td><td>1차 정기시험</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>4/21(화)</td><td>1차 정기시험</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>4/21(화)</td><td>심폐소생술교육</td><td>1·2·3학년</td><td>해당</td></tr></tbody></table></div>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:21 KST · 교육청 S10 · 학교 9010438 · 학년 1</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-W01">1반 · 가정에 전할 한 주
+간디고등학교 · 1학년 1반 · 2026-04-13 ~ 2026-04-24
+대상 학년이 확인된 행사와 수업 후보만 표시합니다. 하교 시각과 준비물은 추정하지 않습니다.
+• 안내 기간  4/13~4/19
+• 수업 확인일  5일
+• 행사 후보  1건
+
+[요일별 근거]
+4/13(월) · 1 공통수학1 · 2 한국사1 · 3 통합과학1 · 4 통합과학1 · 5 자율·자치활동 · 6 공통영어1 · 7 공통영어1
+4/14(화) · 1 공통국어1 · 2 공통국어1 · 3 체육1 · 4 체육1 · 5 통합사회1 · 6 통합사회1 · 7 공통영어1
+4/15(수) · 1 음악 · 2 음악 · 3 공통국어1 · 4 통합과학1 · 5 공통수학1 · 6 공통수학1 · 7 동아리활동
+4/16(목) · 세월호 추모일 / 1 통합사회1 · 2 음악 · 3 삶과 철학1 · 4 삶과 철학1 · 5 동아리활동
+4/17(금) · 1 한국사1 · 2 한국사1 · 3 이동학습1 · 4 자율·자치활동 · 5 이동학습1 · 6 이동학습1 · 7 이동학습1
+4/18(토) · 4교시 보류 · 토요휴업일
+
+[가정 배포용 초안]
+[1학년 1반] 4/13(월) ~ 4/19(일)
+
+안녕하세요. 이번 주 학급 일정과 확인하실 내용을 안내드립니다.
+
+확인된 일정과 교시
+4/13(월)  1 공통수학1 · 2 한국사1 · 3 통합과학1 · 4 통합과학1 · 5 자율·자치활동 · 6 공통영어1 · 7 공통영어1
+4/14(화)  1 공통국어1 · 2 공통국어1 · 3 체육1 · 4 체육1 · 5 통합사회1 · 6 통합사회1 · 7 공통영어1
+4/15(수)  1 음악 · 2 음악 · 3 공통국어1 · 4 통합과학1 · 5 공통수학1 · 6 공통수학1 · 7 동아리활동
+4/16(목)  세월호 추모일 / 1 통합사회1 · 2 음악 · 3 삶과 철학1 · 4 삶과 철학1 · 5 동아리활동
+4/17(금)  1 한국사1 · 2 한국사1 · 3 이동학습1 · 4 자율·자치활동 · 5 이동학습1 · 6 이동학습1 · 7 이동학습1
+4/18(토)  토요휴업일
+
+담임 전달 사항
+과학 탐구 준비물을 확인해 주세요.
+
+일정이 바뀌면 학교의 최종 안내를 확인해 주세요.
+
+확인 사항
+학급이 지정되지 않은 강의실 수업 4건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.
+
+출처  나이스 공개자료 S10-9010438 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre><div class="copyhead"><h4>앱에서 작성한 주간 안내 초안</h4><button data-copy="letter-W01">초안 복사</button></div><pre id="letter-W01">[1학년 1반] 4/13(월) ~ 4/19(일)
+
+안녕하세요. 이번 주 학급 일정과 확인하실 내용을 안내드립니다.
+
+확인된 일정과 교시
+4/13(월)  1 공통수학1 · 2 한국사1 · 3 통합과학1 · 4 통합과학1 · 5 자율·자치활동 · 6 공통영어1 · 7 공통영어1
+4/14(화)  1 공통국어1 · 2 공통국어1 · 3 체육1 · 4 체육1 · 5 통합사회1 · 6 통합사회1 · 7 공통영어1
+4/15(수)  1 음악 · 2 음악 · 3 공통국어1 · 4 통합과학1 · 5 공통수학1 · 6 공통수학1 · 7 동아리활동
+4/16(목)  세월호 추모일 / 1 통합사회1 · 2 음악 · 3 삶과 철학1 · 4 삶과 철학1 · 5 동아리활동
+4/17(금)  1 한국사1 · 2 한국사1 · 3 이동학습1 · 4 자율·자치활동 · 5 이동학습1 · 6 이동학습1 · 7 이동학습1
+4/18(토)  토요휴업일
+
+담임 전달 사항
+과학 탐구 준비물을 확인해 주세요.
+
+일정이 바뀌면 학교의 최종 안내를 확인해 주세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>21 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-W02" data-kind="week" data-region="인천" class="sheet week">
+ <div class="casebar"><b><span>W02</span> 학부모 주간 안내장</b><span class="casepage">다음 교시　/　22 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>인천 가정고등학교</strong> <span>3학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">영어 독해 주간 안내</h2>
+  <p class="answer">담임 메모와 이번 주 학급별 수업·행사를 안내문 한 장으로 정리합니다.</p>
+  <dl class="counts three"><div><dt>안내 기간</dt><dd>4/13~4/19</dd></div><div><dt>수업 확인일</dt><dd>5일</dd></div><div><dt>행사 후보</dt><dd>0건</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>안내문 범위</h3><button data-copy="data-W02">입력 복사</button></div><p id="data-W02">3학년 1반 · 4/13(월) 시작
+영어 독해 준비물을 확인해 주세요.</p><div class="days"><div><b>4/13(월)</b><span>시간표 수록</span></div><div><b>4/14(화)</b><span>시간표 수록</span></div><div><b>4/15(수)</b><span>시간표 수록</span></div><div><b>4/16(목)</b><span>시간표 수록</span></div><div><b>4/17(금)</b><span>시간표 수록</span></div></div></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>4/13(월) · 1 물리학ⅡC · 2 사회문제 탐구A · 3 음악 감상과 비평 · 4 음악 감상과 비평 · 5 한문ⅡB · 6 일본어ⅡE</p><p class="sub">대상 학년이 확인된 행사와 수업 후보만 표시합니다. 하교 시각과 준비물은 추정하지 않습니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>다른 학년 행사와 수강생만 참여하는 활동을 구분해 주세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>요일별 근거를 펼쳐 수업이 비어 있는 날의 일정을 보완하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS E10-7310035 · 2026-04-13 ~ 2026-04-24 · 학급 10행 · 일정 1행 · 시간표 680행 → 680교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>W02　 /　 23</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=W02" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-W02">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">상태</th><th scope="col">학급 안내 근거</th></tr></thead><tbody><tr><td>4/13(월)</td><td></td><td>1 물리학ⅡC · 2 사회문제 탐구A · 3 음악 감상과 비평 · 4 음악 감상과 비평 · 5 한문ⅡB · 6 일본어ⅡE</td></tr><tr><td>4/14(화)</td><td></td><td>1 언어와 매체 · 2 영어 독해와 작문 · 3 사회문제 탐구A · 4 영어 독해와 작문 · 5 운동과 건강 · 6 물리학ⅡC · 7 생활과 과학D</td></tr><tr><td>4/15(수)</td><td></td><td>1 진로활동 · 2 언어와 매체 · 3 생활과 과학D · 4 확률과 통계 · 5 일본어ⅡE · 6 한문ⅡB</td></tr><tr><td>4/16(목)</td><td></td><td>1 한문ⅡB · 2 일본어ⅡE · 3 영어 독해와 작문 · 4 물리학ⅡC · 5 사회문제 탐구A · 6 언어와 매체 · 7 진로와 직업</td></tr><tr><td>4/17(금)</td><td></td><td>1 확률과 통계 · 2 생활과 과학D · 3 운동과 건강 · 4 영어 독해와 작문 · 5 동아리활동 · 6 동아리활동</td></tr><tr><td>4/18(토)</td><td>4교시 보류</td><td>토요휴업일</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><p>토요휴업일을 제외하면 조회 기간에 등록된 행사가 없습니다.</p>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:23 KST · 교육청 E10 · 학교 7310035 · 학년 3</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-W02">1반 · 가정에 전할 한 주
+가정고등학교 · 3학년 1반 · 2026-04-13 ~ 2026-04-24
+대상 학년이 확인된 행사와 수업 후보만 표시합니다. 하교 시각과 준비물은 추정하지 않습니다.
+• 안내 기간  4/13~4/19
+• 수업 확인일  5일
+• 행사 후보  0건
+
+[요일별 근거]
+4/13(월) · 1 물리학ⅡC · 2 사회문제 탐구A · 3 음악 감상과 비평 · 4 음악 감상과 비평 · 5 한문ⅡB · 6 일본어ⅡE
+4/14(화) · 1 언어와 매체 · 2 영어 독해와 작문 · 3 사회문제 탐구A · 4 영어 독해와 작문 · 5 운동과 건강 · 6 물리학ⅡC · 7 생활과 과학D
+4/15(수) · 1 진로활동 · 2 언어와 매체 · 3 생활과 과학D · 4 확률과 통계 · 5 일본어ⅡE · 6 한문ⅡB
+4/16(목) · 1 한문ⅡB · 2 일본어ⅡE · 3 영어 독해와 작문 · 4 물리학ⅡC · 5 사회문제 탐구A · 6 언어와 매체 · 7 진로와 직업
+4/17(금) · 1 확률과 통계 · 2 생활과 과학D · 3 운동과 건강 · 4 영어 독해와 작문 · 5 동아리활동 · 6 동아리활동
+4/18(토) · 4교시 보류 · 토요휴업일
+
+[가정 배포용 초안]
+[3학년 1반] 4/13(월) ~ 4/19(일)
+
+안녕하세요. 이번 주 학급 일정과 확인하실 내용을 안내드립니다.
+
+확인된 일정과 교시
+4/13(월)  1 물리학ⅡC · 2 사회문제 탐구A · 3 음악 감상과 비평 · 4 음악 감상과 비평 · 5 한문ⅡB · 6 일본어ⅡE
+4/14(화)  1 언어와 매체 · 2 영어 독해와 작문 · 3 사회문제 탐구A · 4 영어 독해와 작문 · 5 운동과 건강 · 6 물리학ⅡC · 7 생활과 과학D
+4/15(수)  1 진로활동 · 2 언어와 매체 · 3 생활과 과학D · 4 확률과 통계 · 5 일본어ⅡE · 6 한문ⅡB
+4/16(목)  1 한문ⅡB · 2 일본어ⅡE · 3 영어 독해와 작문 · 4 물리학ⅡC · 5 사회문제 탐구A · 6 언어와 매체 · 7 진로와 직업
+4/17(금)  1 확률과 통계 · 2 생활과 과학D · 3 운동과 건강 · 4 영어 독해와 작문 · 5 동아리활동 · 6 동아리활동
+4/18(토)  토요휴업일
+
+담임 전달 사항
+영어 독해 준비물을 확인해 주세요.
+
+일정이 바뀌면 학교의 최종 안내를 확인해 주세요.
+
+출처  나이스 공개자료 E10-7310035 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre><div class="copyhead"><h4>앱에서 작성한 주간 안내 초안</h4><button data-copy="letter-W02">초안 복사</button></div><pre id="letter-W02">[3학년 1반] 4/13(월) ~ 4/19(일)
+
+안녕하세요. 이번 주 학급 일정과 확인하실 내용을 안내드립니다.
+
+확인된 일정과 교시
+4/13(월)  1 물리학ⅡC · 2 사회문제 탐구A · 3 음악 감상과 비평 · 4 음악 감상과 비평 · 5 한문ⅡB · 6 일본어ⅡE
+4/14(화)  1 언어와 매체 · 2 영어 독해와 작문 · 3 사회문제 탐구A · 4 영어 독해와 작문 · 5 운동과 건강 · 6 물리학ⅡC · 7 생활과 과학D
+4/15(수)  1 진로활동 · 2 언어와 매체 · 3 생활과 과학D · 4 확률과 통계 · 5 일본어ⅡE · 6 한문ⅡB
+4/16(목)  1 한문ⅡB · 2 일본어ⅡE · 3 영어 독해와 작문 · 4 물리학ⅡC · 5 사회문제 탐구A · 6 언어와 매체 · 7 진로와 직업
+4/17(금)  1 확률과 통계 · 2 생활과 과학D · 3 운동과 건강 · 4 영어 독해와 작문 · 5 동아리활동 · 6 동아리활동
+4/18(토)  토요휴업일
+
+담임 전달 사항
+영어 독해 준비물을 확인해 주세요.
+
+일정이 바뀌면 학교의 최종 안내를 확인해 주세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>22 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-W03" data-kind="week" data-region="세종" class="sheet week">
+ <div class="casebar"><b><span>W03</span> 학부모 주간 안내장</b><span class="casepage">다음 교시　/　23 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>세종 다정고등학교</strong> <span>1학년 1반</span> <time>2026.04.13 – 04.24</time></div>
+  <h2 tabindex="-1">단원 평가 주간 안내</h2>
+  <p class="answer">담임 메모와 이번 주 학급별 수업·행사를 안내문 한 장으로 정리합니다.</p>
+  <dl class="counts three"><div><dt>안내 기간</dt><dd>4/13~4/19</dd></div><div><dt>수업 확인일</dt><dd>5일</dd></div><div><dt>행사 후보</dt><dd>0건</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>안내문 범위</h3><button data-copy="data-W03">입력 복사</button></div><p id="data-W03">1학년 1반 · 4/13(월) 시작
+단원 평가 준비물을 확인해 주세요.</p><div class="days"><div><b>4/13(월)</b><span>시간표 수록</span></div><div><b>4/14(화)</b><span>시간표 수록</span></div><div><b>4/15(수)</b><span>시간표 수록</span></div><div><b>4/16(목)</b><span>시간표 수록</span></div><div><b>4/17(금)</b><span>시간표 수록</span></div></div></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>4/13(월) · 1 공통국어1 · 2 한국사1 · 3 과학탐구실험1 · 4 공통영어1 · 5 체육1 · 6 통합과학1 · 7 공통수학1</p><p class="sub">대상 학년이 확인된 행사와 수업 후보만 표시합니다. 하교 시각과 준비물은 추정하지 않습니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>다른 학년 행사와 수강생만 참여하는 활동을 구분해 주세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>요일별 근거를 펼쳐 수업이 비어 있는 날의 일정을 보완하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS I10-9300235 · 2026-04-13 ~ 2026-04-24 · 학급 12행 · 일정 3행 · 시간표 732행 → 732교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>W03　 /　 24</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=W03" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-W03">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">상태</th><th scope="col">학급 안내 근거</th></tr></thead><tbody><tr><td>4/13(월)</td><td></td><td>1 공통국어1 · 2 한국사1 · 3 과학탐구실험1 · 4 공통영어1 · 5 체육1 · 6 통합과학1 · 7 공통수학1</td></tr><tr><td>4/14(화)</td><td></td><td>1 공통국어1 · 2 통합과학1 · 3 기술·가정 · 4 공통영어1 · 5 한국사1 · 6 공통수학1 · 7 통합사회1</td></tr><tr><td>4/15(수)</td><td></td><td>1 기술·가정 · 2 통합사회1 · 3 음악 · 4 공통영어1 · 5 진로활동 · 6 자율·자치활동 · 7 자율·자치활동</td></tr><tr><td>4/16(목)</td><td></td><td>1 기술·가정 · 2 통합사회1 · 3 공통수학1 · 4 통합과학1 · 5 체육1 · 6 진로와 직업 · 7 진로와 직업</td></tr><tr><td>4/17(금)</td><td></td><td>1 공통국어1 · 2 음악 · 3 통합사회1 · 4 공통수학1 · 5 통합과학1 · 6 한국사1</td></tr><tr><td>4/18(토)</td><td>4교시 보류</td><td>토요휴업일</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">행사명</th><th scope="col">대상</th><th scope="col">현재 학년</th></tr></thead><tbody><tr><td>4/23(목)</td><td>1학기 1회 정기시험</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>4/24(금)</td><td>1학기 1회 정기시험</td><td>1·2·3학년</td><td>해당</td></tr></tbody></table></div>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:25 KST · 교육청 I10 · 학교 9300235 · 학년 1</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-W03">1반 · 가정에 전할 한 주
+다정고등학교 · 1학년 1반 · 2026-04-13 ~ 2026-04-24
+대상 학년이 확인된 행사와 수업 후보만 표시합니다. 하교 시각과 준비물은 추정하지 않습니다.
+• 안내 기간  4/13~4/19
+• 수업 확인일  5일
+• 행사 후보  0건
+
+[요일별 근거]
+4/13(월) · 1 공통국어1 · 2 한국사1 · 3 과학탐구실험1 · 4 공통영어1 · 5 체육1 · 6 통합과학1 · 7 공통수학1
+4/14(화) · 1 공통국어1 · 2 통합과학1 · 3 기술·가정 · 4 공통영어1 · 5 한국사1 · 6 공통수학1 · 7 통합사회1
+4/15(수) · 1 기술·가정 · 2 통합사회1 · 3 음악 · 4 공통영어1 · 5 진로활동 · 6 자율·자치활동 · 7 자율·자치활동
+4/16(목) · 1 기술·가정 · 2 통합사회1 · 3 공통수학1 · 4 통합과학1 · 5 체육1 · 6 진로와 직업 · 7 진로와 직업
+4/17(금) · 1 공통국어1 · 2 음악 · 3 통합사회1 · 4 공통수학1 · 5 통합과학1 · 6 한국사1
+4/18(토) · 4교시 보류 · 토요휴업일
+
+[가정 배포용 초안]
+[1학년 1반] 4/13(월) ~ 4/19(일)
+
+안녕하세요. 이번 주 학급 일정과 확인하실 내용을 안내드립니다.
+
+확인된 일정과 교시
+4/13(월)  1 공통국어1 · 2 한국사1 · 3 과학탐구실험1 · 4 공통영어1 · 5 체육1 · 6 통합과학1 · 7 공통수학1
+4/14(화)  1 공통국어1 · 2 통합과학1 · 3 기술·가정 · 4 공통영어1 · 5 한국사1 · 6 공통수학1 · 7 통합사회1
+4/15(수)  1 기술·가정 · 2 통합사회1 · 3 음악 · 4 공통영어1 · 5 진로활동 · 6 자율·자치활동 · 7 자율·자치활동
+4/16(목)  1 기술·가정 · 2 통합사회1 · 3 공통수학1 · 4 통합과학1 · 5 체육1 · 6 진로와 직업 · 7 진로와 직업
+4/17(금)  1 공통국어1 · 2 음악 · 3 통합사회1 · 4 공통수학1 · 5 통합과학1 · 6 한국사1
+4/18(토)  토요휴업일
+
+담임 전달 사항
+단원 평가 준비물을 확인해 주세요.
+
+일정이 바뀌면 학교의 최종 안내를 확인해 주세요.
+
+출처  나이스 공개자료 I10-9300235 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre><div class="copyhead"><h4>앱에서 작성한 주간 안내 초안</h4><button data-copy="letter-W03">초안 복사</button></div><pre id="letter-W03">[1학년 1반] 4/13(월) ~ 4/19(일)
+
+안녕하세요. 이번 주 학급 일정과 확인하실 내용을 안내드립니다.
+
+확인된 일정과 교시
+4/13(월)  1 공통국어1 · 2 한국사1 · 3 과학탐구실험1 · 4 공통영어1 · 5 체육1 · 6 통합과학1 · 7 공통수학1
+4/14(화)  1 공통국어1 · 2 통합과학1 · 3 기술·가정 · 4 공통영어1 · 5 한국사1 · 6 공통수학1 · 7 통합사회1
+4/15(수)  1 기술·가정 · 2 통합사회1 · 3 음악 · 4 공통영어1 · 5 진로활동 · 6 자율·자치활동 · 7 자율·자치활동
+4/16(목)  1 기술·가정 · 2 통합사회1 · 3 공통수학1 · 4 통합과학1 · 5 체육1 · 6 진로와 직업 · 7 진로와 직업
+4/17(금)  1 공통국어1 · 2 음악 · 3 통합사회1 · 4 공통수학1 · 5 통합과학1 · 6 한국사1
+4/18(토)  토요휴업일
+
+담임 전달 사항
+단원 평가 준비물을 확인해 주세요.
+
+일정이 바뀌면 학교의 최종 안내를 확인해 주세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>23 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-W04" data-kind="week" data-region="광주" class="sheet week">
+ <div class="casebar"><b><span>W04</span> 학부모 주간 안내장</b><span class="casepage">다음 교시　/　24 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>광주 고려고등학교</strong> <span>2학년 6반</span> <time>2026.10.19 – 10.30</time></div>
+  <h2 tabindex="-1">진로 탐색 주간 안내</h2>
+  <p class="answer">담임 메모와 이번 주 학급별 수업·행사를 안내문 한 장으로 정리합니다.</p>
+  <dl class="counts three"><div><dt>안내 기간</dt><dd>10/19~10/25</dd></div><div><dt>수업 확인일</dt><dd>4일</dd></div><div><dt>행사 후보</dt><dd>12건</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>안내문 범위</h3><button data-copy="data-W04">입력 복사</button></div><p id="data-W04">2학년 6반 · 10/19(월) 시작
+진로 탐색 준비물을 확인해 주세요.</p><div class="days"><div><b>10/19(월)</b><span>독도교육주간 · 탐구주간</span></div><div><b>10/20(화)</b><span>독도교육주간 · 전국 연합 학력평가 · 탐구주간</span></div><div><b>10/21(수)</b><span>독도교육주간 · 탐구주간</span></div><div><b>10/22(목)</b><span>독도교육주간 · 탐구주간</span></div><div><b>10/23(금)</b><span>독도교육주간 · 체험학습 · 탐구주간</span></div></div></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>10/19(월) · 독도교육주간 · 탐구주간 / 4 미적분Ⅰ · 6 독서와 작문 · 7 스포츠 생활2</p><p class="sub">대상 학년이 확인된 행사와 수업 후보만 표시합니다. 하교 시각과 준비물은 추정하지 않습니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>다른 학년 행사와 수강생만 참여하는 활동을 구분해 주세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>요일별 근거를 펼쳐 수업이 비어 있는 날의 일정을 보완하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS F10-7140327 · 2026-10-19 ~ 2026-10-30 · 학급 8행 · 일정 20행 · 시간표 523행 → 330교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>W04　 /　 25</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=W04" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-W04">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">상태</th><th scope="col">학급 안내 근거</th></tr></thead><tbody><tr><td>10/19(월)</td><td></td><td>독도교육주간 · 탐구주간 / 4 미적분Ⅰ · 6 독서와 작문 · 7 스포츠 생활2</td></tr><tr><td>10/20(화)</td><td></td><td>독도교육주간 · 전국 연합 학력평가 · 탐구주간 / 1 미적분Ⅰ · 3 영어Ⅱ · 6 영어Ⅱ</td></tr><tr><td>10/21(수)</td><td></td><td>독도교육주간 · 탐구주간 / 3 독서와 작문 · 4 진로활동 · 6 동아리활동 · 7 동아리활동</td></tr><tr><td>10/22(목)</td><td></td><td>독도교육주간 · 탐구주간 / 2 독서와 작문 · 3 영어Ⅱ · 5 스포츠 생활2 · 6 미적분Ⅰ</td></tr><tr><td>10/23(금)</td><td>7교시 보류</td><td>독도교육주간 · 체험학습 · 탐구주간</td></tr><tr><td>10/24(토)</td><td>4교시 보류</td><td>토요휴업일</td></tr></tbody></table></div><div class="quality">학급이 지정되지 않은 강의실 수업 193건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.</div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">행사명</th><th scope="col">대상</th><th scope="col">현재 학년</th></tr></thead><tbody><tr><td>10/19(월)</td><td>독도교육주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/19(월)</td><td>탐구주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/20(화)</td><td>독도교육주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/20(화)</td><td>전국 연합 학력평가</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/20(화)</td><td>탐구주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/21(수)</td><td>독도교육주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/21(수)</td><td>탐구주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/22(목)</td><td>독도교육주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/22(목)</td><td>탐구주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/23(금)</td><td>독도교육주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/23(금)</td><td>체험학습</td><td>1·2학년</td><td>해당</td></tr><tr><td>10/23(금)</td><td>탐구주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/26(월)</td><td>탐구주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/27(화)</td><td>탐구주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/28(수)</td><td>탐구주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/28(수)</td><td>탐구주간발표회</td><td>1·2학년</td><td>해당</td></tr><tr><td>10/29(목)</td><td>탐구주간</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/30(금)</td><td>월말통계</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/30(금)</td><td>탐구주간</td><td>1·2·3학년</td><td>해당</td></tr></tbody></table></div>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:43 KST · 교육청 F10 · 학교 7140327 · 학년 2</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-W04">6반 · 가정에 전할 한 주
+고려고등학교 · 2학년 6반 · 2026-10-19 ~ 2026-10-30
+대상 학년이 확인된 행사와 수업 후보만 표시합니다. 하교 시각과 준비물은 추정하지 않습니다.
+• 안내 기간  10/19~10/25
+• 수업 확인일  4일
+• 행사 후보  12건
+
+[요일별 근거]
+10/19(월) · 독도교육주간 · 탐구주간 / 4 미적분Ⅰ · 6 독서와 작문 · 7 스포츠 생활2
+10/20(화) · 독도교육주간 · 전국 연합 학력평가 · 탐구주간 / 1 미적분Ⅰ · 3 영어Ⅱ · 6 영어Ⅱ
+10/21(수) · 독도교육주간 · 탐구주간 / 3 독서와 작문 · 4 진로활동 · 6 동아리활동 · 7 동아리활동
+10/22(목) · 독도교육주간 · 탐구주간 / 2 독서와 작문 · 3 영어Ⅱ · 5 스포츠 생활2 · 6 미적분Ⅰ
+10/23(금) · 7교시 보류 · 독도교육주간 · 체험학습 · 탐구주간
+10/24(토) · 4교시 보류 · 토요휴업일
+
+[가정 배포용 초안]
+[2학년 6반] 10/19(월) ~ 10/25(일)
+
+안녕하세요. 이번 주 학급 일정과 확인하실 내용을 안내드립니다.
+
+확인된 일정과 교시
+10/19(월)  독도교육주간 · 탐구주간 / 4 미적분Ⅰ · 6 독서와 작문 · 7 스포츠 생활2
+10/20(화)  독도교육주간 · 전국 연합 학력평가 · 탐구주간 / 1 미적분Ⅰ · 3 영어Ⅱ · 6 영어Ⅱ
+10/21(수)  독도교육주간 · 탐구주간 / 3 독서와 작문 · 4 진로활동 · 6 동아리활동 · 7 동아리활동
+10/22(목)  독도교육주간 · 탐구주간 / 2 독서와 작문 · 3 영어Ⅱ · 5 스포츠 생활2 · 6 미적분Ⅰ
+10/23(금)  독도교육주간 · 체험학습 · 탐구주간
+10/24(토)  토요휴업일
+
+담임 전달 사항
+진로 탐색 준비물을 확인해 주세요.
+
+일정이 바뀌면 학교의 최종 안내를 확인해 주세요.
+
+확인 사항
+학급이 지정되지 않은 강의실 수업 193건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.
+
+출처  나이스 공개자료 F10-7140327 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre><div class="copyhead"><h4>앱에서 작성한 주간 안내 초안</h4><button data-copy="letter-W04">초안 복사</button></div><pre id="letter-W04">[2학년 6반] 10/19(월) ~ 10/25(일)
+
+안녕하세요. 이번 주 학급 일정과 확인하실 내용을 안내드립니다.
+
+확인된 일정과 교시
+10/19(월)  독도교육주간 · 탐구주간 / 4 미적분Ⅰ · 6 독서와 작문 · 7 스포츠 생활2
+10/20(화)  독도교육주간 · 전국 연합 학력평가 · 탐구주간 / 1 미적분Ⅰ · 3 영어Ⅱ · 6 영어Ⅱ
+10/21(수)  독도교육주간 · 탐구주간 / 3 독서와 작문 · 4 진로활동 · 6 동아리활동 · 7 동아리활동
+10/22(목)  독도교육주간 · 탐구주간 / 2 독서와 작문 · 3 영어Ⅱ · 5 스포츠 생활2 · 6 미적분Ⅰ
+10/23(금)  독도교육주간 · 체험학습 · 탐구주간
+10/24(토)  토요휴업일
+
+담임 전달 사항
+진로 탐색 준비물을 확인해 주세요.
+
+일정이 바뀌면 학교의 최종 안내를 확인해 주세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>24 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article>
+<article id="case-W05" data-kind="week" data-region="광주" class="sheet week">
+ <div class="casebar"><b><span>W05</span> 학부모 주간 안내장</b><span class="casepage">다음 교시　/　25 of 25</span></div>
+ <div class="inner">
+  <div class="metaline"><strong>광주 광덕고등학교</strong> <span>1학년 4반</span> <time>2026.10.19 – 10.30</time></div>
+  <h2 tabindex="-1">수학 발표 주간 안내</h2>
+  <p class="answer">담임 메모와 이번 주 학급별 수업·행사를 안내문 한 장으로 정리합니다.</p>
+  <dl class="counts three"><div><dt>안내 기간</dt><dd>10/19~10/25</dd></div><div><dt>수업 확인일</dt><dd>5일</dd></div><div><dt>행사 후보</dt><dd>2건</dd></div></dl>
+  <div class="piece indata"><div class="copyhead"><h3>안내문 범위</h3><button data-copy="data-W05">입력 복사</button></div><p id="data-W05">1학년 4반 · 10/19(월) 시작
+수학 발표 준비물을 확인해 주세요.</p><div class="days"><div><b>10/19(월)</b><span>흡연, 약물 오남용 예방교육</span></div><div><b>10/20(화)</b><span>전국연합학력평가</span></div><div><b>10/21(수)</b><span>시간표 수록</span></div><div><b>10/22(목)</b><span>시간표 수록</span></div><div><b>10/23(금)</b><span>시간표 수록</span></div></div></div>
+  <div class="piece"><h3>자료에서 확인한 내용</h3><p>10/19(월) · 흡연, 약물 오남용 예방교육 / 1 자율·자치활동 · 2 인공지능 기초 · 3 통합과학2 · 4 통합사회2 · 5 미술 · 6 한국사2 · 7 공통국어2</p><p class="sub">대상 학년이 확인된 행사와 수업 후보만 표시합니다. 하교 시각과 준비물은 추정하지 않습니다.</p></div>
+  <div class="piece"><h3>교사가 할 일</h3><p>다른 학년 행사와 수강생만 참여하는 활동을 구분해 주세요.</p></div>
+  <div class="suggestion"><h3>수업과 학급 운영에 적용하기</h3><p>요일별 근거를 펼쳐 수업이 비어 있는 날의 일정을 보완하세요.</p></div>
+  <div class="piece caution"><h3>확인할 점</h3><p>공개 시간표에는 개인별 수강 정보가 없습니다. 최종 수업은 학교에서 확인하세요.</p></div>
+  <div class="sourcebox">
+   <p>시간표와 일정은 나이스 공개 자료입니다. 교사 입력은 시연용이며 학교의 공지나 오류 사례가 아닙니다.</p>
+   <p>NEIS F10-7140328 · 2026-10-19 ~ 2026-10-30 · 학급 11행 · 일정 4행 · 시간표 771행 → 771교시</p>
+   <p class="sources"><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN18620200826103326268120&amp;infSeq=2" target="_blank" rel="noopener noreferrer">고등학교시간표 ↗</a></p>
+  </div>
+  <div class="printbar"><span>다음 교시　·　2026 고등학교 교사 업무 사례집</span><strong>W05　 /　 26</strong></div>
+  <div class="onlineextras">
+   <div class="acts">
+    <a class="run" href="/?level=high&amp;case=W05" target="_blank" rel="noopener">이 사례로 앱 열기 ↗</a>
+    <button data-copy="result-W05">앱 결과 복사</button><button data-print="one">이 사례 인쇄</button>
+   </div>
+   <details class="expand"><summary>나이스 대조 근거 및 확인 항목</summary>
+    <div class="more"><h4>학급 자료</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">상태</th><th scope="col">학급 안내 근거</th></tr></thead><tbody><tr><td>10/19(월)</td><td></td><td>흡연, 약물 오남용 예방교육 / 1 자율·자치활동 · 2 인공지능 기초 · 3 통합과학2 · 4 통합사회2 · 5 미술 · 6 한국사2 · 7 공통국어2</td></tr><tr><td>10/20(화)</td><td></td><td>전국연합학력평가 / 1 통합사회2 · 2 인공지능 기초 · 3 공통영어2 · 4 미술 · 5 공통수학2 · 6 한국사2 · 7 인공지능 기초</td></tr><tr><td>10/21(수)</td><td></td><td>1 공통수학2 · 2 체육2 · 3 공통영어2 · 4 한국사2 · 5 공통국어2 · 6 동아리활동</td></tr><tr><td>10/22(목)</td><td></td><td>1 공통영어2 · 2 과학탐구실험2 · 3 체육2 · 4 통합과학2 · 5 공통국어2 · 6 미술 · 7 공통수학2</td></tr><tr><td>10/23(금)</td><td></td><td>1 공통영어2 · 2 통합과학2 · 3 인공지능 기초 · 4 공통수학2 · 5 통합사회2 · 6 공통국어2 · 7 진로활동</td></tr><tr><td>10/24(토)</td><td>4교시 보류</td><td>토요휴업일</td></tr></tbody></table></div>
+    <h4>공개 학사일정 · 토요휴업일 제외</h4><div class="tbl"><table><thead><tr><th scope="col">날짜</th><th scope="col">행사명</th><th scope="col">대상</th><th scope="col">현재 학년</th></tr></thead><tbody><tr><td>10/19(월)</td><td>흡연, 약물 오남용 예방교육</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/20(화)</td><td>전국연합학력평가</td><td>1·2·3학년</td><td>해당</td></tr><tr><td>10/27(화)</td><td>성교육 및 성폭력 예방교육</td><td>1·2·3학년</td><td>해당</td></tr></tbody></table></div>
+    <h4>다시 실행하여 맞춰 본 항목</h4><ul class="checked"><li>학교·학년 확인</li><li>학급과 조회 기간 확인</li><li>학급이 미지정된 강의실 수업은 반별 시수에서 제외</li><li>유료 API 없이 로컬 계산 결과 확인</li><li>교시 또는 날짜별 근거 확인</li></ul>
+    <p class="sub">NEIS 조회 시각 2026-12-26 10:06:44 KST · 교육청 F10 · 학교 7140328 · 학년 1</p></div>
+   </details>
+   <details class="expand"><summary>앱의 전체 실행 결과</summary>
+    <div class="more"><p class="sub">앱 계산 · 로컬 실행 · 2026-12-26 10:17 KST 저장본</p>
+    <pre id="result-W05">4반 · 가정에 전할 한 주
+광덕고등학교 · 1학년 4반 · 2026-10-19 ~ 2026-10-30
+대상 학년이 확인된 행사와 수업 후보만 표시합니다. 하교 시각과 준비물은 추정하지 않습니다.
+• 안내 기간  10/19~10/25
+• 수업 확인일  5일
+• 행사 후보  2건
+
+[요일별 근거]
+10/19(월) · 흡연, 약물 오남용 예방교육 / 1 자율·자치활동 · 2 인공지능 기초 · 3 통합과학2 · 4 통합사회2 · 5 미술 · 6 한국사2 · 7 공통국어2
+10/20(화) · 전국연합학력평가 / 1 통합사회2 · 2 인공지능 기초 · 3 공통영어2 · 4 미술 · 5 공통수학2 · 6 한국사2 · 7 인공지능 기초
+10/21(수) · 1 공통수학2 · 2 체육2 · 3 공통영어2 · 4 한국사2 · 5 공통국어2 · 6 동아리활동
+10/22(목) · 1 공통영어2 · 2 과학탐구실험2 · 3 체육2 · 4 통합과학2 · 5 공통국어2 · 6 미술 · 7 공통수학2
+10/23(금) · 1 공통영어2 · 2 통합과학2 · 3 인공지능 기초 · 4 공통수학2 · 5 통합사회2 · 6 공통국어2 · 7 진로활동
+10/24(토) · 4교시 보류 · 토요휴업일
+
+[가정 배포용 초안]
+[1학년 4반] 10/19(월) ~ 10/25(일)
+
+안녕하세요. 이번 주 학급 일정과 확인하실 내용을 안내드립니다.
+
+확인된 일정과 교시
+10/19(월)  흡연, 약물 오남용 예방교육 / 1 자율·자치활동 · 2 인공지능 기초 · 3 통합과학2 · 4 통합사회2 · 5 미술 · 6 한국사2 · 7 공통국어2
+10/20(화)  전국연합학력평가 / 1 통합사회2 · 2 인공지능 기초 · 3 공통영어2 · 4 미술 · 5 공통수학2 · 6 한국사2 · 7 인공지능 기초
+10/21(수)  1 공통수학2 · 2 체육2 · 3 공통영어2 · 4 한국사2 · 5 공통국어2 · 6 동아리활동
+10/22(목)  1 공통영어2 · 2 과학탐구실험2 · 3 체육2 · 4 통합과학2 · 5 공통국어2 · 6 미술 · 7 공통수학2
+10/23(금)  1 공통영어2 · 2 통합과학2 · 3 인공지능 기초 · 4 공통수학2 · 5 통합사회2 · 6 공통국어2 · 7 진로활동
+10/24(토)  토요휴업일
+
+담임 전달 사항
+수학 발표 준비물을 확인해 주세요.
+
+일정이 바뀌면 학교의 최종 안내를 확인해 주세요.
+
+출처  나이스 공개자료 F10-7140328 · 2026-12-26 10:06
+교사 검토용 초안. 학교의 최종 안내와 변경 사항을 확인하세요.</pre><div class="copyhead"><h4>앱에서 작성한 주간 안내 초안</h4><button data-copy="letter-W05">초안 복사</button></div><pre id="letter-W05">[1학년 4반] 10/19(월) ~ 10/25(일)
+
+안녕하세요. 이번 주 학급 일정과 확인하실 내용을 안내드립니다.
+
+확인된 일정과 교시
+10/19(월)  흡연, 약물 오남용 예방교육 / 1 자율·자치활동 · 2 인공지능 기초 · 3 통합과학2 · 4 통합사회2 · 5 미술 · 6 한국사2 · 7 공통국어2
+10/20(화)  전국연합학력평가 / 1 통합사회2 · 2 인공지능 기초 · 3 공통영어2 · 4 미술 · 5 공통수학2 · 6 한국사2 · 7 인공지능 기초
+10/21(수)  1 공통수학2 · 2 체육2 · 3 공통영어2 · 4 한국사2 · 5 공통국어2 · 6 동아리활동
+10/22(목)  1 공통영어2 · 2 과학탐구실험2 · 3 체육2 · 4 통합과학2 · 5 공통국어2 · 6 미술 · 7 공통수학2
+10/23(금)  1 공통영어2 · 2 통합과학2 · 3 인공지능 기초 · 4 공통수학2 · 5 통합사회2 · 6 공통국어2 · 7 진로활동
+10/24(토)  토요휴업일
+
+담임 전달 사항
+수학 발표 준비물을 확인해 주세요.
+
+일정이 바뀌면 학교의 최종 안내를 확인해 주세요.</pre></div>
+   </details>
+   <div class="switcher"><button data-delta="-1">← 이전 사례</button><span>25 / 25</span><button data-delta="1">다음 사례 →</button></div>
+  </div>
+ </div>
+</article></div>
+ </div>
+ <footer>나이스 교육정보 개방 포털 · 교사 검토용 시연 자료 · 학교별 실제 운영은 최종 공지를 확인하세요.</footer>
+</main>
+<div id="msg" role="status" hidden></div><script defer src="cases25.js"></script>
+</body></html>
