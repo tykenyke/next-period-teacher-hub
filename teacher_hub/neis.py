@@ -5,6 +5,7 @@ import calendar
 import json
 import os
 import re
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -13,8 +14,6 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
-
-from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parent
 REGISTRY = ROOT / "data" / "schools.json"
@@ -48,6 +47,7 @@ def config():
     vals = {}
     for path in (ROOT.parent / ".env", ROOT / ".env"):
         if path.is_file():
+            from dotenv import dotenv_values
             vals.update(dotenv_values(path, encoding="utf-8-sig", interpolate=False))
     return {k: str(os.getenv(k) or vals.get(k) or "").strip()
             for k in ("NEIS_API_KEY", "OPENAI_API_KEY", "OPENAI_MODEL")}
@@ -66,6 +66,15 @@ class NeisError(Exception):
 
 
 def _page(name, params, page):
+    if sys.platform == "emscripten":
+        from js import publicSchoolPage
+        try:
+            reply = json.loads(publicSchoolPage(name, json.dumps(params), page))
+            if "error" in reply:
+                raise NeisError("api")
+            return reply["total"], reply["rows"]
+        except (ValueError, KeyError, TypeError):
+            raise NeisError("network") from None
     key = config()["NEIS_API_KEY"]
     if not key:
         raise NeisError("no_key")
@@ -249,9 +258,13 @@ def _window(school, grade, start, end, level="middle"):
     jobs = {"classInfo": dict(**base, AY=academic(start), GRADE=str(grade)),
             "SchoolSchedule": dict(**base, AA_FROM_YMD=dates[0], AA_TO_YMD=dates[1]),
             timetable: dict(**base, GRADE=str(grade), TI_FROM_YMD=dates[0], TI_TO_YMD=dates[1])}
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        fut = {api: pool.submit(_call, api, fields) for api, fields in jobs.items()}
-        data = {api: f.result() for api, f in fut.items()}
+    if sys.platform == "emscripten":
+        # The browser worker already runs separately from the UI.
+        data = {api: _call(api, fields) for api, fields in jobs.items()}
+    else:
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            fut = {api: pool.submit(_call, api, fields) for api, fields in jobs.items()}
+            data = {api: f.result() for api, f in fut.items()}
     # 같은 반 번호를 여러 학과가 공유할 때 학과까지 포함해 구분한다.
     def department(row):
         return " ".join(str(row.get(k) or "").strip() for k in ("DDDEP_NM", "DGHT_CRSE_SC_NM")).strip()

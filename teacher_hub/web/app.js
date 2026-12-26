@@ -74,6 +74,7 @@ function toast(t){
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3500)
 }
 async function call(url,payload){
+ if(window.publicHub)return window.publicHub.call(url,payload);
  const cfg=payload===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Teacher-Client":"local"},body:JSON.stringify(payload)};
  const r=await fetch("/api/"+url,cfg);
  const data=await r.json();
@@ -99,7 +100,8 @@ function header(){
  $("alert").hidden=!(ctx.mode==="neis"&&issues||ctx.mode==="manual"&&!doc.lessons.length&&!doc.events.length||noRoom);
  $("alert").innerHTML=(noRoom?esc(room(ctx.room))+'은(는) 목록에서 찾지 못했습니다. 상단에서 반 이름을 다시 확인하세요.<br>':'')+esc(dataStatus())+(doc.unassigned?.length?'<br>학급 미지정 수업 '+doc.unassigned.length+'건은 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.':'')+'<br>비어 있는 자료는 <button id="fixData"><u>직접 보완</u></button>할 수 있습니다. 빈 시간표가 휴업을 뜻하지는 않습니다.';
  $("fixData").onclick=()=>openData("manual");
- $("status").innerHTML=["neis","ai"].map((key,i)=>'<span><b class="'+(info.available[key]?'on':'')+'"></b>'+(i?'GPT':'NEIS')+(info.available[key]?' 키 있음':' 키 없음')+'</span>').join("");
+ if(window.publicHub)window.publicHub.status($("status"));
+ else $("status").innerHTML=["neis","ai"].map((key,i)=>'<span><b class="'+(info.available[key]?'on':'')+'"></b>'+(i?'GPT':'NEIS')+(info.available[key]?' 키 있음':' 키 없음')+'</span>').join("");
 }
 const isPaper=()=>page==="worksheet"||page==="exam";
 const draftKey=()=>page+"Draft";
@@ -167,8 +169,14 @@ async function readPDF(){
  if(!file)return;
  if(file.size>7000000)return toast("7MB 이하의 PDF를 선택하세요.");
  try{
-  const r=await fetch("/api/pdf",{method:"POST",headers:{"X-Teacher-Client":"local","Content-Type":"application/pdf"},body:file});
-  const data=await r.json();if(!r.ok)throw Error(data.error);
+  let data;
+  if(window.publicHub){
+   toast("이 기기에서 PDF를 읽고 있습니다.");
+   data=await call("pdf",file);
+  }else{
+   const r=await fetch("/api/pdf",{method:"POST",headers:{"X-Teacher-Client":"local","Content-Type":"application/pdf"},body:file});
+   data=await r.json();if(!r.ok)throw Error(data.error);
+  }
   if(document.contains(area)){area.value=data.text;dirty();toast(data.pages+"쪽을 불러왔습니다. 날짜와 순서를 확인하세요.")}
  }catch(err){toast(err.message)}
 }
@@ -256,6 +264,7 @@ async function execute(ai=false,auto=false){
  if(ai&&page==="plan"&&!v.topic.trim())return showError("공동 수업안의 학습 목표를 입력해 주세요.");
  if(v.anchor==="")v.anchor=null;
  if(isPaper()&&!worksheetView.validate(v))return;
+ if(ai&&window.publicHub&&!window.publicHub.readyForAI())return;
  const token=++version;
  busy=true;$("formError").hidden=true;
  $("aiRun").disabled=true;$("localRun").disabled=true;
@@ -549,7 +558,7 @@ async function enterLevel(kind,preset="",push=false,view=""){
  const token=++navigation;
  level=kind;
  $("welcomeStatus").classList.remove("failed");
- $("welcomeStatus").textContent=LEVELS[level].title+" 자료를 준비하고 있습니다…";
+ $("welcomeStatus").textContent=LEVELS[level].title+" 자료를 준비하고 있습니다…"+(window.publicHub&&!workspaces.size?" 처음 열 때는 조금 더 걸릴 수 있어요.":"");
  levelButtons.forEach(b=>b.disabled=true);
  try{
   const saved=!preset&&workspaces.get(level);
