@@ -83,7 +83,7 @@ const calendarView=(()=>{
   let html='<div class="selected-head"><h2>'+esc(dayLabel)+'</h2>'+(day===info.date?'<span class="pill">오늘</span>':"")+'</div>'+
     '<h3>학사일정 <b>'+current.length+'</b></h3>'+
     (current.length?'<ul class="cal-events">'+current.map(detailLine).join("")+'</ul>':'<p class="cal-muted">'+(!meta&&ctx.mode==="neis"?"조회 중입니다.":outside&&ctx.mode!=="neis"?"입력한 기간 밖입니다.":"표시할 일정이 없습니다.")+'</p>')+
-    (otherCount?'<p class="cal-muted">필터로 숨긴 학교 일정 '+otherCount+'건</p>':"");
+    (otherCount?'<p class="cal-muted">필터로 숨긴 '+(filter==="grade"&&rows.filter(e=>e.day===day&&!current.includes(e)).every(e=>e.applies==="no")?"다른 학년":"학교")+' 일정 '+otherCount+'건</p>':"");
   html+='<div class="day-periods"><h3>'+esc(ctx.grade+"학년 "+room(ctx.room))+' 시간표</h3>';
   if(lessons.length){
    html+='<ol>'+lessons.map(l=>'<li><b>'+l.period+'교시</b><span>'+esc(l.subject)+'</span>'+(l.hold.length?'<small>확인 필요</small>':"")+'</li>').join("")+'</ol>';
@@ -114,8 +114,8 @@ const calendarView=(()=>{
    if(n<1||n>days){html+='<span class="out-month" aria-hidden="true">'+Number(plus(first(),n-1).slice(8))+'</span>';continue}
    const day=mon+"-"+pad(n),events=slots.get(day)||[],today=day===info.date;
    const sub=events.map((e,i)=>'<span class="cal-badge '+type(e)+(i>=2?' print-extra':'')+'" title="'+esc(e.title)+'">'+esc(e.title)+'</span>').join("");
-   const label=[n,...events.slice(0,2).map(e=>e.title),events.length>2?"+"+(events.length-2):"",md(day),today?"오늘":"",...events.map(e=>e.title+" "+describe(e))].filter(Boolean).join(" ");
-   html+='<button type="button" data-date="'+day+'" aria-label="'+esc(label)+'" '+(today?'aria-current="date" ':"")+'aria-pressed="'+(day===focusDay)+'" tabindex="'+(day===focusDay?0:-1)+'"><b>'+n+'</b><span class="cal-chips">'+sub+(events.length>2?'<span class="cal-more">+'+(events.length-2)+'</span>':"")+'</span></button>';
+   const label=[md(day),...events.map(e=>e.title+" "+describe(e))].join(" · ");
+   html+='<button type="button" data-date="'+day+'" aria-description="'+esc(label)+'" '+(today?'aria-current="date" ':"")+'aria-pressed="'+(day===focusDay)+'" tabindex="'+(day===focusDay?0:-1)+'"><b>'+n+'</b><span class="cal-chips">'+sub+(events.length>2?'<span class="cal-more">+'+(events.length-2)+'</span>':"")+'</span></button>';
   }
   $("monthCells").innerHTML=html;
   for(const b of $("calendar").querySelectorAll("[data-scope]"))b.setAttribute("aria-pressed",String(filter===b.dataset.scope));

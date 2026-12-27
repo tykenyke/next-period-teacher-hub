@@ -11,6 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.middleware.gzip import GZipMiddleware
 
 import neis
 from school import RosterRequest, roster, CalendarRequest, Form, Level, Task, build
@@ -22,6 +23,7 @@ from language import DEFAULT_MODEL
 
 SITE = neis.ROOT / "web"
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=4)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
 app.mount("/web", StaticFiles(directory=SITE, check_dir=False), name="web")
 

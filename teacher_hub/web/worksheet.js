@@ -117,11 +117,15 @@ const worksheetView = (()=>{
  }
  function paper(s,items,n,teacher,split=result.twoColumns.has(n)){
   const name=teacher?"교사용 정답·해설":"학생용 학습지";
+  // 한 쪽에서 반복되는 교사용 안내는 한 번만 조판한다. 개별 기준은 문항 아래에 남긴다.
+  const common=key=>teacher&&items.length>1&&items.every(q=>q[key]===items[0][key])?items[0][key]:null;
+  const shared={objective:common("objective"),rubric:common("rubric")};
+  const notes=q=>paperTools.notes({objective:shared.objective?null:q.objective,rubric:shared.rubric?null:q.rubric});
   const heading='<div class="ws-head"><div class="ws-strap"><span>'+esc(grade(s))+' &nbsp; / &nbsp; '+esc(s.subject)+'</span><span>'+name+'</span></div>'+
    '<h3>'+mathText(s.unit)+'</h3><div class="ws-byline"><span>총 '+s.count+'문제 &nbsp;·&nbsp; '+esc(s.difficulty)+'</span>'+
-   (teacher?'<span>문제 번호는 학생용과 같습니다.</span>':'<span>반 ______ &nbsp; 번호 ______ &nbsp; 이름 ______________</span>')+'</div></div>';
+   (teacher?'<span>문제 번호는 학생용과 같습니다.</span>':'<span>반 ______ &nbsp; 번호 ______ &nbsp; 이름 ______________</span>')+'</div>'+(teacher?paperTools.notes(shared):"")+'</div>';
   const questions=items.map(q=>'<div class="ws-item'+((teacher?q.answer.length+q.explanation.length:q.question.length)>105?" dense":"")+'"><b>'+String(q.number).padStart(2,"0")+'</b><div class="ws-question">'+
-   (teacher?'<strong>'+mathText(q.answer)+'</strong><p>'+mathText(q.explanation)+'</p>'+paperTools.notes(q):'<span>'+mathText(q.question)+'</span>'+(result.answerGrid?organizer(s.subject):'<div class="ws-space"></div>'))+
+   (teacher?'<strong>'+mathText(q.answer)+'</strong><p>'+mathText(q.explanation)+'</p>'+notes(q):'<span>'+mathText(q.question)+'</span>'+(result.answerGrid?organizer(s.subject):'<div class="ws-space"></div>'))+
    '</div><button type="button" data-edit="'+q.number+'" aria-label="'+q.number+'번 문항 수정">수정</button></div>').join("");
   return '<article class="ws-paper'+(teacher?" answers":"")+(items.length>6?" compact":"")+(s.level==="elementary"&&s.grade<=2?" junior":"")+'" aria-label="'+name+' '+(n+1)+'쪽">'+heading+
    '<div class="ws-items'+(split?' two-columns':'')+'" style="--rows:'+items.length+';--half:'+Math.ceil(items.length/2)+'">'+questions+'</div><div class="ws-page-no">− &nbsp; '+(n+1)+' / '+s.pages+' &nbsp; −</div></article>';
@@ -203,9 +207,16 @@ const worksheetView = (()=>{
   result.sheets=sheets;s.pages=sheets.length;
   current=focus?Math.max(0,sheets.findIndex(items=>items.some(q=>q.number===focus))):Math.min(current,s.pages-1);
  }
+ // 한 탭 안에서 같은 원고로 돌아올 때만 측정 결과를 재사용한다.
+ // 복구한 문서와 편집한 문항은 학생용·정답지의 높이를 모두 다시 측정한다.
+ const measured=new WeakSet();
  function render(focus,measure=true){
   const exam=page==="exam";
-  if(measure){paperTools.prepare();paginate(exam,focus)}
+  if(measure){
+   measured.delete(result);
+   paperTools.prepare();paginate(exam,focus);
+   if(document.fonts.status==="loaded")measured.add(result)
+  }
   const {sheets,settings:s}=result;
   result.plain=exam?examView.plain(s,sheets,teacher):plain(s,sheets);
   $("out").innerHTML='<div class="ws-controls"><div class="ws-tabs" role="group" aria-label="출력할 자료">'+
@@ -235,7 +246,7 @@ const worksheetView = (()=>{
   $("wsPosition").textContent=(n+1)+" / "+result.sheets.length;
   $("wsPrev").disabled=n===0;$("wsNext").disabled=n===result.sheets.length-1;
  }
- function show(){teacher=false;current=0;render()}
+ function show(){teacher=false;current=0;render(null,!measured.has(result)||document.fonts.status!=="loaded")}
  function print(){paperTools.print(teacher)}
  return {fields,read,bind,show,toolbar,validate,hint,filename,preset,render,organizer,edit,print};
 })();

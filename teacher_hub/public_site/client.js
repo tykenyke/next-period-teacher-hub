@@ -72,7 +72,11 @@ window.publicHub=(()=>{
   window.addEventListener("pagehide",reset);
   window.addEventListener("pageshow",e=>{if(e.persisted)refresh()});
   window.addEventListener("DOMContentLoaded",()=>{
-    warm();
+    // A visitor who only sees the school chooser need not download Python.
+    const choices=document.getElementById("chooser");
+    const intent=e=>{if(e.target.closest("[data-level],#resume,#recentClass"))warm()};
+    choices.addEventListener("pointerdown",intent);
+    choices.addEventListener("focusin",intent);
     const badge=document.createElement("div");
     badge.id="lobbyAccess";
     document.querySelector(".lobby-brand").append(badge);

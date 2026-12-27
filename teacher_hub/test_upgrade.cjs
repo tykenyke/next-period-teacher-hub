@@ -36,7 +36,10 @@ async function dimensions(s){
 }
 async function layouts(){
  await p.goto(base);await p.waitForSelector("#chooseElementary");
- await axe("start");await p.click("#chooseMiddle");await p.waitForSelector("#desk .overview");
+ await axe("start");
+ for(const [width,height] of screens){await p.setViewportSize({width,height});await dimensions("start")}
+ await p.setViewportSize({width:1440,height:900});
+ await p.focus("#chooseMiddle");await p.keyboard.press("Enter");await p.waitForSelector("#desk .overview");
  const names=["home","plan","worksheet","exam","calendar","memo","notice","week"];
  for(const name of names){
   await p.setViewportSize({width:1440,height:900});
@@ -67,9 +70,26 @@ async function layouts(){
  for(const name of names)await nav(name);
  await p.waitForFunction(()=>switchTimes.length===8);timings.push(...await p.evaluate(()=>switchTimes));
  console.log("menu to two animation frames (ms)",timings,"overflow",overflow);
+ for(const theme of ["dark","contrast"]){
+  await p.click("#prefs");await p.selectOption("#theme",theme);await p.click("#settings .primary");
+  for(const name of names){await nav(name);await axe(theme+"-"+name);await dimensions(theme+"-"+name)}
+ }
+ await p.click("#prefs");await p.selectOption("#theme","light");await p.selectOption("#textSize","150");await p.click("#settings .primary");
+ await p.setViewportSize({width:640,height:360});
+ for(const name of names){await nav(name);await dimensions("text150-"+name)}
  assert.deepEqual(overflow,[]);
+ console.log("PASS",screens.length,"sizes plus enlarged text");
+ for(const file of ["elementary25","cases25","high25"]){
+  await p.goto(base+"/web/"+file+".html");
+  assert.equal(await p.locator("article.sheet").count(),25);
+  assert.equal(await p.inputValue("#caseLevel"),file+".html");
+  await p.fill("#q","없는검색어0123");assert.equal(await p.locator("article.sheet:visible").count(),0);
+  await p.fill("#q","");assert.equal(await p.locator("article.sheet:visible").count(),1)
+ }
+ console.log("3 casebooks x 25 examples, search OK");
 }
 async function workflows(){
+ await p.setViewportSize({width:1440,height:900});
  await p.goto(base+"/?level=middle&page=notice");
  await p.waitForSelector("#out .stats");
  await p.fill("#text","행사일 2026년 4월 16일\n참가 동의서 제출 기한 2026년 4월 20일");await p.click("#localRun");await p.waitForSelector("#out .stats");
@@ -79,8 +99,10 @@ async function workflows(){
  await p.fill("#anchor","2026-04-20");await p.click("#keepWeek");await p.waitForSelector("#letterSheet");
  const letter=await p.innerText("#letterSheet");assert.ok(!letter.includes("나침반")&&letter.includes("독서록"),letter);
  console.log("dates, private opt-out OK");
- await nav("home");await p.click("#addTask");await p.fill("#itemName","준비물 확인");await p.selectOption("#priority","높음");await p.click("#eventEditor .primary");await p.waitForSelector("#tasks :text('준비물 확인')");
- await nav("calendar");await p.selectOption("#agendaView","week");await p.waitForSelector("#agenda");
+ await nav("home");await p.click("#reorder");await p.selectOption("#firstCard","1");await p.click("#applyCard");assert.equal(await p.locator(".stack").first().locator("#tasks").count(),1);
+ await p.click("#compareRooms");await p.waitForSelector("#comparison td");await p.keyboard.press("Escape");
+ await p.click("#addTask");await p.fill("#itemName","준비물 확인");await p.selectOption("#priority","높음");await p.click("#eventEditor .primary");await p.waitForSelector("#tasks :text('준비물 확인')");
+ await nav("calendar");await p.selectOption("#agendaView","week");await p.waitForSelector("#agenda");await p.fill("#agendaDay","2026-04-21");await p.waitForSelector("#agenda :text('2026-04-20')");
  await nav("plan");await p.fill("#topic","한글 & <수업> 계획");await p.click("#saveWork");
  await p.fill("#topic","수정한 목표");await p.click("#saveWork");await p.click("#undoWork");
  assert.equal(await p.inputValue("#topic"),"한글 & <수업> 계획");await p.click("#redoWork");assert.equal(await p.inputValue("#topic"),"수정한 목표");
@@ -97,7 +119,16 @@ async function workflows(){
  await p.click("#aiRun");await p.click("#confirmAI");await p.waitForSelector("#basic");assert.equal(paid,1);await p.click("#basic");await p.waitForSelector("#out .stats");
  let start=requests;await p.evaluate(()=>{for(let i=0;i<4;i++)document.getElementById("localRun").click()});await p.waitForSelector("#out .stats");assert.equal(requests-start,1);
  await p.context().setOffline(true);await p.click("#localRun");await p.waitForSelector("#retry");assert.ok(await p.inputValue("#topic"));await p.context().setOffline(false);await p.click("#retry");await p.waitForSelector("#out .stats");
- await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException("quota","QuotaExceededError")}});await p.fill("#topic","용량 초과 테스트");await p.click("#saveWork");assert.match(await p.innerText("#saveState"),/실패/);
+ // The shared-computer view must neither expose nor discard documents on this device.
+ await nav("notice");await p.click("#policy");await p.check("#sensitiveSave");await p.click("#settings .primary");
+ await p.fill("#text","검사 예시 4월 28일(화)");await p.click("#saveWork");
+ await p.click("#policy");await p.selectOption("#modeSave","shared");await p.click("#settings .primary");
+ await p.waitForURL(base+"/");await p.waitForSelector("#chooseMiddle");
+ assert.equal(await p.locator("#resume").count(),0);
+ await p.click("#entryPrefs");await p.selectOption("#modeSave","device");await p.click("#settings .primary");await p.waitForSelector("#resume");
+ await p.click("#resume");await p.waitForSelector("#text");assert.match(await p.inputValue("#text"),/검사 예시/);
+ console.log("shared computer mode and protected return to personal drafts OK");
+ await nav("plan");await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException("quota","QuotaExceededError")}});await p.fill("#topic","용량 초과 테스트");await p.click("#saveWork");assert.match(await p.innerText("#saveState"),/실패/);
  console.log("backup, recovery, redaction, AI failure (mock), repeat click, offline retry, quota error OK")
 }
 (async()=>{try{

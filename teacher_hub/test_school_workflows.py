@@ -240,4 +240,3 @@ class Documents(TestCase):
         self.assertEqual(r["ai"],"ok")
         self.assertNotIn("색연필",sent[0])
         self.assertIn("교복",sent[0])
-

@@ -393,7 +393,7 @@ function handleNav(next,keep=true){
  if(isPaper()&&forms[draftKey()])showResult(forms[draftKey()]);
  else if(((ctx.mode==="demo"||page==="exam")&&(!isPaper()||!forms[page]))||page==="plan"||page==="week")execute(false,true);
 }
-$("services").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b&&doc&&page!==b.dataset.page)handleNav(b.dataset.page)});
+$("services").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b&&doc){if(page!==b.dataset.page)handleNav(b.dataset.page);else toggleMenu(false)}});
 $("reset").onclick=()=>{Vault.capture(true);if(forms._ids)delete forms._ids[page];delete forms[page];if(isPaper())delete forms[draftKey()];handleNav(page,false)};
 function niceError(e){
  if($("dialogError"))$("dialogError").textContent=e.message||String(e);
@@ -404,11 +404,13 @@ function inputField(id,label,type,val,extra=""){
 async function setWorkspace(next,btn,fresh=false,keep=false){
  const before=btn.textContent, parent=btn.closest("form")||$("modalBody");
  if(parent.classList.contains("is-busy"))return;
- const hold=JSON.stringify(next);
+ const formState=()=>($("picked")?.textContent||"")+JSON.stringify([...parent.querySelectorAll("input,select,textarea")].map(e=>[e.id,e.value,e.checked]));
+ const hold=formState();
  parent.classList.add("is-busy");btn.disabled=true;btn.textContent="자료를 읽고 있습니다…";
  try{
   const data=await call("context"+(fresh?"?fresh=true":""),next);
-  if(!btn.isConnected||!$("modal").open||hold!==JSON.stringify(next))return;
+  if(!btn.isConnected||!$("modal").open)return;
+  if(hold!==formState())return niceError("조회 중 조건이 바뀌었습니다. 현재 조건으로 다시 조회하세요.");
   Vault.flush();
   if(keep&&$("fields").childElementCount)forms[page]=formValues();
   if(!keep)forms={};
@@ -494,7 +496,7 @@ function openContext(tab=ctx.mode==="demo"?"neis":ctx.mode){
 }
 function labelDate(s){return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8)}
 function table(cols,rows){
- return '<div class="table-wrap"><table><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+ return '<div class="table-wrap"><table><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td data-label="'+esc(cols[i])+'">'+esc(c)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
 }
 function openData(tab="lessons"){
  if(!doc)return;

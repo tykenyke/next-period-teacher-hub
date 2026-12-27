@@ -198,7 +198,6 @@ const Desk=(()=>{
   }
   const outside=[...(id===rangeKey&&semesterRows||[]),...doc.events,...booked()].filter(e=>e.day.slice(0,7)!==mon&&matches(e));
   const list=[...new Map([...rows,...outside].filter(e=>e.day>=a&&e.day<=b).map(e=>[[e.day,e.title,e.source].join("|"),e])).values()].sort((x,y)=>x.day.localeCompare(y.day));
-  
   holder.innerHTML=`<div class="rowx"><button data-pick="${plus(a,-1)}" class="chip">← 이전</button><input aria-label="조회할 기준일" id="agendaDay" type="date" min="1900-01-01" max="2199-12-31" value="${day}"><button data-pick="${plus(b,1)}" class="chip">다음 →</button></div><p>${a} – ${b} · ${list.length}건 ${id===rangeKey&&!semesterRows?"다른 달 조회 중":"· 등록 누락 가능"}</p>`+list.map(e=>`<button class="eventLine" data-pick="${e.day}"><b>${md(e.day)}</b><span>${esc(e.title)} · ${esc(e.source)}</span></button>`).join("");
   $("agendaDay").onchange=e=>{if(e.target.value&&e.target.checkValidity())select(e.target.value)};
   holder.onclick=e=>{const el=e.target.closest("[data-pick]");if(el)select(el.dataset.pick)}

@@ -35,12 +35,15 @@ const Vault=(()=>{
   }catch{showError();return false}
  }
  function savePrefs(){
-  try{localStorage.setItem(prefs,JSON.stringify(options.mode==="device"?options:{mode:options.mode}))}
-  catch{showError()}
+  try{
+   const saved=options.mode==="device"?options:{...JSON.parse(localStorage.getItem(prefs)||"{}"),mode:options.mode};
+   localStorage.setItem(prefs,JSON.stringify(saved));return true
+  }catch{showError();return false}
  }
  function load(){
   try{
-   options={...defaults,...JSON.parse(localStorage.getItem(prefs)||"{}")};
+   const stored=JSON.parse(localStorage.getItem(prefs)||"{}");
+   options={...defaults,...(stored.mode&&stored.mode!=="device"?{mode:stored.mode}:stored)};
    if(options.mode==="device"){
     const old=JSON.parse(localStorage.getItem(key)||"null");
     if(old){
@@ -233,6 +236,10 @@ const Vault=(()=>{
   <div class="split"><label>화면<select id="theme">${opts(["light","dark","contrast"],options.theme,t=>({light:"밝게",dark:"어둡게",contrast:"고대비"})[t])}</select></label><label>글자 크기<select id="textSize">${opts([100,115,130,150],options.size,n=>n+"%")}</select></label></div>
   <label>통합 검색 단축키<select id="shortcut">${opts(["k","j","/"],options.shortcut,k=>"Ctrl + "+k.toUpperCase())}</select></label>
   <div class="rowx"><button type="submit" class="btn primary">설정 적용</button><button type="button" id="purge" class="lite danger">모든 로컬 자료 삭제</button></div></form>`);
+  if(options.mode!=="device"){
+   $("sensitiveSave").disabled=true;$("keepDays").disabled=true;
+   $("sensitiveSave").closest("label").nextElementSibling.textContent="이 모드에서는 문서를 기기에 기록하지 않습니다. 기기 저장으로 돌아가면 이전 보관 설정이 복원됩니다.";
+  }
   $("purge").onclick=()=>{
    if(!confirm("이 브라우저의 다음 교시 문서, 휴지통, 개인 일정과 설정을 모두 삭제할까요? 되돌릴 수 없습니다."))return;
    clearTimeout(timer);clearTimeout(groupTimer);groupDirty=false;pending=false;conflict=true;
@@ -245,13 +252,22 @@ const Vault=(()=>{
    if(options.private&&!newPrivate&&!confirm("민감 문서의 저장본과 이전 버전을 지울까요?"))return;
    if(options.mode!==mode&&!confirm("화면을 다시 엽니다. 기기에 저장하지 않은 입력은 사라집니다. 계속할까요?"))return;
    const reload=options.mode!==mode;
+   const before=options;
    options={...options,private:newPrivate,days:+$("keepDays").value,theme:$("theme").value,size:$("textSize").value,shortcut:$("shortcut").value};
-   if(options.mode==="device"&&!write()&&(!newPrivate||reload)){
+   if(reload&&options.mode!=="device"&&mode==="device"){
+    try{options={...defaults,...JSON.parse(localStorage.getItem(prefs)||"{}"),mode};if(savePrefs())location.replace("/");else options=before}
+    catch{options=before;showError()}
+    return
+   }
+   if(options.mode==="device"&&!write()){
+    options=before;
     toast("저장 상태를 확인하세요. 다른 탭을 닫은 뒤 백업과 새로고침이 필요할 수 있습니다.");return
    }
-   options.mode=mode;savePrefs();
+   if(reload&&!savePrefs()){options=before;return}
+   options.mode=mode;if(!savePrefs()){options=before;return}
    if(reload){location.replace("/");return}
-   $("modal").close();theme();refresh();lobby()
+   $("modal").close();theme();refresh();lobby();
+   if($("policy"))$("policy").parentNode.firstChild.textContent=allowed(page)?"이 기기에 자동 저장 중 ":"현재 탭에서만 보관합니다. ";
   };
  }
  function favorite(){

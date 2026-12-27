@@ -224,4 +224,3 @@ def overlaps(hit, events, day_lessons, line):
             result.append(issue(hit,"warn","시간표 교시 충돌 가능성",
                 f"{lesson['period']}교시에 {lesson['subject']} 수업이 등록돼 있습니다. 수업 변경 여부를 확인하세요."))
     return result
-
