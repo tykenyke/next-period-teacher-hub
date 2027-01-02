@@ -88,13 +88,22 @@ async function call(url,payload,signal){
 const statusLabels={busy:"조회 한도",upstream:"응답 지연",unavailable:"연결 불가",ok:"조회",empty:"미등록",manual:"직접 입력",demo:"예시",network:"연결 실패",no_key:"키 없음",mismatch:"자료 불일치",partial:"누락 감지",format:"형식 오류",api:"응답 오류"};
 const apiTitles={mealServiceDietInfo:"급식",classInfo:"학급",SchoolSchedule:"학사일정",hisTimetable:"시간표",misTimetable:"시간표",elsTimetable:"시간표"};
 function dataStatus(){
- return Object.entries(doc.sources).map(([k,v])=>{
+ const causes=new Map(Object.entries({
+  DNS:"나이스 서버 주소를 찾을 수 없습니다",TIMEOUT:"나이스 응답 시간이 초과되었습니다",
+  TLS_VERIFY:"나이스 서버 인증서 확인에 실패했습니다",TLS:"나이스 보안 연결에 실패했습니다",
+  NON_JSON:"나이스가 예상과 다른 형식으로 응답했습니다",RESET:"나이스 연결이 끊겼습니다",
+  REFUSED:"나이스 연결이 거부되었습니다",CONNECTION:"나이스 서버에 연결할 수 없습니다"
+ }));
+ const reasons=new Set();
+ const summary=Object.entries(doc.sources).map(([k,v])=>{
+  if(v.status==="network"&&causes.has(v.diagnostic))reasons.add(causes.get(v.diagnostic));
   const count=k.endsWith("Timetable")?v.rows-(v.closed_slots||0)-(v.invalid||0)-(v.duplicates||0):v.rows;
   const label=statusLabels[v.status]||"확인 필요";
   const total=Number(count||0).toLocaleString()+"건";
   if(["ok","demo"].includes(v.status))return apiTitles[k]+" "+total;
   return apiTitles[k]+" "+label+(v.status==="partial"?" "+total:"");
  }).join(" · ");
+ return reasons.size?summary+" · "+[...reasons].join(". ")+". 잠시 후 학교 자료를 다시 조회하세요.":summary;
 }
 function header(){
  $("levelTitle").textContent=LEVELS[level].title+" 교사 업무 도우미";

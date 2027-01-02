@@ -43,13 +43,22 @@ def lookup(action, payload):
     def timetable():
         return neis.window(p.school_id, p.grade, p.start, p.end, fresh=True, level=p.level)
 
-    if not p.include_meals:
-        return timetable()
-    with ThreadPoolExecutor(1) as pool:
-        food = pool.submit(meals.overview, p, fresh=True)
+    if p.include_meals:
+        with ThreadPoolExecutor(1) as pool:
+            food = pool.submit(meals.overview, p, fresh=True)
+            school = timetable()
+            menu = food.result()
+        school = {**school, "meals": menu["meals"], "sources": {**school["sources"], **menu["sources"]}}
+    else:
         school = timetable()
-        menu = food.result()
-    return {**school, "meals": menu["meals"], "sources": {**school["sources"], **menu["sources"]}}
+    # Only fixed categories cross the browser boundary. Do not modify cached results.
+    sources = {}
+    for name, meta in school["sources"].items():
+        status = meta["status"]
+        if isinstance(status, neis.NetworkStatus):
+            meta = {**meta, "status": "network", "diagnostic": status.diagnostic}
+        sources[name] = meta
+    return {**school, "sources": sources}
 
 
 def answer(message):

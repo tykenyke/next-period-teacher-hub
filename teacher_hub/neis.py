@@ -68,6 +68,23 @@ class NeisError(Exception):
     """인증키나 호출 URL이 오류 문구로 출력되지 않게 한다."""
 
 
+class NetworkStatus(str):
+    """Keep the existing 'network' status for retries and incomplete-data checks."""
+
+    def __new__(cls, cause):
+        import socket
+        import ssl
+        reason = getattr(cause, "reason", cause)
+        status = super().__new__(cls, "network")
+        status.diagnostic = next((code for kind, code in (
+            (socket.gaierror, "DNS"), (TimeoutError, "TIMEOUT"),
+            (ssl.SSLCertVerificationError, "TLS_VERIFY"), (ssl.SSLError, "TLS"),
+            (ValueError, "NON_JSON"), (ConnectionResetError, "RESET"),
+            (ConnectionRefusedError, "REFUSED"),
+        ) if isinstance(reason, kind)), "CONNECTION")
+        return status
+
+
 def _page(name, params, page):
     if sys.platform == "emscripten":
         from js import publicSchoolPage
@@ -96,9 +113,9 @@ def _page(name, params, page):
             if exc.code < 500 or attempt:
                 raise NeisError("upstream" if exc.code >= 500 else "api") from None
             time.sleep(0.4)
-        except (TimeoutError, OSError, ValueError):
+        except (TimeoutError, OSError, ValueError) as exc:
             if attempt:
-                raise NeisError("network") from None
+                raise NeisError(NetworkStatus(exc)) from None
             time.sleep(0.4)
     try:
         if "RESULT" in doc:
@@ -228,7 +245,7 @@ def _call(name, query):
         rows = fetch(name, **query)
         return rows, "ok" if rows else "empty"
     except NeisError as e:
-        return [], str(e)
+        return [], e.args[0] if e.args and isinstance(e.args[0], NetworkStatus) else str(e)
 
 
 def _span(start, end, **extra):

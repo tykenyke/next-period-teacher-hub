@@ -39,7 +39,8 @@ try:
     # Include the scroll styles and component scripts in Streamlit's cache key.
     cloud = Path(__file__).parent
     assets = browser_files(tuple((cloud / name).stat().st_mtime_ns
-                                 for name in ("assets.py", "channel.js", "worker.js")))
+                                 for name in ("assets.py", "channel.js", "worker.js",
+                                              "../web/app.js", "../neis.py")))
 except Exception:
     st.error("수업 도구 파일을 준비하지 못했습니다. 네트워크 연결을 확인하고 다시 시도하세요.")
     if st.button("다시 준비하기"):

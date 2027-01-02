@@ -1,5 +1,8 @@
 """Exercise the Streamlit boundary without a real credential or network access."""
 import json
+import socket
+import ssl
+from urllib.error import URLError
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -9,6 +12,8 @@ from zipfile import ZipFile
 import neis
 from cloud import assets, lookup
 from public_site import bridge
+
+REAL_PAGE = neis._page
 
 
 class StreamlitLookupTests(unittest.TestCase):
@@ -58,6 +63,27 @@ class StreamlitLookupTests(unittest.TestCase):
         self.page.return_value = (0, [])
         empty = lookup.lookup("context", self.query)
         self.assertEqual({s["status"] for s in empty["sources"].values()}, {"empty"})
+
+    def test_network_diagnostics_preserve_failures_and_exclude_private_details(self):
+        private = "test-only-secret"
+        self.page.side_effect = REAL_PAGE
+        for cause, diagnostic in (
+            (socket.gaierror(private), "DNS"), (TimeoutError(private), "TIMEOUT"),
+            (ssl.SSLCertVerificationError(private), "TLS_VERIFY"), (ssl.SSLError(private), "TLS"),
+            (ValueError(private), "NON_JSON"), (ConnectionResetError(private), "RESET"),
+            (ConnectionRefusedError(private), "REFUSED"), (OSError(private), "CONNECTION"),
+        ):
+            error = cause if isinstance(cause, ValueError) else URLError(cause)
+            with self.subTest(diagnostic=diagnostic), patch.object(neis, "config", return_value={"NEIS_API_KEY": private}), \
+                    patch.object(neis, "urlopen", side_effect=error) as request, patch.object(neis.time, "sleep"):
+                result = lookup.lookup("context", self.query)
+                self.assertEqual(request.call_count, 8)
+                encoded = json.dumps(result)
+                self.assertNotIn(private, encoded)
+                self.assertNotIn("open.neis.go.kr", encoded)
+                reply = json.loads(bridge.respond("context", json.dumps(dict(self.query, mode="neis")), encoded))
+                for source in reply["result"]["sources"].values():
+                    self.assertEqual((source["status"], source["diagnostic"]), ("network", diagnostic))
 
     def test_mismatch_rejected_at_source_and_browser(self):
         valid = lookup.lookup("context", self.query)
