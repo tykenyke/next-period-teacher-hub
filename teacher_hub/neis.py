@@ -44,6 +44,7 @@ def registry_file(level):
 LOCK = threading.RLock()
 _CACHE = {}
 _IN_FLIGHT = {}
+_RECENT = {}
 
 
 def config():
@@ -165,6 +166,7 @@ def refresh_registry(level="middle"):
         registry.cache_clear()
         school_index.cache_clear()
         _CACHE.clear()
+        _RECENT.clear()
     return data
 
 
@@ -231,21 +233,101 @@ def _call(name, query):
         return [], str(e)
 
 
-def range_call(name, base, prefix, start, end):
-    """31일 이하의 겹치지 않는 조회로 나눈다. 제한·장애 시 남은 기간을 결측으로 남긴다."""
+def _span(start, end, **extra):
+    return dict(start=start.isoformat(), end=end.isoformat(), **extra)
+
+
+def _remember(key, first, last, rows, fetched):
+    # Only validated public responses, never teacher edits. A newer empty
+    # response also supersedes older rows for the days it covers.
+    with LOCK:
+        entry = key, first, last
+        _RECENT.pop(entry, None)
+        _RECENT[entry] = (time.monotonic(), fetched, rows)
+        while len(_RECENT) > 48:
+            _RECENT.pop(next(iter(_RECENT)))
+
+
+def _recover(key, first, last):
+    """Reuse only overlapping days. Newest successful query wins per day."""
+    level, school_id, year, grade, table = key
+    column = {"SchoolSchedule":"AA_YMD", "timetable":"ALL_TI_YMD", "meals":"MLSV_YMD"}[table]
+    with LOCK:
+        recent = [(a,b,stamp,rows) for (scope,a,b),(clock,stamp,rows) in reversed(_RECENT.items())
+                  if scope == key and a <= last and b >= first and time.monotonic()-clock < 86400]
+    gaps = [(first, last)]
+    recovered, used = [], []
+    def include(a, b, stamp, rows):
+        remaining = []
+        for left, right in gaps:
+            lo, hi = max(a,left), min(b,right)
+            if lo > hi:
+                remaining.append((left,right))
+                continue
+            lo_key, hi_key = lo.strftime("%Y%m%d"), hi.strftime("%Y%m%d")
+            recovered.extend(row for row in rows if lo_key <= str(row.get(column)) <= hi_key)
+            used.append(_span(lo,hi,fetched=stamp))
+            if left < lo:
+                remaining.append((left,lo-timedelta(days=1)))
+            if hi < right:
+                remaining.append((hi+timedelta(days=1),right))
+        return remaining
+    for a,b,stamp,rows in recent:
+        gaps = include(a,b,stamp,rows)
+        if not gaps:
+            break
+    if gaps:
+        saved = backup(level,school_id,year)
+        if saved and (table == "SchoolSchedule" or saved.get(table) and saved.get("start") and saved.get("end")):
+            a,b = (first,last) if table == "SchoolSchedule" else (
+                max(first,date.fromisoformat(saved["start"])),min(last,date.fromisoformat(saved["end"])))
+            if a <= b:
+                gaps = include(a,b,saved["fetched"],backup_rows(saved,table,grade,a,b))
+    return recovered, used, gaps
+
+
+def range_data(name, base, prefix, start, end, backup_key=None, fetched=None):
+    """Each request covers at most 31 days. A failed slice must not hide a later one."""
     if not 0 <= (end-start).days < 366:
         raise ValueError("한 번에 1~366일까지 조회할 수 있습니다.")
-    rows, cursor = [], start
+    rows, cursor, missing, archived = [], start, [], []
+    live = False
     while cursor <= end:
         last = min(end, cursor + timedelta(days=30))
         query = {**base, prefix+"_FROM_YMD":cursor.strftime("%Y%m%d"), prefix+"_TO_YMD":last.strftime("%Y%m%d")}
         batch, status = _call(name, query)
-        if status not in ("ok", "empty"):
-            missing = dict(start=cursor.isoformat(), end=end.isoformat(), reason=status)
-            return rows, "partial" if cursor > start else status, missing
-        rows.extend(batch)
+        if status in ("ok", "empty"):
+            live = True
+            rows.extend(batch)
+            if backup_key:
+                _remember(backup_key,cursor,last,batch,fetched or now())
+        else:
+            # Do not keep querying on quotas, missing credentials or invalid requests.
+            if status not in ("upstream","network","partial"):
+                last = end
+            gaps = [(cursor,last)]
+            if backup_key and status in FAILURES | {"partial"}:
+                restored, used, gaps = _recover(backup_key,cursor,last)
+                rows.extend(restored)
+                archived.extend(used)
+            missing.extend(_span(a,b,reason=status) for a,b in gaps)
         cursor = last + timedelta(days=1)
-    return rows, "ok" if rows else "empty", None
+    meta = dict(missing=missing[0] if missing else None)
+    status = "ok" if rows else "empty"
+    if archived:
+        status = "archive"
+        meta.update(archived_at=min(s["fetched"] for s in archived),
+                    archived_from=min(s["start"] for s in archived), archived_ranges=archived,
+                    includes_live=live)
+    if missing:
+        status = "partial" if live or archived else missing[0]["reason"]
+        meta["missing_ranges"] = missing
+    return rows, status, meta
+
+
+def range_call(name, base, prefix, start, end):
+    rows, status, meta = range_data(name,base,prefix,start,end)
+    return rows, status, meta["missing"]
 
 
 def _events(rows, grade, level, excluded=None):
@@ -286,7 +368,7 @@ def _cached(key, fresh, factory):
     """캐시는 나이스 공개 응답에 한정한다. 같은 조회가 동시에 들어오면 한 번만 실행한다."""
     with LOCK:
         prev = _CACHE.get(key)
-        if not fresh and prev and time.monotonic() - prev[0] < (60 if prev[1].get("archived") else 600):
+        if not fresh and prev and time.monotonic() - prev[0] < (60 if prev[1].get("archived") or prev[1].get("incomplete") else 600):
             return prev[1]
         pending = _IN_FLIGHT.get(key)
         if pending is None:
@@ -296,7 +378,16 @@ def _cached(key, fresh, factory):
     try:
         doc = factory()
         statuses = {x["status"] for x in doc["sources"].values()}
-        if statuses <= {"ok", "empty", "archive"}:
+        planning = key[0] in ("window","meals") and key[-1] is True
+        if planning or statuses <= {"ok", "empty", "archive"}:
+            # The context and the following plan must use the same result,
+            # including when some requests failed. Explicit retries bypass it.
+            if not statuses <= {"ok","empty","archive"}:
+                doc["incomplete"] = True
+            if (key[0]=="window" and statuses=={"archive"} and prev
+                    and all(not s.get("includes_live") and s.get("archived_at")==prev[1]["fetched"]
+                            for s in doc["sources"].values())):
+                doc.update(stale=True, failed_at=doc["fetched"], fetched=prev[1]["fetched"])
             with LOCK:
                 while len(_CACHE) >= 48:
                     _CACHE.pop(next(iter(_CACHE)))
@@ -313,16 +404,6 @@ def _cached(key, fresh, factory):
                    "sources":{"SchoolSchedule":meta}}
             with LOCK:
                 _CACHE[key] = (prev[0], doc)
-        elif (key[0] == "window" and prev and time.monotonic() - prev[0] < 86400
-              and statuses <= {"network", "busy", "upstream", "api", "unavailable", "ok", "empty"}
-              and doc["sources"][TIMETABLE[doc["level"]]]["status"] not in ("ok", "empty")):
-            # 빈 목록(정상 응답)을 과거 일정으로 대체하지 않고, 서로 다른 시점의 자료를 섞지 않는다.
-            old = prev[1]
-            doc = {**old, "stale":True, "failed_at":doc["fetched"],
-                   "sources": {api:{**v, "status":"stale", "retry_status":doc["sources"][api]["status"]}
-                               for api,v in old["sources"].items()}}
-            with LOCK:
-                _CACHE[key] = (prev[0], doc)
         request.set_result(doc)
         return doc
     except Exception as exc:
@@ -336,6 +417,7 @@ def _cached(key, fresh, factory):
 FAILURES = {"network", "busy", "upstream", "unavailable", "api"}
 
 
+@lru_cache(maxsize=4)
 def backup(level, school_id, year):
     """Only use reviewed public fields scoped to a registered school and academic year."""
     if school_id not in school_index(level) or not re.fullmatch(r"\d{4}", str(year)):
@@ -362,12 +444,14 @@ def backup_rows(saved, table, grade, start, end):
         return []
     date_key = {"SchoolSchedule":"AA_YMD","timetable":"ALL_TI_YMD","meals":"MLSV_YMD"}.get(table)
     records = []
+    lower, upper = start.strftime("%Y%m%d"), end.strftime("%Y%m%d")
+    date_index = part["fields"].index(date_key) if date_key else None
+    grade_index = part["fields"].index("GRADE") if table in ("classInfo","timetable") else None
     for values in part["rows"]:
-        row = dict(zip(part["fields"], values, strict=True))
-        if table in ("classInfo","timetable") and str(row["GRADE"]) != str(grade):
+        if grade_index is not None and str(values[grade_index]) != str(grade):
             continue
-        if not date_key or start.strftime("%Y%m%d") <= row[date_key] <= end.strftime("%Y%m%d"):
-            records.append(row)
+        if date_index is None or lower <= values[date_index] <= upper:
+            records.append(dict(zip(part["fields"], values, strict=True)))
     return records
 
 
@@ -423,11 +507,35 @@ def month_schedule(level, school_id, grade, month, fresh=False):
 
 
 def _window(school, grade, start, end, level="middle", allow_backup=False):
+    fetched = now()
     timetable = TIMETABLE[level]
     base = {"ATPT_OFCDC_SC_CODE": school["office"], "SD_SCHUL_CODE": school["code"]}
-    jobs = {"classInfo": lambda: (*_call("classInfo", dict(**base, AY=academic(start), GRADE=str(grade))), None),
-            "SchoolSchedule": lambda: range_call("SchoolSchedule", base, "AA", start, end),
-            timetable: lambda: range_call(timetable, dict(**base, GRADE=str(grade)), "TI", start, end)}
+    year = academic(start)
+    def scope(table):
+        return (level,school["id"],year,grade,table) if allow_backup else None
+
+    def classes_for_year():
+        rows, status = _call("classInfo", dict(**base, AY=year, GRADE=str(grade)))
+        key = scope("classInfo")
+        first = date(int(year),3,1)
+        if key and status in ("ok","empty"):
+            _remember(key,first,first,rows,fetched)
+        elif key and status in FAILURES:
+            with LOCK:
+                previous = _RECENT.get((key,first,first))
+            if previous and time.monotonic()-previous[0] < 86400:
+                _, stamp, rows = previous
+            else:
+                saved = backup(level,school["id"],year)
+                rows = backup_rows(saved,"classInfo",grade,start,end)
+                stamp = saved["fetched"] if rows else None
+            if stamp:
+                return rows, "archive", dict(archived_at=stamp,missing=None)
+        return rows, status, dict(missing=None)
+
+    jobs = {"classInfo": classes_for_year,
+            "SchoolSchedule": lambda: range_data("SchoolSchedule", base, "AA", start, end, scope("SchoolSchedule"), fetched),
+            timetable: lambda: range_data(timetable, dict(**base, GRADE=str(grade)), "TI", start, end, scope("timetable"), fetched)}
     if sys.platform == "emscripten":
         # The browser worker already runs separately from the UI.
         data = {api: job() for api, job in jobs.items()}
@@ -435,23 +543,16 @@ def _window(school, grade, start, end, level="middle", allow_backup=False):
         with ThreadPoolExecutor(max_workers=3) as pool:
             fut = {api: pool.submit(job) for api, job in jobs.items()}
             data = {api: f.result() for api, f in fut.items()}
-    archived = {}
-    if allow_backup and any(v[1] in FAILURES or v[1]=="partial" for v in data.values()):
-        saved = backup(level,school["id"],academic(start))
-        for api, (original,status,missing) in data.items():
-            if status not in FAILURES and not (status=="partial" and missing and missing["reason"] in FAILURES):
-                continue
-            first_missing = date.fromisoformat(missing["start"]) if missing else start
-            rows = backup_rows(saved,"timetable" if api==timetable else api,grade,first_missing,end)
-            if rows:
-                data[api] = (original+rows,"archive",None)
-                archived[api] = (saved["fetched"],first_missing.isoformat())
     class_label = class_labeler(level, data["classInfo"][0] + data[timetable][0])
     unassigned, excluded, seen = [], [], set()
     classes = {class_label(r) for r in data["classInfo"][0]}
     declared = sorted(classes - {""})
     lessons, invalid = [], {timetable: 0, "classInfo":sum(not class_label(r) for r in data["classInfo"][0])}
     duplicates = {timetable:0}
+    events, invalid["SchoolSchedule"] = _events(data["SchoolSchedule"][0], grade, level, excluded)
+    closed = {event["day"] for event in events if event["applies"]=="yes"
+              and event["kind"] in {"공휴일","휴업일","휴교일"}}
+    closed_slots = 0
     for r in data[timetable][0]:
         room, subject = class_label(r), str(r.get("ITRT_CNTNT") or "").strip()
         day, code = _safe_day(r.get("ALL_TI_YMD")), clean_class(r.get("PERIO"))
@@ -462,6 +563,12 @@ def _window(school, grade, start, end, level="middle", allow_backup=False):
             continue
         missing = [name for name, valid in (("날짜",day),("학급",room),("교시",1 <= period <= 30),
                                             ("수업 과목",subject)) if not valid]
+        if missing == ["수업 과목"] and day in closed:
+            closed_slots += 1
+            excluded.append(dict(day=day, room=room, period=period, category="closed",
+                                 reason="학사일정상 휴업일·공휴일의 빈 교시",
+                                 impact="수업 시수에 포함하지 않습니다."))
+            continue
         if missing:
             invalid[timetable] += 1
             excluded.append(dict(day=day, room=room, period=period or None,
@@ -476,17 +583,17 @@ def _window(school, grade, start, end, level="middle", allow_backup=False):
         lessons.append(dict(day=day, room=room, period=period, subject=subject,
                             course=str(r.get("DGHT_CRSE_SC_NM") or ""), source="NEIS"))
         classes.add(room)
-    events, invalid["SchoolSchedule"] = _events(data["SchoolSchedule"][0], grade, level, excluded)
     duplicates["SchoolSchedule"] = len(data["SchoolSchedule"][0])-len(events)-invalid["SchoolSchedule"]
     sources = {name: {"status": code, "rows": len(rows), "invalid": invalid.get(name, 0),
-                      "duplicates":duplicates.get(name,0), "missing":missing,
+                      "duplicates":duplicates.get(name,0), **meta,
                       "loaded": max((str(x.get("LOAD_DTM") or "") for x in rows), default="")}
-               for name, (rows, code, missing) in data.items()}
-    for api, (timestamp, first_missing) in archived.items():
-        sources[api]["archived_at"] = timestamp
-        sources[api]["archived_from"] = first_missing
-        for item in {timetable:lessons, "SchoolSchedule":events}.get(api, []):
-            if item["day"] >= first_missing:
+               for name, (rows, code, meta) in data.items()}
+    archived = any(meta.get("archived_at") for meta in sources.values())
+    sources[timetable]["closed_slots"] = closed_slots
+    for api, items in ((timetable,lessons),("SchoolSchedule",events)):
+        spans = sources[api].get("archived_ranges",[])
+        for item in items:
+            if any(s["start"] <= item["day"] <= s["end"] for s in spans):
                 item["source"] = "NEIS 보관본"
     # 학교마다 2학기 시작일이 다르므로 공개 시간표에서 확인되는 경계를 사용한다.
     terms = {}
@@ -498,7 +605,7 @@ def _window(school, grade, start, end, level="middle", allow_backup=False):
     return dict(level=level, school=school, grade=grade, start=start.isoformat(), end=end.isoformat(),
                 lessons=lessons, events=events, classes=sorted(classes - {""}), declared=declared,
                 year=academic(start), semesters=sorted(terms), terms=terms, excluded=excluded,
-                sources=sources, fetched=now(), mode="neis", archived=bool(archived),
+                sources=sources, fetched=fetched, mode="neis", archived=archived,
                 **({"unassigned":unassigned} if level=="high" else {}))
 
 

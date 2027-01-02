@@ -88,7 +88,13 @@ async function call(url,payload,signal){
 const statusLabels={archive:"보관본",stale:"마지막 정상 자료",busy:"조회 한도",upstream:"응답 지연",unavailable:"연결 불가",ok:"조회",empty:"미등록",manual:"직접 입력",demo:"예시",network:"연결 실패",no_key:"키 없음",mismatch:"자료 불일치",partial:"누락 감지",format:"형식 오류",api:"응답 오류"};
 const apiTitles={mealServiceDietInfo:"급식",classInfo:"학급",SchoolSchedule:"학사일정",hisTimetable:"시간표",misTimetable:"시간표",elsTimetable:"시간표"};
 function dataStatus(){
- return Object.entries(doc.sources).map(([k,v])=>apiTitles[k]+" "+(v.status==="ok"||v.status==="demo"?v.rows.toLocaleString()+"건":statusLabels[v.status]||"확인 필요")).join(" · ");
+ return Object.entries(doc.sources).map(([k,v])=>{
+  const count=k.endsWith("Timetable")?v.rows-(v.closed_slots||0)-(v.invalid||0)-(v.duplicates||0):v.rows;
+  const label=statusLabels[v.status]||"확인 필요";
+  const total=Number(count||0).toLocaleString()+"건";
+  if(["ok","demo"].includes(v.status))return apiTitles[k]+" "+total;
+  return apiTitles[k]+" "+label+(["partial","archive","stale"].includes(v.status)?" "+total:"");
+ }).join(" · ");
 }
 function header(){
  $("levelTitle").textContent=LEVELS[level].title+" 교사 업무 도우미";
@@ -633,7 +639,7 @@ function chooseLevel(push=false){
  if(push)history.pushState(null,"","/");
  document.title="다음 교시 · 학교급 선택";window.scrollTo(0,0);$("welcomeTitle").focus({preventScroll:true});
 }
-async function enterLevel(kind,preset="",push=false,view=""){
+async function enterLevel(kind,preset="",push=false,view="",lookup=null){
  if(!Object.hasOwn(LEVELS,kind))return;
  if(!$("workspace").hidden)chooseLevel(false);
  const token=++navigation;
@@ -650,8 +656,8 @@ async function enterLevel(kind,preset="",push=false,view=""){
    if(token!==navigation||!doc)return;
   }else{
    if(token!==navigation)return;
-   const next=saved?.ctx||demoFor(level);
-   const data=saved?.doc||await call("context",next);
+   const next=saved?.ctx||lookup||demoFor(level);
+   const data=saved?.doc||await call(lookup?"context?fresh=true":"context",next);
    if(token!==navigation)return;
    ctx=next;doc=data;forms=saved?.forms||{};
    header();handleNav(Object.hasOwn(pages,view)?view:saved?.page||"home",false);
@@ -670,7 +676,19 @@ async function enterLevel(kind,preset="",push=false,view=""){
 function route(){
  const params=new URLSearchParams(location.search);
  const id=params.get("case")||"",kind=params.get("level")||(id?"middle":"");
- if(Object.hasOwn(LEVELS,kind))enterLevel(kind,id,false,params.get("page"));else chooseLevel();
+ if(!Object.hasOwn(LEVELS,kind))return chooseLevel();
+ const view=params.get("page");
+ let lookup=null;
+ // A link can reopen a public school query, never a draft or a paid request.
+ if(!id&&view==="plan"&&params.has("school")){
+  const school_id=params.get("school"),grade=Number(params.get("grade")),room=params.get("room")||"1";
+  const start=params.get("from"),end=params.get("to");
+  if(/^[A-Z]10-[A-Za-z0-9]{7}$/.test(school_id)&&Number.isInteger(grade)&&grade>=1&&grade<=(kind==="elementary"?6:3)
+     &&/^\d{1,3}$/.test(room)&&[start,end].every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d))&&start<=end){
+   lookup={...demoFor(kind),mode:"neis",school_id,grade,room,start,end,include_meals:true};
+  }
+ }
+ enterLevel(kind,id,false,view,lookup);
 }
 levelButtons.forEach(b=>b.addEventListener("click",()=>enterLevel(b.dataset.level,"",true)));
 $("switchLevel").onclick=()=>chooseLevel(true);

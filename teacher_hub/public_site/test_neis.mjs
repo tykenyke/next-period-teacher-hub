@@ -36,5 +36,15 @@ try{
   await check(27,()=>new Response("",{status:429}),1,429,{error:"busy"});
   await check(26,()=>Response.json({RESULT:{CODE:"ERROR-290"}}),1,502,{error:"api"});
   await check(25,()=>Response.json({}),1,502,{error:"format"});
+  const lesson={ALL_TI_YMD:"20270104",CLASS_NM:"3",ITRT_CNTNT:"수학"};
+  const timetable=new Request("https://hub.example/api/neis/elsTimetable?ATPT_OFCDC_SC_CODE=B10&SD_SCHUL_CODE=7132117&GRADE=6&TI_FROM_YMD=20270101&TI_TO_YMD=20270115&page=1");
+  calls=0;
+  scenario=i=>i<3?new Response("temporary",{status:502}):Response.json({
+    elsTimetable:[{head:[{list_total_count:1}]},{row:[lesson]}]
+  });
+  const latest=await app.fetch(timetable,env);
+  assert.equal(calls,3);
+  assert.equal(latest.status,200);
+  assert.deepEqual(await latest.json(),{total:1,rows:[lesson]});
   console.log("NEIS retries, failure recovery, caching, empty, limits, invalid responses OK");
 }finally{global.fetch=original}

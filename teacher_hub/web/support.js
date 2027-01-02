@@ -36,7 +36,13 @@ const Support=(()=>{
  $("quickHelp").onclick=()=>help("home");$("how").onclick=()=>help();
  function dataAlert(){
   const n=doc.excluded?.length||0;
-  if(n)$("alert").insertAdjacentHTML("afterbegin",`<p>시간표 ${n}건은 수업 정보가 충분하지 않아 계산에서 제외했어요. <button id="whySkip"><u>제외 자료와 영향 보기</u></button></p>`);
+  if(n){
+   const closed=doc.excluded.filter(x=>x.category==="closed").length;
+   const labels=[];
+   if(closed)labels.push("휴업일·공휴일의 빈 교시 "+closed+"칸");
+   if(n>closed)labels.push("정보가 부족한 자료 "+(n-closed)+"건");
+   $("alert").insertAdjacentHTML("afterbegin",`<p>계산에서 제외한 항목 · ${labels.join(" · ")} <button id="whySkip"><u>제외 자료와 영향 보기</u></button></p>`);
+  }
   if(n)$("whySkip").onclick=()=>openModal("시수 계산에서 제외한 자료",table(["날짜","학급","교시","제외 이유","계산에 미치는 영향"],doc.excluded.map(x=>[x.day||"미정",x.room||"미정",x.period||"미정",x.reason,x.impact]))+'<button class="btn primary" id="fixMissing">시간표 직접 보완</button>',true)||($("fixMissing").onclick=()=>openData("manual"));
   if(doc.stale){$("sourceLabel").textContent="이전 조회 자료";$("alert").hidden=false;$("alert").insertAdjacentHTML("afterbegin","<strong>⚠ 연결 실패 · 마지막 정상 자료입니다. 최신 시간표를 확인하세요.</strong>")}
   $("sourceLabel").title=(doc.fetched||"")+" "+(doc.semesters||[]).map(t=>t+"학기").join(" ");

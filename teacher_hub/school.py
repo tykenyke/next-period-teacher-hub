@@ -272,25 +272,27 @@ def build(p, fresh=False, public=None):
         for api, meta in doc["sources"].items():
             label = {"SchoolSchedule":"학사일정","classInfo":"학급 정보",
                      "mealServiceDietInfo":"급식"}.get(api,"시간표")
-            if meta["status"]=="archive":
+            if meta.get("archived_at"):
                 archived.append(label)
-            elif meta["status"] in neis.FAILURES and not meta["rows"]:
+            if meta["status"] in neis.FAILURES and not meta["rows"]:
                 unavailable.append(label)
                 continue
-            elif meta["status"] not in ("ok","stale"):
+            elif meta["status"] not in ("ok","stale","archive","partial"):
                 warnings.append(label + " · " + STATUS.get(meta["status"], "확인 필요"))
-            if skipped := meta.get("missing"):
-                warnings.append(f"{label} {skipped['start']} ~ {skipped['end']} 자료를 불러오지 못했어요. 이 기간은 계산에 포함되지 않습니다.")
+            if meta.get("missing"):
+                gaps = meta.get("missing_ranges") or [meta["missing"]]
+                dates = ", ".join(f"{g['start']} ~ {g['end']}" for g in gaps)
+                warnings.append(f"{label} 일부 기간 누락 · {dates} 자료를 불러오지 못했어요. 해당 구간은 계산에서 제외했습니다.")
             if meta.get("invalid"):
                 what = {"시간표":"수업 정보가","학사일정":"날짜나 행사명이","급식":"끼니나 메뉴가","학급 정보":"반 이름이"}[label]
                 warnings.append(f"{label} {meta['invalid']}건은 {what} 충분하지 않아 계산에서 제외했어요. "
                                 +("제외된 자료를 확인하거나 직접 보완할 수 있습니다." if label=="시간표" else "학교의 최신 자료를 확인하세요."))
             if meta.get("duplicates"):
                 warnings.append(f"{label}에서 같은 내용이 반복된 {meta['duplicates']}건은 한 번만 반영했어요.")
-        if archived:
+        if archived and not doc.get("stale"):
             stamp=min(v["archived_at"] for v in doc["sources"].values() if v.get("archived_at"))
-            warnings.insert(0, "·".join(archived)+" 실시간 조회 실패. "+stamp[:16].replace("T"," ")+
-                            " 기준 나이스 보관본을 사용했습니다. 최신 자료와 대조하세요.")
+            warnings.insert(0, "·".join(archived)+" · 실시간 조회가 안 된 구간에 나이스 보관본을 사용했습니다. "
+                            +stamp[:16].replace("T"," ")+" 기준으로, 최신 자료와 다를 수 있습니다.")
         if unavailable:
             warnings.insert(0, f"{p.start} ~ {p.end} "+ "·".join(unavailable)+
                             " 조회 실패. 해당 자료를 계산에서 제외했습니다. 학교 자료를 다시 조회하세요.")

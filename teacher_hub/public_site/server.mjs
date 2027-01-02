@@ -84,9 +84,8 @@ async function read(name,params,key,timeout){
   return result;
 }
 async function readWithRetry(name,params,key){
-  // Fit transient retries within the original 14s request budget. A complete
-  // calendar month is small; other endpoints can return up to 1000 rows.
-  const waits=name==="SchoolSchedule"?[4000,4500,5000]:[6500,7000];
+  // Retry transient failures on all resources within the original 14s budget.
+  const waits=[4000,4500,5000];
   for(const [index,timeout] of waits.entries()){
     try{return await read(name,params,key,timeout)}
     catch(err){

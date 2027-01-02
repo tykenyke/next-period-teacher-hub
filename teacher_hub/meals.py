@@ -97,15 +97,8 @@ def overview(p, fresh=False, allow_backup=False):
     name = "mealServiceDietInfo"
     def load():
         query = {"ATPT_OFCDC_SC_CODE": school["office"], "SD_SCHUL_CODE": school["code"]}
-        rows,status,missing = neis.range_call(name,query,"MLSV",p.start,p.end)
-        if allow_backup and (status in neis.FAILURES or
-                             (status=="partial" and missing and missing["reason"] in neis.FAILURES)):
-            saved=neis.backup(p.level,p.school_id,neis.academic(p.start))
-            first_missing=date.fromisoformat(missing["start"]) if missing else p.start
-            extra=neis.backup_rows(saved,"meals",p.grade,first_missing,p.end)
-            if extra:
-                rows=rows+extra
-                status,missing="archive",None
+        key = (p.level,p.school_id,neis.academic(p.start),None,"meals") if allow_backup else None
+        rows,status,details = neis.range_data(name,query,"MLSV",p.start,p.end,key)
         grouped,invalid = defaultdict(list),0
         for r in rows:
             try:
@@ -116,12 +109,10 @@ def overview(p, fresh=False, allow_backup=False):
                 grouped[key].extend(items)
             except (KeyError,ValueError,TypeError):
                 invalid += 1
-        meta = {"status":status, "rows":len(rows), "invalid":invalid, "missing":missing,
+        meta = {"status":status, "rows":len(rows), "invalid":invalid, **details,
                 "loaded":max((str(r.get("LOAD_DTM") or "") for r in rows), default=""),
                 "fetched":neis.now()}
-        if status=="archive":
-            meta["archived_at"]=saved["fetched"]
-        return {"archived":status=="archive","meals":[{"day":day, "meal":meal, "dishes":list(dict.fromkeys(dishes_))}
+        return {"archived":bool(meta.get("archived_at")),"meals":[{"day":day, "meal":meal, "dishes":list(dict.fromkeys(dishes_))}
                          for (day,meal),dishes_ in sorted(grouped.items())], "sources":{name:meta}}
     return neis._cached(("meals",p.level,p.school_id,p.start,p.end,allow_backup), fresh, load)
 

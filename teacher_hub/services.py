@@ -167,7 +167,11 @@ def plan(out):
                    if known else "해당 과목 교시가 없습니다. 과목명을 확인하거나 시간표를 입력하세요.")
     out.stats = [["비교 가능", f"{len(known)}/{len(seq)}반"], ["공통 후보", f"{common}차시" if known else "미확인"],
                  ["반별 차이", f"{gap}차시" if len(known) >= 2 else "비교 보류"]]
-    unavailable = d["sources"].get(neis.TIMETABLE[p.level],{}).get("status") in neis.FAILURES
+    schedule = d["sources"].get(neis.TIMETABLE[p.level],{})
+    unavailable = schedule.get("status") in neis.FAILURES
+    if schedule.get("missing") and not unavailable:
+        out.caption = ("시간표를 확인한 날짜만 계산했습니다. 누락된 기간을 조회하면 차시가 달라질 수 있습니다."
+                       if known else "조회된 기간에 해당 과목 교시가 없습니다. 누락된 기간을 다시 조회하세요.")
     if unavailable and not known:
         out.caption="시간표를 불러오지 못해 시수 계산을 보류했습니다. 학교 자료를 다시 조회하거나 직접 보완하세요."
     if missing and not unavailable:

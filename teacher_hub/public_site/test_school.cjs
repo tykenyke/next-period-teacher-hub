@@ -2,6 +2,7 @@
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright-core");
 const live=process.argv.includes("--live");
+const direct=process.argv.includes("--direct");
 const base=process.env.HUB_URL||"http://127.0.0.1:8796";
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||"C:/Program Files/Google/Chrome/Application/chrome.exe"});
@@ -16,9 +17,9 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8796";
    await p.context().route("**/api/neis/**",r=>r.fulfill({status:502,json:{error:"upstream"}}));
    await p.context().route("**/signout-with-chatgpt*",r=>{errors.push("unexpected sign-out");return r.abort()});
   }
-  await p.goto(base+"/?level=elementary&page=plan");
+  await p.goto(base+"/?level=elementary&page=plan"+(direct?"&school=B10-7132117&grade=6&room=3&from=2026-12-01&to=2027-01-15":""));
   await p.waitForSelector("#topic");
-  if(!live){
+  if(!live&&!direct){
    await p.click('#status a[href^="/signout-with-chatgpt"]');
    assert.match(messages.pop(),/로그아웃/);
    await p.fill("#topic","취소 확인");await p.click("#saveWork");await p.click("#reset");
@@ -28,21 +29,35 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8796";
    await button.click();assert.match(messages.pop(),/삭제/);assert.ok(await button.isVisible());
    await p.click("#close");
   }
-  await p.click("#context");await p.fill("#query","서울인헌초등학교");
-  await p.click('#matches [data-id="B10-7132117"]');await p.selectOption("#grade","6");
-  await p.fill("#from","2026-12-01");await p.fill("#to","2027-01-02");await p.fill("#room","3");
-  await p.check("#includeMeals");await p.click("#pickApply");
-  await p.waitForSelector("#modal",{state:"hidden"});
+  if(!direct){
+   await p.click("#context");await p.fill("#query","서울인헌초등학교");
+   await p.click('#matches [data-id="B10-7132117"]');await p.selectOption("#grade","6");
+   await p.fill("#from","2026-12-01");await p.fill("#to","2027-01-15");await p.fill("#room","3");
+   await p.check("#includeMeals");await p.click("#pickApply");
+   await p.waitForSelector("#modal",{state:"hidden"});
+  }
   await p.waitForSelector("#out .stats");
   assert.match(await p.innerText("#context"),/6학년 3반/);
   const result=await p.innerText("#out");
-  console.log(await p.innerText("#alert"),result.slice(0,300));
-  assert.match(result,/3반\s*17차시/);
+  const summary=await p.innerText("#alert");
+  console.log(summary,result.slice(0,420));
+  assert.match(result,/5\/6반/);
+  assert.match(result,/공통 후보\s*19차시/);
+  assert.match(result,/반별 차이\s*6차시/);
+  ["25차시","25차시","23차시","19차시","미확인","25차시"].forEach((value,i)=>{
+   assert.match(result,new RegExp((i+1)+"반\\s*"+value));
+  });
+  assert.doesNotMatch(result,/시수 계산을 보류|시간표 320건|조회 실패|일부 기간 누락/);
   if(!live){
    assert.match(result,/보관본/);
+   assert.match(summary,/시간표 보관본 925건/);
+   assert.match(summary,/급식 보관본 32건/);
+   assert.match(summary,/학사일정 보관본 8건/);
+   assert.match(summary,/휴업일·공휴일.+320칸/);
    await p.fill("#topic","재조회 후 유지");await p.click("#reloadSchool");
    await p.waitForSelector("#out .stats");
    assert.equal(await p.inputValue("#topic"),"재조회 후 유지");
+   assert.match(await p.innerText("#out"),/3반\s*23차시/);
   }
   await p.click('[data-page="worksheet"]');
   await p.selectOption("#sheetGrade","6");
@@ -59,6 +74,6 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8796";
   await p.waitForSelector(".ws-paper.active");
   assert.doesNotMatch(await p.innerText("#out"),/자동 검산 범위 밖|교사 확인이 필요한 문항이 15개/);
   assert.deepEqual(errors,[]);
-  console.log("3반 17차시, 2학기 단원, 15문항 OK",live?"live":"outage and cancellations");
+  console.log("46일, 5개 반 비교, 3반 23차시, 2학기 단원, 15문항 OK",live?"live":"outage and cancellations");
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message);process.exitCode=1});

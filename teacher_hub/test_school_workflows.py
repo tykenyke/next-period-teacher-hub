@@ -15,7 +15,9 @@ from services import run
 class SchoolWorkflows(TestCase):
     def setUp(self):
         neis._CACHE.clear()
+        neis._RECENT.clear()
         self.addCleanup(neis._CACHE.clear)
+        self.addCleanup(neis._RECENT.clear)
         self.ref = json.loads((neis.ROOT/"data/gyodong_regression.json").read_text(encoding="utf8"))
         self.target = {"mode":"neis","level":"elementary","school_id":self.ref["school_id"],
                        "grade":4,"room":"1","start":self.ref["start"],"end":self.ref["end"]}
@@ -37,7 +39,8 @@ class SchoolWorkflows(TestCase):
         self.assertEqual(len(d["excluded"]),16)
         self.assertEqual({x["day"] for x in d["excluded"]},{"2026-04-18"})
         self.assertEqual({x["room"] for x in d["excluded"]},{"1","2"})
-        self.assertIn("시간표 16건은 수업 정보가", r["plain"])
+        self.assertEqual(d["sources"]["elsTimetable"]["closed_slots"],16)
+        self.assertNotIn("시간표 16건은 수업 정보가", r["plain"])
         self.assertNotIn("elsTimetable",r["plain"])
         self.assertTrue(all(x["impact"] and x["reason"] for x in d["excluded"]))
 
@@ -51,6 +54,17 @@ class SchoolWorkflows(TestCase):
             self.assertEqual(fn.call_count,2)
         with self.assertRaises(ValueError):
             roster(p.model_copy(update={"level":"high"}))
+
+    def test_weekday_gap_and_real_lesson_on_closed_date_are_preserved(self):
+        self.ref["rows"]["elsTimetable"].extend([
+            dict(ALL_TI_YMD="20260415",CLASS_NM="1",PERIO="9",ITRT_CNTNT=""),
+            dict(ALL_TI_YMD="20260418",CLASS_NM="1",PERIO="9",ITRT_CNTNT="수학")])
+        with patch("neis._call",side_effect=self.fixture):
+            d=build(Task(**self.target),True)
+        meta=d["sources"]["elsTimetable"]
+        self.assertEqual((meta["closed_slots"],meta["invalid"]),(16,1))
+        self.assertEqual([x["day"] for x in d["excluded"] if not x.get("category")],["2026-04-15"])
+        self.assertTrue(any(r["day"]=="2026-04-18" and r["hold"] for r in d["lessons"]))
 
     def test_long_timetable_whole_leap_year(self):
         ranges=[]
@@ -173,10 +187,85 @@ class SchoolWorkflows(TestCase):
                 fresh=build(p.model_copy(update={"service":service}),True)
                 self.assertFalse(fresh["lessons"] or fresh["events"] or fresh["meals"])
             beyond=build(p.model_copy(update={"start":date(2026,11,30)}),True)
-            self.assertFalse(beyond["lessons"] or beyond["meals"])
+            self.assertGreater(len(beyond["lessons"]),len(d["lessons"]))
+            self.assertGreater(len(beyond["meals"]),len(d["meals"]))
         with patch("neis._call",return_value=([],"empty")):
             latest=build(p,True)
             self.assertFalse(latest["lessons"] or latest["events"] or latest["meals"])
+
+    def test_inheon_46_days_all_sources_unreachable(self):
+        p=Task(level="elementary",mode="neis",school_id="B10-7132117",grade=6,room="3",
+               subject="수학",start="2026-12-01",end="2027-01-15",include_meals=True)
+        with patch("neis._call",return_value=([],"upstream")) as calls:
+            d=build(p,True)
+            self.assertEqual([len(d[k]) for k in ("classes","events","lessons","meals")],[6,8,925,32])
+            self.assertEqual(d["sources"]["elsTimetable"]["closed_slots"],320)
+            self.assertEqual(len(d["excluded"]),320)
+            self.assertTrue(all(x["category"]=="closed" for x in d["excluded"]))
+            self.assertEqual(len(d["sources"]["elsTimetable"]["archived_ranges"]),2)
+            self.assertEqual(d["meals"][-1]["day"],"2027-01-15")
+            r=run(p)
+            self.assertEqual(calls.call_count,7)  # the calculation reuses the lookup
+            self.assertEqual([v for k,v in r["stats"]],["5/6반","19차시","6차시"])
+            self.assertEqual([x["tag"] for x in r["sections"][0]["items"]],
+                             ["25차시","25차시","23차시","19차시","미확인","25차시"])
+            self.assertIn("보관본",r["source"])
+            self.assertTrue(any("5반" in s and "0차시로" in s for s in r["warnings"]))
+
+    def test_live_after_failure_and_partial_snapshot_do_not_duplicate(self):
+        p=Task(level="elementary",mode="neis",school_id="B10-7132117",grade=6,room="3",
+               subject="수학",start="2026-12-01",end="2027-01-15",include_meals=True)
+        saved=neis.backup(p.level,p.school_id,2026)
+        # Simulate a previous publication with gaps on both sides of the archive.
+        short={**saved,"start":"2026-12-03","end":"2026-12-28"}
+        def mixed(api,q):
+            if api=="elsTimetable" and q["TI_FROM_YMD"]=="20270101":
+                return [dict(ALL_TI_YMD="20270104",CLASS_NM="3",PERIO="2",ITRT_CNTNT="최신 수업")],"ok"
+            if api=="mealServiceDietInfo" and q["MLSV_FROM_YMD"]=="20270101":
+                return [],"empty"
+            return [],"upstream"
+        with patch("neis._call",side_effect=mixed),patch("neis.backup",return_value=short):
+            d=build(p,True)
+            t=d["sources"]["elsTimetable"]
+            self.assertEqual(t["status"],"partial")
+            self.assertEqual([(v["start"],v["end"]) for v in t["missing_ranges"]],
+                             [("2026-12-01","2026-12-02"),("2026-12-29","2026-12-31")])
+            self.assertEqual([x["source"] for x in d["lessons"] if x["day"]>"2026-12-31"],["NEIS"])
+            self.assertTrue(all(x["source"]=="NEIS 보관본" for x in d["lessons"][:-1]))
+            self.assertTrue(d["meals"] and all("2026-12-03"<=x["day"]<="2026-12-28" for x in d["meals"]))
+            self.assertIn("누락된 기간",run(p)["caption"])
+
+    def test_recent_overlap_expiry_and_empty_supersede_older_records(self):
+        p=Task(**self.target,subject="수학")
+        expanded=p.model_copy(update={"start":p.start-timedelta(days=1),"end":p.end+timedelta(days=2)})
+        with patch("neis._call",side_effect=self.fixture):
+            original=build(p,True)
+        with patch("neis._call",return_value=([],"network")):
+            extended=build(expanded,True)
+            self.assertEqual(len(extended["lessons"]),len(original["lessons"]))
+            self.assertEqual(len(extended["sources"]["elsTimetable"]["missing_ranges"]),2)
+            self.assertFalse(build(expanded.model_copy(update={"grade":5}),True)["lessons"])
+            with patch("neis.time.monotonic",return_value=time.monotonic()+86401):
+                self.assertFalse(build(expanded,True)["lessons"])
+        with patch("neis._call",return_value=([],"empty")):
+            self.assertFalse(build(p,True)["lessons"])
+        with patch("neis._call",return_value=([],"upstream")):
+            self.assertFalse(build(expanded,True)["lessons"])
+
+    def test_later_slices_survive_unrecoverable_first_slice(self):
+        p=Task(**{**self.target,"end":"2026-06-14"},subject="수학")
+        def mixed(api,q):
+            if api=="elsTimetable" and q["TI_FROM_YMD"]=="20260514":
+                return [dict(ALL_TI_YMD="20260514",CLASS_NM="1",PERIO="3",ITRT_CNTNT="수학")],"ok"
+            return [],"upstream"
+        with patch("neis._call",side_effect=mixed):
+            d=build(p,True)
+            self.assertEqual([x["day"] for x in d["lessons"]],["2026-05-14"])
+            t=d["sources"]["elsTimetable"]
+            self.assertEqual(t["status"],"partial")
+            self.assertEqual([g["start"] for g in t["missing_ranges"]],["2026-04-13","2026-06-14"])
+            self.assertIn("일부 기간 누락"," ".join(d["warnings"]))
+            self.assertEqual(run(p)["stats"][1][1],"1차시")
 
     def test_meal_overview_and_week(self):
         self.ref["rows"]["mealServiceDietInfo"]=[dict(MLSV_YMD="20260413",MMEAL_SC_CODE="2",DDISH_NM="쌀밥<br/>오이(3.4)")]
