@@ -91,14 +91,13 @@ def read(p, wanted):
     return {"status": "ok" if rows else "empty", "rows": rows, "fetched": neis.now()}
 
 
-def overview(p, fresh=False, allow_backup=False):
+def overview(p, fresh=False):
     """학급 자료와 분리한 학교 단위 급식 캐시. 날짜와 끼니가 없는 항목은 제공하지 않는다."""
     school = neis.checked_school(p.level, p.school_id, p.grade)
     name = "mealServiceDietInfo"
     def load():
         query = {"ATPT_OFCDC_SC_CODE": school["office"], "SD_SCHUL_CODE": school["code"]}
-        key = (p.level,p.school_id,neis.academic(p.start),None,"meals") if allow_backup else None
-        rows,status,details = neis.range_data(name,query,"MLSV",p.start,p.end,key)
+        rows,status,details = neis.range_data(name,query,"MLSV",p.start,p.end)
         grouped,invalid = defaultdict(list),0
         for r in rows:
             try:
@@ -112,9 +111,9 @@ def overview(p, fresh=False, allow_backup=False):
         meta = {"status":status, "rows":len(rows), "invalid":invalid, **details,
                 "loaded":max((str(r.get("LOAD_DTM") or "") for r in rows), default=""),
                 "fetched":neis.now()}
-        return {"archived":bool(meta.get("archived_at")),"meals":[{"day":day, "meal":meal, "dishes":list(dict.fromkeys(dishes_))}
+        return {"meals":[{"day":day, "meal":meal, "dishes":list(dict.fromkeys(dishes_))}
                          for (day,meal),dishes_ in sorted(grouped.items())], "sources":{name:meta}}
-    return neis._cached(("meals",p.level,p.school_id,p.start,p.end,allow_backup), fresh, load)
+    return neis._cached(("meals",p.level,p.school_id,p.start,p.end), fresh, load)
 
 
 def normalize(s):

@@ -3,7 +3,7 @@ const EXPOSE = ("ATPT_OFCDC_SC_CODE SD_SCHUL_CODE SCHUL_KND_SC_NM SCHUL_NM ORG_R
 const TIMES = ["elsTimetable","misTimetable","hisTimetable"];
 const services = new Set(["schoolInfo","classInfo","SchoolSchedule","mealServiceDietInfo",...TIMES]);
 const schools = new Set(["초등학교","중학교","고등학교","방송통신중학교","방송통신고등학교"]);
-const usage = new Map(), memo = new Map();
+const usage = new Map();
 function validDate(day){
   if(!/^(19|20|21)\d{6}$/.test(day))return NaN;
   const ms=Date.parse(day.slice(0,4)+"-"+day.slice(4,6)+"-"+day.slice(6));
@@ -54,24 +54,28 @@ function permitted(ip){
   return true;
 }
 // Keep credentials, upstream messages and request URLs out of error responses.
-class SchoolError extends Error {}
+class SchoolError extends Error {
+  constructor(code,stage=code){super(code);this.stage=stage}
+}
 async function read(name,params,key,timeout){
-  const query=new URLSearchParams(params);
-  query.set("KEY",key);
-  let obj;
+  const query=new URLSearchParams({KEY:key,Type:"json",pIndex:params.get("pIndex"),pSize:params.get("pSize")});
+  for(const [k,v] of params)query.set(k,v);
+  let obj,stage="connect";
+  const signal=AbortSignal.timeout(timeout);
   try{
     const upstream=await fetch("https://open.neis.go.kr/hub/"+name+"?"+query,{
       // NEIS selects JSON via Type=json and can reject an application/json Accept header.
-      redirect:"error", signal:AbortSignal.timeout(timeout), headers:{Accept:"*/*"}
+      redirect:"error", signal, cache:"no-store", headers:{Accept:"*/*"}
     });
     if(!upstream.ok){
       const status=upstream.status;
-      throw new SchoolError(status===429?"busy":status>=500||status===408?"upstream":"api");
+      throw new SchoolError(status===429?"busy":status>=500||status===408?"upstream":"api","http"+status);
     }
+    stage="body";
     obj=await upstream.json();
   }catch(err){
     if(err instanceof SchoolError)throw err;
-    throw new SchoolError("upstream");
+    throw new SchoolError("upstream",signal.aborted?stage+"-timeout":err instanceof SyntaxError?"non-json":stage);
   }
   const code=obj?.RESULT?.CODE;
   if(code==="INFO-200")return {rows:[],total:0};
@@ -79,16 +83,26 @@ async function read(name,params,key,timeout){
   const rows=obj[name]?.find(b=>b.row)?.row;
   const total=Number(obj[name]?.find(b=>b.head)?.head.find(b=>"list_total_count" in b)?.list_total_count);
   if(!Number.isInteger(total)||total<0||total>40000||!Array.isArray(rows)||rows.length>1000)throw Error();
+  return filteredPage(total,rows,key);
+}
+function filteredPage(total,rows,key){
+  if(!Number.isInteger(total)||total<0||total>40000||!Array.isArray(rows)||rows.length>1000||rows.length>total)throw new SchoolError("format");
   const result={total,rows:rows.map(row=>Object.fromEntries(EXPOSE.filter(k=>Object.hasOwn(row,k)).map(k=>[k,row[k]])))};
   if(JSON.stringify(result).includes(key))throw Error();
   return result;
 }
-async function readWithRetry(name,params,key){
+async function readWithRetry(name,params,key,attempts){
   // Retry transient failures on all resources within the original 14s budget.
-  const waits=[4000,4500,5000];
+  const waits=attempts.length?[2700,3200]:[4000,4500,5000];
   for(const [index,timeout] of waits.entries()){
-    try{return await read(name,params,key,timeout)}
+    const start=Date.now();
+    try{
+      const result=await read(name,params,key,timeout);
+      attempts.push("ok;dur="+(Date.now()-start));
+      return result;
+    }
     catch(err){
+      attempts.push((err instanceof SchoolError?err.stage:"format")+";dur="+(Date.now()-start));
       if(!(err instanceof SchoolError)||err.message!=="upstream"||index===waits.length-1)throw err;
       await new Promise(resolve=>setTimeout(resolve,150*(index+1)));
     }
@@ -99,18 +113,25 @@ async function schoolData(request,env,url){
   const params=validated(name,url.searchParams);
   if(!params)return Response.json({error:"query"},{status:400});
   if(!env.NEIS_API_KEY)return Response.json({error:"unavailable"},{status:503});
-  const cacheKey=name+"?"+params;
-  const cache=memo.get(cacheKey);
-  if(cache&&cache.end>Date.now())return Response.json(cache.result);
   if(!permitted(request.headers.get("CF-Connecting-IP")||"shared"))return Response.json({error:"busy"},{status:429});
+  const attempts=[];
+  const headers=()=>({"Cache-Control":"private, no-store","Server-Timing":attempts.join(", ")});
   try{
-    const result=await readWithRetry(name,params,env.NEIS_API_KEY);
-    memo.set(cacheKey,{end:Date.now()+(name==="schoolInfo"?3600000:60000),result});
-    limit(memo,32);
-    return Response.json(result);
+    let result;
+    if(env.DB&&env.NEIS_LINK_TOKEN){
+      const start=Date.now();
+      const reply=await viaLink(env.DB,name,params).catch(()=>null);
+      if(reply?.error==="busy")throw new SchoolError("busy");
+      if(reply&&!reply.error){
+        result=filteredPage(reply.total,reply.rows,env.NEIS_API_KEY);
+        attempts.push("link;dur="+(Date.now()-start));
+      }else if(Date.now()-start>1500)attempts.push("link-unavailable;dur="+(Date.now()-start));
+    }
+    if(!result)result=await readWithRetry(name,params,env.NEIS_API_KEY,attempts);
+    return Response.json(result,{headers:{...headers(),"X-NEIS-Source":"live","X-NEIS-Fetched":new Date().toISOString()}});
   }catch(err){
     const error=err instanceof SchoolError?err.message:"format";
-    return failure(error,error==="busy"?429:502);
+    return Response.json({error},{status:error==="busy"?429:502,headers:headers()});
   }
 }
 const jobsConfig = __AI_CONTRACT__;
@@ -184,6 +205,9 @@ async function draft(request,env,url){
 export default {
   async fetch(request,env){
     const url=new URL(request.url);
+    if(url.pathname==="/api/school-link"){
+      try{return await liveLink(request,env)}catch{return failure("link",503)}
+    }
     if(url.pathname==="/api/draft")return draft(request,env,url);
     if(!["GET","HEAD"].includes(request.method))return new Response(null,{status:405});
     if(url.pathname==="/api/info")return json({available:{neis:!!env.NEIS_API_KEY},ai:access(request,env),model});

@@ -1,5 +1,5 @@
 "use strict";
-// Match the Python bridge's first-page queries. Keep a single batch only
+// Match the Python bridge's paginated queries. Keep a single batch only
 // for the current explicit school lookup. Do not send teacher-entered text.
 const batch=new Map();
 const endpoint=(name,params,page)=>{
@@ -17,19 +17,29 @@ async function prepareSchool(c){
   const stamp=ms=>new Date(ms).toISOString().slice(0,10).replaceAll("-","");
   const year=Number(stamp(from).slice(0,4))-Number(stamp(from).slice(4,6)<"03");
   const jobs=[endpoint("classInfo",{...base,AY:year,GRADE:c.grade},1)];
-  // At most two windows, including the common month plus one weekend.
-  for(let start=from;start<=to&&start<from+62*day;start+=31*day){
+  if(year!==Number(stamp(to).slice(0,4))-Number(stamp(to).slice(4,6)<"03"))return;
+  for(let start=from;start<=to;start+=31*day){
     const a=stamp(start),b=stamp(Math.min(start+30*day,to));
     jobs.push(endpoint("SchoolSchedule",{...base,AA_FROM_YMD:a,AA_TO_YMD:b},1),
       endpoint(kind,{...base,GRADE:c.grade,TI_FROM_YMD:a,TI_TO_YMD:b},1));
     if(c.include_meals)jobs.push(endpoint("mealServiceDietInfo",{...base,MLSV_FROM_YMD:a,MLSV_TO_YMD:b},1));
   }
-  await Promise.all(jobs.map(async url=>{
+  async function loadPage(url){
     try{
       const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(18000)});
       const body=await r.text();
-      batch.set(url,body.startsWith("{")?body:'{"error":"network"}');
+      const data=JSON.parse(body);
+      if(r.ok&&Array.isArray(data.rows)&&Number.isInteger(data.total)){
+        batch.set(url,body);
+        if(data.total>1000&&data.total<=40000&&url.endsWith("page=1")){
+          for(let page=2;page<=Math.ceil(data.total/1000);page++)jobs.push(url.replace(/page=1$/,"page="+page));
+        }
+      }else batch.set(url,data.error?body:'{"error":"network"}');
     }catch{batch.set(url,'{"error":"network"}')}
+  }
+  // Bound fan-out for long periods and paginate independently per school resource.
+  await Promise.all(Array.from({length:4},async()=>{
+    while(jobs.length)await loadPage(jobs.shift());
   }));
 }
 // Sync requests here run in a dedicated worker, never on the UI thread.
@@ -75,7 +85,7 @@ self.onmessage = event => {
     const {id,url,payload}=event.data;
     try{
       const {py,respond}=await engine;
-      if(url==="context?fresh=true")await prepareSchool(payload);
+      if((url==="context?fresh=true"||url==="context")&&payload.mode==="neis")await prepareSchool(payload);
       if (url==="pdf") await py.loadPackage("pymupdf");
       const input=url==="pdf"?new Uint8Array(await payload.arrayBuffer()):JSON.stringify(payload??{});
       const result=JSON.parse(respond(url,input));

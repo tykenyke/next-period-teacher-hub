@@ -27,7 +27,9 @@ def dispatch(url, payload):
         p = CalendarRequest.model_validate(payload)
         return neis.month_schedule(p.level, p.school_id, p.grade, p.month, fresh)
     if route.path == "context":
-        return build(Form.model_validate(payload), fresh=fresh)
+        # A context request is a new lookup. The following calculation shares
+        # this response, never a previous successful result after a failure.
+        return build(Form.model_validate(payload), fresh=True)
     if route.path == "exam":
         return generate_exam(ExamRequest.model_validate(payload))
     if route.path == "worksheet":

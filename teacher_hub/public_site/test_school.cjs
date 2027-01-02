@@ -41,6 +41,8 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8796";
   const result=await p.innerText("#out");
   const summary=await p.innerText("#alert");
   console.log(summary,result.slice(0,420));
+  assert.doesNotMatch(summary+result,/보관본|이전 조회/);
+  if(live){
   assert.match(result,/5\/6반/);
   assert.match(result,/공통 후보\s*19차시/);
   assert.match(result,/반별 차이\s*6차시/);
@@ -48,16 +50,18 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8796";
    assert.match(result,new RegExp((i+1)+"반\\s*"+value));
   });
   assert.doesNotMatch(result,/시수 계산을 보류|시간표 320건|조회 실패|일부 기간 누락/);
-  if(!live){
-   assert.match(result,/보관본/);
-   assert.match(summary,/시간표 보관본 925건/);
-   assert.match(summary,/급식 보관본 32건/);
-   assert.match(summary,/학사일정 보관본 8건/);
+   assert.match(summary,/시간표 925건/);
+   assert.match(summary,/급식 32건/);
+   assert.match(summary,/학사일정 8건/);
    assert.match(summary,/휴업일·공휴일.+320칸/);
+  }else{
+   assert.match(result,/시수 계산을 보류/);
+   assert.doesNotMatch(result,/23차시|19차시/);
    await p.fill("#topic","재조회 후 유지");await p.click("#reloadSchool");
    await p.waitForSelector("#out .stats");
    assert.equal(await p.inputValue("#topic"),"재조회 후 유지");
-   assert.match(await p.innerText("#out"),/3반\s*23차시/);
+   await p.waitForSelector("#reloadSchool:enabled");
+   assert.doesNotMatch(await p.innerText("#out"),/보관본|23차시/);
   }
   await p.click('[data-page="worksheet"]');
   await p.selectOption("#sheetGrade","6");
@@ -74,6 +78,6 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8796";
   await p.waitForSelector(".ws-paper.active");
   assert.doesNotMatch(await p.innerText("#out"),/자동 검산 범위 밖|교사 확인이 필요한 문항이 15개/);
   assert.deepEqual(errors,[]);
-  console.log("46일, 5개 반 비교, 3반 23차시, 2학기 단원, 15문항 OK",live?"live":"outage and cancellations");
+  console.log(live?"46일, 5개 반 비교, 3반 23차시 OK":"연결 실패 시 이전 자료 미표시 OK");
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message);process.exitCode=1});

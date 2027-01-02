@@ -68,9 +68,6 @@ const calendarView=(()=>{
   if(ctx.mode==="manual")return "직접 입력한 일정만 표시합니다. 업무 조회 기간을 바꾸려면 상단 날짜를 누르세요.";
   if(!meta)return "나이스에서 학사일정을 조회하고 있습니다.";
   if(meta.status==="empty")return "이달의 나이스 학사일정이 등록되어 있지 않습니다.";
-  if(meta.status==="archive")return "실시간 조회 실패 · "+fetchedAt()+" 기준 나이스 학사일정 보관본입니다. 최신 공지와 대조하세요.";
-  if(meta.status==="stale")return "새로고침 실패 · "+fetchedAt()+"에 조회한 이전 학사일정입니다. 변경 여부를 확인하세요.";
-  if(meta.status==="window")return "월간 조회 실패 · "+fetchedAt()+"에 조회한 "+meta.start+" ~ "+meta.end+" 기간의 학사일정만 표시합니다.";
   if(meta.status!=="ok"){
    const why=meta.status==="upstream"?"나이스 연결 지연":statusLabels[meta.status]||"연결 확인 필요";
    return why+" · "+prettyMonth()+" 학사일정을 확인하지 못했습니다. "+(meta.status==="busy"?"잠시 후 다시 조회해 주세요.":"일정 유무는 아직 알 수 없습니다.");
@@ -153,27 +150,15 @@ const calendarView=(()=>{
   paint();if(jump)selectDay(focusDay,true);
   if(ctx.mode!=="neis")return;
   try{
-   const response=await call("calendar"+(fresh?"?fresh=true":""),{level,school_id:ctx.school_id,grade:ctx.grade,month:mon});
+   const response=await call("calendar?fresh=true",{level,school_id:ctx.school_id,grade:ctx.grade,month:mon});
    if(seq!==ticket)return;
    if(response.month!==mon||response.school.id!==ctx.school_id||response.level!==level||response.grade!==ctx.grade)throw Error("학교 및 기간 확인");
    meta=response.sources.SchoolSchedule;
-   if(["ok","empty","stale","archive"].includes(meta.status)){
+   if(["ok","empty"].includes(meta.status)){
     rows=[...rows,...response.events];stamp=response.fetched;
    }
   }catch{if(seq===ticket)meta={status:"network"}}
   if(seq!==ticket)return;
-  // A separate school lookup may already cover part of this month. Keep
-  // manual entries separate and never represent a partial range as complete.
-  if(["network","upstream","busy","unavailable","api"].includes(meta.status)
-    &&doc.school.id===ctx.school_id&&doc.level===level&&doc.grade===ctx.grade
-    &&["ok","stale"].includes(doc.sources.SchoolSchedule?.status)
-    &&Date.now()-Date.parse(doc.fetched)<86400000){
-   const known=doc.events.filter(e=>e.source==="NEIS"&&key(e.day)===mon&&e.day>=doc.start&&e.day<=doc.end);
-   if(known.length){
-    rows.push(...known);stamp=doc.fetched;
-    meta={status:"window",start:doc.start>first()?doc.start:first(),end:doc.end<end()?doc.end:end()};
-   }
-  }
   const keep=$("monthCells").contains(document.activeElement);
   $("monthRefresh").disabled=false;paint();if(keep)selectDay(focusDay,true)
  }
@@ -191,7 +176,7 @@ const calendarView=(()=>{
    const num=(occurrence.get(code)||0)+1;occurrence.set(code,num);
    lines.push("BEGIN:VEVENT","UID:"+level+"-"+day+"-"+code+"-"+num+"@nextperiod.local","DTSTAMP:"+now,
     "DTSTART;VALUE=DATE:"+day,"DTEND;VALUE=DATE:"+compact(plus(e.day,1)),
-    "SUMMARY:"+safe((ctx.mode==="demo"?"[예시] ":e.source==="NEIS 보관본"?"[보관본 "+stamp.slice(0,10)+"] ":"")+e.title),
+    "SUMMARY:"+safe((ctx.mode==="demo"?"[예시] ":"")+e.title),
     "DESCRIPTION:"+safe(doc.school.name+" · "+describe(e)+" · "+e.source+(e.note?"\n"+e.note:"")),"END:VEVENT");
   }
   lines.push("END:VCALENDAR");

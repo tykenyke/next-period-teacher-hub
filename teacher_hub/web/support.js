@@ -44,7 +44,6 @@ const Support=(()=>{
    $("alert").insertAdjacentHTML("afterbegin",`<p>계산에서 제외한 항목 · ${labels.join(" · ")} <button id="whySkip"><u>제외 자료와 영향 보기</u></button></p>`);
   }
   if(n)$("whySkip").onclick=()=>openModal("시수 계산에서 제외한 자료",table(["날짜","학급","교시","제외 이유","계산에 미치는 영향"],doc.excluded.map(x=>[x.day||"미정",x.room||"미정",x.period||"미정",x.reason,x.impact]))+'<button class="btn primary" id="fixMissing">시간표 직접 보완</button>',true)||($("fixMissing").onclick=()=>openData("manual"));
-  if(doc.stale){$("sourceLabel").textContent="이전 조회 자료";$("alert").hidden=false;$("alert").insertAdjacentHTML("afterbegin","<strong>⚠ 연결 실패 · 마지막 정상 자료입니다. 최신 시간표를 확인하세요.</strong>")}
   $("sourceLabel").title=(doc.fetched||"")+" "+(doc.semesters||[]).map(t=>t+"학기").join(" ");
  }
  function school(tab,chosen,select){
@@ -75,9 +74,9 @@ const Support=(()=>{
   if(!pick||!$("from").value)return;
   const place=$("rosterState");place.textContent="학급 목록을 확인합니다…";
   try{
-   const r=await call("roster",{level,school_id:pick.id,grade:+$("grade").value,start:$("from").value});
+   const r=await call("roster?fresh=true",{level,school_id:pick.id,grade:+$("grade").value,start:$("from").value});
    if(task!==rosterVersion||!place.isConnected)return;
-   $("knownRooms").innerHTML=opts(r.classes,"");place.textContent=r.classes.length?r.year+"학년도 · "+r.classes.length+"개 반 확인"+(r.status==="archive"?" (보관본)":""):r.status==="empty"?"등록된 학급이 없습니다. 반 이름을 직접 입력하세요.":"학급 조회 지연 · 반 이름을 직접 입력해도 됩니다.";
+   $("knownRooms").innerHTML=opts(r.classes,"");place.textContent=r.classes.length?r.year+"학년도 · "+r.classes.length+"개 반 확인":r.status==="empty"?"등록된 학급이 없습니다. 반 이름을 직접 입력하세요.":"학급 조회 지연 · 반 이름을 직접 입력해도 됩니다.";
    if(r.classes.length&&!r.classes.includes($("room").value)&&document.activeElement!==$("room"))$("room").value=r.classes[0];
   }catch{place.textContent="학급 목록을 읽지 못했습니다. 반 이름을 직접 적어 주세요."}
  }

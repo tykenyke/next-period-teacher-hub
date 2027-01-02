@@ -11,7 +11,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 APP = Path(__file__).resolve().parent
 FILES = ("neis.py", "school.py", "curriculum.py", "document_checks.py", "language.py", "services.py", "meals.py", "worksheets.py",
          "exams.py", "hub_core.py", "data/schools.json", "data/elementary_schools.json",
-         "data/high_schools.json", "data/calendars/B10-7132117-2026.json")
+         "data/high_schools.json")
 WEB = """vault.js desk.js progress.js progress.css studio.js support.js workspace.css paper-tools.js paper-export.js paper-tools.css paper-hwpx.json paper-hwpx-LICENSE.txt index.html app.css app.js calendar.css calendar.js case-presets.json cases25.html cases25.js
 elementary-presets.json elementary.svg elementary25.html exam.css exam.js high-presets.json
 high.svg high25.html levels.css mark.svg math-text.js middle.svg notice-checks.html notice-presets.json
@@ -30,8 +30,15 @@ def stage(dst):
     if not (dst/".openai/hosting.json").is_file() or dst.is_relative_to(APP.parent):
         raise SystemExit("Use a separate registered site directory.")
     dst.joinpath(".gitignore").write_text("dist/\n.vendor/\n.env*\n__pycache__/\n", encoding="utf8")
-    for f in ("build.py", "bridge.py", "engine.js", "client.js", "server.mjs", "public.css"):
+    for f in ("build.py", "bridge.py", "engine.js", "client.js", "server.mjs", "live-link.mjs", "public.css"):
         shutil.copyfile(APP/f, dst/f)
+    shutil.copytree(APP/"drizzle",dst/"drizzle",dirs_exist_ok=True)
+    manifest = dst/".openai/hosting.json"
+    hosting = json.loads(manifest.read_text(encoding="utf8"))
+    if hosting.get("d1") not in (None,"DB"):
+        raise ValueError("Unexpected database binding")
+    hosting["d1"] = "DB"
+    manifest.write_text(json.dumps(hosting,indent=2)+"\n",encoding="utf8")
     for f in [*FILES, *("web/"+w for w in WEB)]:
         target = dst/"hub"/f
         target.parent.mkdir(exist_ok=True, parents=True)
@@ -44,6 +51,7 @@ def build(root):
     for folder in (client/"web", client/"runtime", server, cache, dist/".openai"):
         folder.mkdir(exist_ok=True, parents=True)
     shutil.copyfile(root/".openai/hosting.json", dist/".openai/hosting.json")
+    shutil.copytree(root/"drizzle",dist/"drizzle",dirs_exist_ok=True)
     hub = root/"hub"
     with ZipFile(client/"hub.zip", "w", ZIP_DEFLATED) as bundle:
         for f in FILES:
@@ -57,7 +65,7 @@ def build(root):
     html = (hub/"web/index.html").read_text(encoding="utf8")
     html = html.replace("</head>", '<link rel="stylesheet" href="/public.css">\n</head>')
     html = html.replace('<script defer src="/web/app.js">', '<script defer src="/client.js"></script>\n<script defer src="/web/app.js">')
-    code = (root/"server.mjs").read_text(encoding="utf8")
+    code = (root/"live-link.mjs").read_text(encoding="utf8")+"\n"+(root/"server.mjs").read_text(encoding="utf8")
     # Keep the model's system messages, typed responses and limits under server control.
     sys.path.insert(0, str(hub))
     from language import DEFAULT_MODEL, system_rules, SCHEMAS, REQUEST

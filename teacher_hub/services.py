@@ -129,8 +129,7 @@ def source_text(d):
     elif d["mode"] == "manual":
         base = "교사 직접 입력"
     else:
-        dates = [v["archived_at"] for v in d["sources"].values() if v.get("archived_at")]
-        base = ("나이스 보관본 포함 " if dates else "나이스 공개자료 ") + d["school"]["id"] + " · " + min(dates,default=d["fetched"])[:16].replace("T", " ")
+        base = "나이스 공개자료 " + d["school"]["id"] + " · " + d["fetched"][:19].replace("T", " ")
     if (d["manual"]["lessons"] or d["manual"]["events"]) and d["mode"] != "manual":
         base += " + 교사 보완"
     if d.get("meal_source"):

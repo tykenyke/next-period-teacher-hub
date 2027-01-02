@@ -36,12 +36,12 @@ const host=process.env.HUB_URL||"http://127.0.0.1:8796";
    return text;
   }
   if(live){
-   assert.match(await result(),/나이스 학사일정 (?:[1-9]|보관본)/);
+   assert.match(await result(),/나이스 학사일정 [1-9]/);
    assert.match(await p.innerText("#monthCells"),/신정/);
    assert.ok(await p.locator(".cal-badge").count()>=6);
   }else{
-   assert.match(await result(),/나이스 학사일정 보관본/);
-   assert.equal(await p.locator(".cal-badge").count(),6);
+   assert.match(await result(),/확인하지 못했습니다/);
+   assert.equal(await p.locator(".cal-badge").count(),0);
    mode="ok";await p.click("#retryMonth");
    assert.match(await result(),/나이스 학사일정 1건/);
    assert.equal(await p.locator(".cal-badge").count(),1);
@@ -52,8 +52,8 @@ const host=process.env.HUB_URL||"http://127.0.0.1:8796";
    await p.click("#pickApply");
    await p.waitForSelector("#modal",{state:"hidden"});
    await p.waitForSelector("#monthRefresh:enabled");
-   assert.match(await p.innerText("#calMeta"),/서울교동초등학교.*2027-01-01 ~ 2027-01-14/);
-   assert.match(await p.innerText("#monthCells"),/조회 기간의 일정/);
+   assert.match(await p.innerText("#calMeta"),/서울교동초등학교.*확인하지 못했습니다/);
+   assert.doesNotMatch(await p.innerText("#monthCells"),/조회 기간의 일정/);
    await p.click("#monthNext");
    const failure=await result();
    assert.match(failure,/확인하지 못했습니다/);assert.doesNotMatch(failure,/0건/);
@@ -62,8 +62,8 @@ const host=process.env.HUB_URL||"http://127.0.0.1:8796";
    mode="ok";await p.click("#retryMonth");
    assert.match(await result(),/나이스 학사일정 1건/);
    mode="down";await p.click("#monthRefresh");
-   assert.match(await result(),/이전 학사일정/);
-   assert.equal(await p.locator(".cal-badge").count(),1);
+   assert.match(await result(),/확인하지 못했습니다/);
+   assert.equal(await p.locator(".cal-badge").count(),0);
    mode="empty";await p.click("#retryMonth");
    assert.match(await result(),/등록되어 있지 않습니다/);
    assert.equal(await p.locator(".cal-badge").count(),0);

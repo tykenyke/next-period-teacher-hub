@@ -85,7 +85,7 @@ async function call(url,payload,signal){
  if(!r.ok)throw new Error(data.error||"처리 중 문제가 발생했습니다.");
  return data;
 }
-const statusLabels={archive:"보관본",stale:"마지막 정상 자료",busy:"조회 한도",upstream:"응답 지연",unavailable:"연결 불가",ok:"조회",empty:"미등록",manual:"직접 입력",demo:"예시",network:"연결 실패",no_key:"키 없음",mismatch:"자료 불일치",partial:"누락 감지",format:"형식 오류",api:"응답 오류"};
+const statusLabels={busy:"조회 한도",upstream:"응답 지연",unavailable:"연결 불가",ok:"조회",empty:"미등록",manual:"직접 입력",demo:"예시",network:"연결 실패",no_key:"키 없음",mismatch:"자료 불일치",partial:"누락 감지",format:"형식 오류",api:"응답 오류"};
 const apiTitles={mealServiceDietInfo:"급식",classInfo:"학급",SchoolSchedule:"학사일정",hisTimetable:"시간표",misTimetable:"시간표",elsTimetable:"시간표"};
 function dataStatus(){
  return Object.entries(doc.sources).map(([k,v])=>{
@@ -93,7 +93,7 @@ function dataStatus(){
   const label=statusLabels[v.status]||"확인 필요";
   const total=Number(count||0).toLocaleString()+"건";
   if(["ok","demo"].includes(v.status))return apiTitles[k]+" "+total;
-  return apiTitles[k]+" "+label+(["partial","archive","stale"].includes(v.status)?" "+total:"");
+  return apiTitles[k]+" "+label+(v.status==="partial"?" "+total:"");
  }).join(" · ");
 }
 function header(){
@@ -105,20 +105,17 @@ function header(){
  $("sourceLabel").className="pill"+(ctx.mode==="demo"?" warm":"");
  $("sourceLabel").textContent=({demo:"예시 자료",manual:"직접 입력",neis:"NEIS 조회"})[ctx.mode]+(ctx.mode!=="manual"&&(doc.manual.events||doc.manual.lessons)?" + 보완":"");
  $("change").textContent=ctx.mode==="demo"?"학교 연결":"학교 변경";
- const issues=doc.excluded?.length||doc.unassigned?.length||Object.values(doc.sources).some(s=>s.status!=="ok");
  const noRoom=ctx.mode==="neis"&&!doc.classes.includes(ctx.room);
- $("alert").hidden=!(ctx.mode==="neis"&&issues||ctx.mode==="manual"&&!doc.lessons.length&&!doc.events.length||noRoom);
+ $("alert").classList.remove("neis-ok");
+ $("alert").hidden=!(ctx.mode==="neis"||ctx.mode==="manual"&&!doc.lessons.length&&!doc.events.length);
  $("alert").innerHTML=(noRoom?esc(room(ctx.room))+'은(는) 목록에서 찾지 못했습니다. 상단에서 반 이름을 다시 확인하세요.<br>':'')+esc(dataStatus())+(doc.unassigned?.length?'<br>학급 미지정 수업 '+doc.unassigned.length+'건은 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.':'')+'<br>비어 있는 자료는 <button id="fixData"><u>직접 보완</u></button>할 수 있습니다. 빈 시간표가 휴업을 뜻하지는 않습니다.';
  $("fixData").onclick=()=>openData("manual");Support.dataAlert();
  const sources=Object.values(doc.sources);
- const dates=sources.map(s=>s.archived_at).filter(Boolean).sort();
- if(dates.length){
-  $("sourceLabel").textContent="NEIS 보관본 포함";
-  const note=document.createElement("p");
-  note.textContent=dates[0].slice(0,16).replace("T"," ")+"에 저장한 공개자료를 포함합니다. 최신 일정과 다를 수 있습니다.";
-  $("alert").prepend(note);
- }
- if(ctx.mode==="neis"&&sources.some(s=>!["ok","empty"].includes(s.status))){
+ if(ctx.mode==="neis"){
+  const ok=sources.every(s=>["ok","empty"].includes(s.status));
+  $("sourceLabel").textContent=(ok?"NEIS 조회 ":"NEIS 확인 필요 ")+(doc.fetched||"").slice(11,19)
+    +(doc.manual.events||doc.manual.lessons?" + 보완":"");
+  $("alert").classList.toggle("neis-ok",ok&&!noRoom);
   const retry=document.createElement("button");
   retry.type="button";retry.id="reloadSchool";retry.className="chip";retry.textContent="학교 자료 다시 조회";
   retry.onclick=async()=>{
@@ -604,7 +601,7 @@ async function openCase(id,token,view){
  if(!Object.hasOwn(pages,service))return false;
  if(kind&&kind!==level)return false;
  const next={...demoFor(level),mode:"neis",school_id,grade,room,start,end};
- const data=await call("context",next);
+ const data=await call("context?fresh=true",next);
  if(token!==navigation)return false;
  ctx=next;doc=data;forms={[service]:original==="concept"?worksheetView.preset(id,grade,form.subject):service==="worksheet"?{...form,grade}:form};
  header();

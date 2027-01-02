@@ -1,0 +1,7 @@
+# Use public_site as the build context. Pass both secrets at run time only.
+FROM python:3.11-slim
+RUN pip install --no-cache-dir httpx==0.28.1 python-dotenv==1.2.3
+WORKDIR /app/teacher_hub/public_site
+COPY neis_link.py .
+USER 65534:65534
+ENTRYPOINT ["python","-u","neis_link.py"]
