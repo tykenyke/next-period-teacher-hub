@@ -35,7 +35,9 @@ def prepare(folder):
         target.write_text(text, encoding="utf-8")
     for name in ("channel.js", "worker.js"):
         shutil.copyfile(ROOT / "cloud" / name, folder / name)
-    with ZipFile(folder / "hub.zip", "w", ZIP_DEFLATED) as bundle:
+    # Community Cloud returns HTTP 500 for .zip component URLs. Keep ZIP
+    # contents intact and serve the two archives as binary component assets.
+    with ZipFile(folder / "hub.bin", "w", ZIP_DEFLATED) as bundle:
         for item in FILES:
             if item.endswith(".py"):
                 bundle.write(ROOT / item, item)
@@ -43,3 +45,4 @@ def prepare(folder):
     runtime = folder / "runtime"
     runtime.mkdir()
     install_runtime(runtime, runtime)
+    (runtime / "python_stdlib.zip").rename(runtime / "python_stdlib.bin")

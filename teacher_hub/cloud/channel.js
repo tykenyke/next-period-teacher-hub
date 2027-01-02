@@ -54,7 +54,7 @@ window.publicHub=(()=>{
   }
   function local(url,payload,school){
     if(!worker){
-      worker=new Worker("./worker.js");
+      worker=new Worker("./worker.js?v=2");
       worker.onerror=cancel;
       worker.onmessage=({data})=>{
         const job=jobs.get(data.id);

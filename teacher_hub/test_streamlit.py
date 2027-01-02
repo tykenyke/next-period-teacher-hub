@@ -126,15 +126,24 @@ class StreamlitLookupTests(unittest.TestCase):
         self.assertTrue(lookup.is_new_request({"id": "second"}, previous))
 
     def test_component_packages_browser_files_only(self):
-        with TemporaryDirectory() as folder, patch.object(assets, "install_runtime"):
+        def install_runtime(cache, destination):
+            (destination / "python_stdlib.zip").write_bytes(b"PK-test")
+
+        with TemporaryDirectory() as folder, patch.object(assets, "install_runtime", install_runtime):
             root = Path(folder)
             assets.prepare(root)
             index = (root / "index.html").read_text(encoding="utf-8")
             self.assertLess(index.index("./channel.js"), index.index("./app.js"))
             self.assertNotIn('src="/web/', index)
             self.assertEqual({p.name for p in root.iterdir()},
-                             {*assets.WEB, "channel.js", "worker.js", "runtime", "hub.zip"})
-            with ZipFile(root / "hub.zip") as bundle:
+                             {*assets.WEB, "channel.js", "worker.js", "runtime", "hub.bin"})
+            self.assertFalse(list(root.rglob("*.zip")))
+            self.assertEqual((root / "runtime/python_stdlib.bin").read_bytes(), b"PK-test")
+            worker = (root / "worker.js").read_text(encoding="utf-8")
+            self.assertIn('fetch("./hub.bin")', worker)
+            self.assertIn('stdLibURL=indexURL+"python_stdlib.bin"', worker)
+            self.assertIn("loadPyodide({indexURL,stdLibURL", worker)
+            with ZipFile(root / "hub.bin") as bundle:
                 self.assertIn("bridge.py", bundle.namelist())
                 self.assertTrue(all("/" not in name and name.endswith(".py")
                                     for name in bundle.namelist()))
