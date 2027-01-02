@@ -77,6 +77,18 @@ def build(root):
     code = code.replace("__AI_CONTRACT__", json.dumps(config, ensure_ascii=False))
     (server/"index.js").write_text(code.replace("__HUB_PAGE__", json.dumps(html,ensure_ascii=False)),encoding="utf8")
 
+    assets = install_runtime(cache, client/"runtime")
+    allowed = set("web/"+w for w in WEB if w != "index.html")
+    allowed.update("runtime/"+w for w in assets)
+    allowed.update(["hub.zip", "client.js", "engine.js", "public.css"])
+    actual = {p.relative_to(client).as_posix() for p in client.rglob("*") if p.is_file()}
+    if actual != allowed:
+        raise ValueError("Unexpected asset list. Use a fresh output directory.")
+    print("Built", len(allowed), "assets and one Worker")
+
+
+def install_runtime(cache, destination):
+    """Install the same checksum-verified browser runtime on both hosts."""
     def download(item):
         name, expected = item
         path = cache/name
@@ -86,7 +98,8 @@ def build(root):
             if hashlib.sha256(data).hexdigest() != expected:
                 raise ValueError("Package checksum mismatch: "+name)
             path.write_bytes(data)
-        shutil.copyfile(path, client/"runtime"/name)
+        if cache != destination:
+            shutil.copyfile(path, destination/name)
 
     download(("pyodide-lock.json", HASHES["pyodide-lock.json"]))
     packages = json.loads((cache/"pyodide-lock.json").read_bytes())["packages"]
@@ -96,13 +109,7 @@ def build(root):
         assets[package["file_name"]] = package["sha256"]
     with ThreadPoolExecutor(6) as pool:
         list(pool.map(download, assets.items()))
-    allowed = set("web/"+w for w in WEB if w != "index.html")
-    allowed.update("runtime/"+w for w in assets)
-    allowed.update(["hub.zip", "client.js", "engine.js", "public.css"])
-    actual = {p.relative_to(client).as_posix() for p in client.rglob("*") if p.is_file()}
-    if actual != allowed:
-        raise ValueError("Unexpected asset list. Use a fresh output directory.")
-    print("Built", len(allowed), "assets and one Worker")
+    return assets
 
 
 if __name__ == "__main__":

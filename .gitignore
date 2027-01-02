@@ -3,6 +3,7 @@
 .env.*
 .env~*
 *.env
+**/.streamlit/secrets.toml
 
 # Development environment and generated files
 .venv/

@@ -170,7 +170,7 @@ const Vault=(()=>{
    restored=true;level=c.level;info=profile;ctx=c;doc=data;forms={};
    $("chooser").hidden=true;$("workspace").hidden=false;
    calendarView.reset();header();if(d.page==="home")handleNav("home",false);else loadForm(d);
-   history.pushState(null,"","/?level="+level+"&page="+d.page);
+   history.pushState(null,"",location.pathname+"?level="+level+"&page="+d.page);
    toast(d.page==="home"?"최근 학급의 자료를 다시 조회했습니다.":"저장한 입력을 복구했습니다. 일정은 다시 확인하세요.");
   }catch(e){toast("문서를 열 수 없습니다. "+e.message)}
  }

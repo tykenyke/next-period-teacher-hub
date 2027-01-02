@@ -6,11 +6,15 @@
 
 [다음 교시 열기](https://next-period-teacher-hub.deep-spool-1861.chatgpt.site/) · [교사용 안내서](docs/teacher-guide.md) · [검증 결과와 복구 방법](docs/upgrade-20261227.md)
 
-PC에서 서버를 켜지 않아도 휴대폰과 컴퓨터에서 접속할 수 있습니다. 학교급을 고르면 예시 학급으로 시작합니다. **학교 연결**에서 실제 학교를 선택하면 나이스 자료를 조회합니다. 기본 기능에는 로그인이 필요 없습니다.
+휴대폰과 컴퓨터에서 접속할 수 있습니다. 학교급을 고르고 **학교 연결**에서 실제 학교를 선택하세요. 기본 기능에는 로그인이 필요 없습니다. 기존 공개 사이트에서 나이스에 직접 연결하지 못하면 별도의 국내 연결 프로그램이 필요합니다. 이때 프로그램을 실행하는 PC가 꺼져 있으면 실시간 조회가 실패할 수 있습니다.
 
 공개 앱에서 AI를 쓰려면 첫 화면의 **AI 로그인**에서 사이트 소유자의 ChatGPT 계정으로 로그인한 후 학교급을 선택하세요. 앱에 API 키를 입력할 필요가 없습니다. **AI 연결 대기**가 표시되면 서버의 OpenAI 설정이 필요합니다. 연결 후 AI 버튼을 누르고 전송 내용을 확인해 실행하면 서버가 필요한 입력을 OpenAI에 보내고 소유자의 API 사용량에 반영됩니다. 이름이나 연락처 등 개인정보는 먼저 지워 주세요. 로컬 버전의 AI는 기존 LangChain과 OpenAI를 사용합니다.
 
 처음 학교급을 선택할 때 계산 모듈을 내려받습니다. PDF 추출과 문서 대조는 브라우저에서 처리합니다. 개인 기기에서는 내 문서에서 저장본을 복구할 수 있습니다. 공용 컴퓨터라면 입력 전에 공용 모드를 선택하세요. 공문·통신문·주간 안내장은 기본적으로 기기에 저장되지 않습니다. [공개 버전 빌드와 검증](teacher_hub/public_site/README.md)
+
+## Streamlit에서 학교 조회하기
+
+[Streamlit 실행·배포 안내](teacher_hub/cloud/README.md)를 따라 별도 앱으로 실행할 수 있습니다. **우리 학교 검색**을 선택하면 Streamlit 서버에서 나이스를 직접 조회합니다. Community Cloud에 배포하면 교사용 PC에서 연결 프로그램을 실행할 필요가 없습니다. 기존 공개 사이트의 주소와 연결 방식은 그대로 유지됩니다. Streamlit 버전에서는 기본 기능만 사용하며 AI는 꺼져 있습니다.
 
 ## 로컬에서 시작하기
 
@@ -56,4 +60,4 @@ python3.11 -m venv .venv
 - [가정통신문 비교 자료](teacher_hub/notice_checks/README.md)
 - [초기 기능 검토와 실험](TEST/) · [개발 참고 자료](docs/)
 
-앱은 `teacher_hub/requirements.txt` 기준으로 실행합니다. 최상위 `pyproject.toml`은 초기 LangChain 실습 환경에 사용한 설정입니다.
+로컬 서버는 `teacher_hub/requirements.txt`, Streamlit은 `teacher_hub/cloud/requirements.txt`를 사용합니다. 최상위 `pyproject.toml`은 초기 LangChain 실습 환경에 사용한 설정입니다.

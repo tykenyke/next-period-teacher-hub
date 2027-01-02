@@ -12,7 +12,7 @@ from exams import ExamRequest, generate_exam
 from hub_core import profile, pdf_text
 
 
-def dispatch(url, payload):
+def dispatch(url, payload, public=None):
     route = urlsplit(url)
     query = parse_qs(route.query)
     level = query.get("level", ["middle"])[0]
@@ -29,22 +29,23 @@ def dispatch(url, payload):
     if route.path == "context":
         # A context request is a new lookup. The following calculation shares
         # this response, never a previous successful result after a failure.
-        return build(Form.model_validate(payload), fresh=True)
+        return build(Form.model_validate(payload), fresh=True, public=public)
     if route.path == "exam":
         return generate_exam(ExamRequest.model_validate(payload))
     if route.path == "worksheet":
         return generate(WorksheetRequest.model_validate(payload))
     if route.path == "run":
-        return run(Task.model_validate(payload))
+        return run(Task.model_validate(payload), public=public)
     if route.path == "pdf":
         return pdf_text(payload)
     raise ValueError("지원하지 않는 작업입니다.")
 
 
-def respond(url, payload):
+def respond(url, payload, public_json=None):
     try:
         data = bytes(payload.to_py()) if url == "pdf" else json.loads(payload)
-        return json.dumps({"result": dispatch(url, data)}, ensure_ascii=False)
+        public = json.loads(public_json) if public_json else None
+        return json.dumps({"result": dispatch(url, data, public)}, ensure_ascii=False)
     except ValidationError as exc:
         first = exc.errors()[0]
         error = (first["msg"].removeprefix("Value error, ") if first["type"] == "value_error"

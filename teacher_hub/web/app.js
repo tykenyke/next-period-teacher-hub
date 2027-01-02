@@ -132,7 +132,13 @@ function header(){
     }else if(page==="calendar")calendarView.open();
     else if(page==="home")Desk.home();
     else toast("학교 자료를 다시 조회했습니다. 최신 결과를 보려면 다시 실행하세요.");
-   }catch{toast("학교 자료를 불러오지 못했습니다. 지금 입력한 내용은 유지됩니다.")}
+   }catch{
+    if(ctx!==target||!retry.isConnected)return;
+    $("alert").classList.remove("neis-ok");
+    $("sourceLabel").textContent="재조회 실패 · 이전 조회 "+(doc.fetched||"").slice(11,19);
+    if(page==="plan"&&!busy)clearResult("학교 자료를 다시 조회해 주세요.");
+    toast("학교 자료를 갱신하지 못했습니다. 화면의 건수는 이전 조회 결과입니다.");
+   }
    finally{retry.disabled=false;retry.textContent="학교 자료 다시 조회"}
   };
   $("alert").append(" ",retry);
@@ -165,7 +171,8 @@ function renderForm(){
  $("aiRun").disabled=!info.available.ai;$("formError").hidden=true;
  const model=info.model==="gpt-6.3-astra"?"GPT-6.3 Astra":info.model;
  const provider=model?"OpenAI("+model+")":"OpenAI";
- $("privacy").querySelector("span").textContent=info.available.ai?"AI 실행 시 본문과 필요한 수업 정보가 "+provider+"로 전송됩니다. 이름·연락처 등 개인정보는 먼저 지워 주세요.":"OpenAI 키가 없어 AI 기능은 꺼져 있습니다. 아래 로컬 기능은 그대로 사용할 수 있습니다.";
+ const aiDisabledReason=window.publicHub?.aiDisabledReason||"OpenAI 키가 없어 AI 기능은 꺼져 있습니다. 아래 로컬 기능은 그대로 사용할 수 있습니다.";
+ $("privacy").querySelector("span").textContent=info.available.ai?"AI 실행 시 본문과 필요한 수업 정보가 "+provider+"로 전송됩니다. 이름·연락처 등 개인정보는 먼저 지워 주세요.":aiDisabledReason;
  const field=(id,title,box,extra="")=>'<div class="field"><label for="'+id+'">'+title+'</label>'+box+(extra?'<small>'+extra+'</small>':'')+'</div>';
  let fields="";
  const timetableSubject=values.subject|| (doc.subjects.includes("수학")?"수학":doc.subjects[0]||"수학");
@@ -404,7 +411,7 @@ function handleNav(next,keep=true){
  if(keep&&doc){Vault.flush();if($("fields").childElementCount)forms[page]=formValues()}
  Studio.abort();Desk.leave();
  page=next;version++;busy=false;
- if(keep&&level)history.replaceState(null,"","/?level="+level+"&page="+page);
+ if(keep&&level)history.replaceState(null,"",location.pathname+"?level="+level+"&page="+page);
  document.querySelectorAll("[data-page]").forEach(el=>{if(el.dataset.page===page)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")});
  toggleMenu(false);window.scrollTo(0,0);
  const calendar=page==="calendar";
@@ -633,7 +640,7 @@ function chooseLevel(push=false){
  $("welcomeStatus").textContent=workspaces.size?"이 탭에서 작업한 학교급을 선택하면 입력하던 내용이 이어집니다.":lobbyDefault;
  $("welcomeStatus").classList.remove("failed");
  levelButtons.forEach(b=>b.disabled=false);
- if(push)history.pushState(null,"","/");
+ if(push)history.pushState(null,"",location.pathname);
  document.title="다음 교시 · 학교급 선택";window.scrollTo(0,0);$("welcomeTitle").focus({preventScroll:true});
 }
 async function enterLevel(kind,preset="",push=false,view="",lookup=null){
@@ -660,7 +667,7 @@ async function enterLevel(kind,preset="",push=false,view="",lookup=null){
    header();handleNav(Object.hasOwn(pages,view)?view:saved?.page||"home",false);
   }
   $("chooser").hidden=true;$("workspace").hidden=false;
-  if(push)history.pushState(null,"","/?level="+kind+"&page="+page);
+  if(push)history.pushState(null,"",location.pathname+"?level="+kind+"&page="+page);
   $("title").setAttribute("tabindex","-1");$("title").focus({preventScroll:true});
   window.scrollTo(0,0);
   if(push&&Support.connect)openContext("neis");
@@ -690,4 +697,7 @@ function route(){
 levelButtons.forEach(b=>b.addEventListener("click",()=>enterLevel(b.dataset.level,"",true)));
 $("switchLevel").onclick=()=>chooseLevel(true);
 window.addEventListener("popstate",route);
-window.addEventListener("DOMContentLoaded",route,{once:true});
+window.addEventListener("DOMContentLoaded",()=>{
+ if(window.publicHub?.ready)window.publicHub.ready.then(route);
+ else route();
+},{once:true});
