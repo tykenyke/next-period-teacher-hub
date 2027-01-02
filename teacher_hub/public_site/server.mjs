@@ -1,4 +1,4 @@
-// Public NEIS queries and owner-only drafts. Neither route accepts an upstream URL.
+// Public NEIS queries and reviewed teaching drafts. Neither route accepts an upstream URL.
 const EXPOSE = ("ATPT_OFCDC_SC_CODE SD_SCHUL_CODE SCHUL_KND_SC_NM SCHUL_NM ORG_RDNMA AY SEM GRADE CLASS_NM DDDEP_NM DGHT_CRSE_SC_NM EVENT_NM EVENT_CNTNT SBTR_DD_SC_NM AA_YMD ONE_GRADE_EVENT_YN TW_GRADE_EVENT_YN THREE_GRADE_EVENT_YN FR_GRADE_EVENT_YN FIV_GRADE_EVENT_YN SIX_GRADE_EVENT_YN LOAD_DTM ALL_TI_YMD ITRT_CNTNT CLRM_NM PERIO MLSV_YMD MMEAL_SC_CODE MMEAL_SC_NM DDISH_NM").split(" ");
 const TIMES = ["elsTimetable","misTimetable","hisTimetable"];
 const services = new Set(["schoolInfo","classInfo","SchoolSchedule","mealServiceDietInfo",...TIMES]);
@@ -139,20 +139,36 @@ const model = jobsConfig.model;
 const json = (body,status=200)=> Response.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
 const failure = (error,status)=>json({error},status);
 
-// Only the platform's verified identity may authorize a paid request.
-function access(request,env){
-  const user=request.headers.get("oai-authenticated-user-id");
-  const email=request.headers.get("oai-authenticated-user-email")?.trim().toLowerCase();
-  if(!user||!email)return "signin";
-  if(!env.AI_OWNER_EMAIL || email!==env.AI_OWNER_EMAIL.toLowerCase())return "denied";
-  return env.OPENAI_API_KEY?"ready":"unavailable";
-}
+const access=env=>env.OPENAI_API_KEY?.trim()?"ready":"unavailable";
+const fields={
+  plan:["학년","과목","목표","후보시수","공통안 개수"],
+  concept:["학년","과목","기준","확보한수업일수","응답"],
+  memo:["선택학년","선택반","공문","날짜목록"],
+  notice:["선택학년","가정통신문","날짜목록"],
+  week:["학년","행사","교사메모"],
+  worksheet:["학년","과목","단원","주요 내용","학생용 쪽수","전체 문제 수","문항별 난이도"],
+  exam:["학년","과목","단원","주요 내용","교과 지침","전체 문제 수","문항 계획","분량"]
+};
+const optionalPaper=["출제 범위","전체 출제량","시작 번호","직전 문제"];
 function draftOptions(input){
   if(!input || typeof input!=="object" || Object.keys(input).length!==3)return;
   const {service,level,context}=input;
   if(typeof level!=="string" || !Object.hasOwn(jobsConfig.rules,level) ||
      typeof service!=="string" || !Object.hasOwn(jobsConfig.jobs,service) ||
-     !context || typeof context!=="object" || Array.isArray(context))return;
+     !Object.hasOwn(fields,service)||!context || typeof context!=="object" || Array.isArray(context))return;
+  const allowed=new Set(fields[service]);
+  if(!fields[service].every(field=>Object.hasOwn(context,field)))return;
+  if(service==="plan"||service==="concept")allowed.add("용어 확인");
+  if(service==="worksheet"||service==="exam")optionalPaper.forEach(field=>allowed.add(field));
+  if(Object.keys(context).some(key=>!allowed.has(key)))return;
+  for(const key of ["과목","목표","기준","선택반","공문","가정통신문","단원","주요 내용"]){
+    if(Object.hasOwn(context,key)&&(typeof context[key]!=="string"||!context[key].trim()))return;
+  }
+  if(service==="plan"){
+    const n=context["공통안 개수"],hours=context["후보시수"];
+    if(!Number.isInteger(n)||n<1||n>10||!Array.isArray(hours)||!hours.length||
+       !hours.every(h=>Number.isInteger(h)&&h>=n))return;
+  }
   const grade=context["학년"]??context["선택학년"];
   if(!Number.isInteger(grade)||grade<1||grade>(level==="elementary"?6:3))return;
   const count=context["전체 문제 수"];
@@ -171,19 +187,34 @@ function draftOptions(input){
   };
 }
 let inFlight=0;
+function acceptsDraft(request,url){
+  const origin=request.headers.get("Origin"),client=request.headers.get("X-Teacher-Client");
+  const site=request.headers.get("Sec-Fetch-Site");
+  if(client==="streamlit")return origin==="https://next-period-teacher.streamlit.app"&&site===null;
+  return client==="public"&&origin===url.origin&&(site===null||site==="same-origin");
+}
+function unsafeDraft(text,env){
+  return [env.OPENAI_API_KEY,env.NEIS_API_KEY,env.NEIS_LINK_TOKEN].some(key=>key&&text.includes(key))||
+    /(?:\+?82[\s.-]?)?0?1[016789][ .-]?\d{3,4}[ .-]?\d{4}|0(?:2|[3-6]\d)[ .-]\d{3,4}[ .-]\d{4}/.test(text)||
+    /[\w.+-]{1,128}@[\w.-]{1,255}\.[A-Za-z]{2,}|(?<!\d)\d{6}[- ]?[1-8]\d{6}(?!\d)/.test(text)||
+    /(?:성명|학생명|보호자명|이름|학번)\s*[:：]\s*\S+|sk-[a-zA-Z0-9_-]{12,}|https?:\/\/[^\s"]+[?&](?:key|KEY|token)=\S+/.test(text);
+}
 async function draft(request,env,url){
   if(request.method!=="POST")return failure("method",405);
-  const status=access(request,env);
-  if(status!=="ready")return failure(status,status==="signin"?401:status==="denied"?403:503);
-  if(request.headers.get("Origin")!==url.origin || request.headers.get("X-Teacher-Client")!=="public" ||
-     request.headers.get("Sec-Fetch-Site")==="cross-site" ||
+  if(access(env)!=="ready")return failure("unavailable",503);
+  if(!acceptsDraft(request,url) ||
      request.headers.get("Content-Type")?.split(";")[0]!=="application/json")return failure("denied",403);
   const size=Number(request.headers.get("Content-Length"));
   if(!Number.isSafeInteger(size)||size<1||size>128000)return failure("input",413);
   let options;
-  try{options=draftOptions(await request.json())}catch{return failure("input",400)}
+  try{
+    const bytes=await request.arrayBuffer();
+    if(bytes.byteLength!==size)return failure("input",413);
+    options=draftOptions(JSON.parse(new TextDecoder().decode(bytes)));
+  }catch{return failure("input",400)}
   if(!options)return failure("input",400);
-  if(inFlight>=3||!permitted("owner-ai"))return failure("quota",429);
+  if(unsafeDraft(options.input[1].content,env))return failure("sensitive",400);
+  if(inFlight>=3||!permitted("public-ai"))return failure("quota",429);
   inFlight++;
   try{
     const r=await fetch("https://api.openai.com/v1/responses",{
@@ -197,8 +228,11 @@ async function draft(request,env,url){
     if(result.status!=="completed")return failure("incomplete",502);
     const text=result.output.filter(item=>item.type==="message").flatMap(item=>item.content)
       .filter(part=>part.type==="output_text").map(part=>part.text).join("");
-    if(!text || text.includes(env.OPENAI_API_KEY))return failure("error",502);
-    return json({text:JSON.stringify(JSON.parse(text))});
+    if(!text)return failure("error",502);
+    const normalized=JSON.stringify(JSON.parse(text));
+    if(unsafeDraft(normalized,env))
+      return failure("error",502);
+    return json({text:normalized});
   }catch{return failure("error",502)}
   finally{inFlight--}
 }
@@ -210,7 +244,7 @@ export default {
     }
     if(url.pathname==="/api/draft")return draft(request,env,url);
     if(!["GET","HEAD"].includes(request.method))return new Response(null,{status:405});
-    if(url.pathname==="/api/info")return json({available:{neis:!!env.NEIS_API_KEY},ai:access(request,env),model});
+    if(url.pathname==="/api/info")return json({available:{neis:!!env.NEIS_API_KEY},ai:access(env),model});
     if(url.pathname.startsWith("/api/neis/")){
       if(request.headers.get("Sec-Fetch-Site")==="cross-site")return new Response(null,{status:403});
       return schoolData(request,env,url);

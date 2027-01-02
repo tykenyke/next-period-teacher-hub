@@ -185,7 +185,7 @@ function renderForm(){
  $("aiRun").querySelector("span").textContent=s[3];$("localRun").querySelector("span").textContent=s[4];
  $("aiRun").disabled=!info.available.ai;$("formError").hidden=true;
  const model=info.model==="gpt-6.3-astra"?"GPT-6.3 Astra":info.model;
- const provider=model?"OpenAI("+model+")":"OpenAI";
+ const provider=(window.publicHub?"다음 교시 서버를 거쳐 ":"")+(model?"OpenAI("+model+")":"OpenAI");
  const aiDisabledReason=window.publicHub?.aiDisabledReason||"AI 서비스가 설정되지 않았습니다. 기본 기능은 계속 사용할 수 있습니다.";
  $("privacy").querySelector("span").textContent=info.available.ai?"AI 실행 시 본문과 필요한 수업 정보가 "+provider+"로 전송됩니다. 이름·연락처 등 개인정보는 먼저 지워 주세요.":aiDisabledReason;
  const field=(id,title,box,extra="")=>'<div class="field"><label for="'+id+'">'+title+'</label>'+box+(extra?'<small>'+extra+'</small>':'')+'</div>';

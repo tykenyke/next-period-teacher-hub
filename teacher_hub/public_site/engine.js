@@ -60,7 +60,7 @@ self.publicDraft = body => {
     request.setRequestHeader("Content-Type","application/json");
     request.setRequestHeader("X-Teacher-Client","public");
     request.send(body);
-    if (request.status===401 || request.status===403) self.postMessage({auth:true});
+    if (request.status===401 || request.status===403) return '{"error":"unavailable"}';
     if (!request.responseText.startsWith("{")) return '{"error":"error"}';
     return request.responseText;
   } catch { return '{"error":"error"}'; }

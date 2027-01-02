@@ -26,9 +26,9 @@ def browser_files(asset_version: tuple[int, ...]):
     return output
 
 
-def availability():
+def availability(site_enabled):
     env = neis.config()
-    return bool(env.get("NEIS_API_KEY")), ai.available(env)
+    return bool(env.get("NEIS_API_KEY")), bool(ai.active_model(env, site_enabled=site_enabled))
 
 
 st.set_page_config(page_title="다음 교시 · 나이스", page_icon="📚", layout="wide")
@@ -40,15 +40,17 @@ except StreamlitSecretNotFoundError:
 # Some Cloud updates rerun the entry point with the previous module still loaded.
 if not hasattr(neis, "direct_json"):
     neis = reload(neis)
-if not hasattr(lookup, "ai"):
+if not hasattr(ai, "active_model"):
+    ai = reload(ai)
+if "site_enabled" not in (lookup.answer.__kwdefaults__ or {}):
     lookup = reload(lookup)
 if not hasattr(ai.exams, "EXAM_LENGTHS"):
-    reload(ai.exams)
+    _ = reload(ai.exams)
 # Clear any relay retained by a previous Cloud deployment in this process.
 neis.live_relay = None
 neis.direct_json = open_json if secret_configured else None
 neis.direct_open = open_primary if secret_configured else None
-configured, ai_configured = availability()
+configured, ai_configured = availability(secret_configured)
 if not configured:
     st.warning("나이스 연결 전입니다. 운영자가 Streamlit Secrets에 NEIS_API_KEY를 설정해야 학교를 조회할 수 있습니다.")
 
@@ -80,5 +82,6 @@ previous = st.session_state.get("response")
 message = hub(key="next-period", params=params, configured=configured, aiConfigured=ai_configured,
               response=previous, default=None)
 if lookup.is_new_request(message, previous):
-    st.session_state.response = lookup.answer(message, seen=st.session_state.setdefault("draft_ids", set()))
+    st.session_state.response = lookup.answer(message, seen=st.session_state.setdefault("draft_ids", set()),
+                                              site_enabled=secret_configured)
     st.rerun()

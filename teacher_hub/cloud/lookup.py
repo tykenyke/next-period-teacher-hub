@@ -23,15 +23,15 @@ class InvalidQuery(ValueError):
     """Fixed messages safe to show to the user."""
 
 
-def lookup(action, payload):
+def lookup(action, payload, *, site_enabled=False):
     if action == "draft":
-        return ai.draft(payload)
+        return ai.draft(payload, site_enabled=site_enabled)
     if action in ("info", "refresh"):
         level = Directory.model_validate(payload).level
         if action == "info":
             env = neis.config()
-            return profile(level, True, {"neis": bool(env.get("NEIS_API_KEY")), "ai": ai.available(env)},
-                           ai.public_model(env))
+            model = ai.active_model(env, site_enabled=site_enabled)
+            return profile(level, True, {"neis": bool(env.get("NEIS_API_KEY")), "ai": bool(model)}, model)
         return neis.refresh_registry(level)
     if action == "calendar":
         p = CalendarRequest.model_validate(payload)
@@ -69,7 +69,7 @@ def lookup(action, payload):
     return {**school, "sources": sources}
 
 
-def answer(message, *, seen=None):
+def answer(message, *, seen=None, site_enabled=False):
     request_id = message["id"]
     if message.get("action") == "draft":
         if not is_new_request(message, None) or set(message) != {"id", "action", "payload"}:
@@ -80,9 +80,9 @@ def answer(message, *, seen=None):
                 if request_id in seen:
                     return {"id": request_id, "result": {"error": "duplicate"}}
                 seen.add(request_id)
-        return {"id": request_id, "result": ai.draft(message["payload"])}
+        return {"id": request_id, "result": ai.draft(message["payload"], site_enabled=site_enabled)}
     try:
-        return {"id": request_id, "result": lookup(message["action"], message["payload"])}
+        return {"id": request_id, "result": lookup(message["action"], message["payload"], site_enabled=site_enabled)}
     except InvalidQuery as exc:
         error = str(exc)
     except (ValidationError, ValueError, KeyError, TypeError):

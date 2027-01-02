@@ -10,6 +10,7 @@ import document_checks
 import exams
 import language
 import neis
+from cloud import ai_site
 from school import Level
 from worksheets import AI_BATCH, TIERS
 
@@ -159,7 +160,9 @@ def _validate(request):
 
 
 def _secret(text, env):
-    return any(env.get(k) and env[k] in text for k in ("OPENAI_API_KEY", "NEIS_API_KEY"))
+    return (any(env.get(k) and env[k] in text for k in ("OPENAI_API_KEY", "NEIS_API_KEY"))
+            or re.search(r"(?i)\b(?:bearer\s+[A-Za-z0-9._~-]+|(?:[A-Z_]*API_KEY|TOKEN|PASSWORD)\s*[:=])"
+                         r"|(?<![A-Za-z0-9])[A-Z]10-[A-Za-z0-9]{7}(?![A-Za-z0-9])", text))
 
 
 def public_model(env):
@@ -169,11 +172,15 @@ def public_model(env):
     return None
 
 
-def available(env):
-    return bool(env.get("OPENAI_API_KEY") and public_model(env))
+def active_model(env, *, site_enabled=False):
+    if env.get("OPENAI_API_KEY"):
+        return public_model(env)
+    if site_enabled and env.get("NEIS_API_KEY") and ai_site.ready():
+        return ai_site.MODEL
+    return None
 
 
-def draft(payload):
+def draft(payload, *, site_enabled=False):
     try:
         request = Draft.model_validate(payload)
         context = _validate(request)
@@ -184,11 +191,14 @@ def draft(payload):
         return {"error": "input"}
     try:
         env = neis.config()
-        if not available(env):
-            return {"error": "unavailable"}
         if document_checks.sensitive(text) or _secret(text, env):
             return {"error": "sensitive"}
-        result = language.resolve(request.service, context, level=request.level)
+        if not active_model(env, site_enabled=site_enabled):
+            return {"error": "unavailable"}
+        if env.get("OPENAI_API_KEY"):
+            result = language.resolve(request.service, context, level=request.level)
+        else:
+            result = ai_site.generate(request.service, request.level, context)
         output = language.SCHEMAS[request.service].model_validate(result).model_dump_json()
         if document_checks.sensitive(output) or _secret(output, env):
             return {"error": "redacted"}
@@ -197,7 +207,7 @@ def draft(payload):
         code = str(exc)
         if code in ("auth", "missing"):
             code = "unavailable"
-        allowed = {"unavailable", "quota", "model", "incomplete", "sensitive", "redacted"}
+        allowed = {"unavailable", "input", "quota", "model", "incomplete", "sensitive", "redacted"}
         return {"error": code if code in allowed else "error"}
     except Exception:
         return {"error": "error"}

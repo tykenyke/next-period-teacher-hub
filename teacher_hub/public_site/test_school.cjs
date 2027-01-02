@@ -1,4 +1,4 @@
-// Browser check for the December / January boundary, owner and document actions.
+// Browser check for the December / January boundary, public access and document actions.
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright-core");
 const live=process.argv.includes("--live");
@@ -15,13 +15,14 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8796";
   if(!live){
    await p.context().route("**/api/info",r=>r.fulfill({json:{available:{neis:true},ai:"ready"}}));
    await p.context().route("**/api/neis/**",r=>r.fulfill({status:502,json:{error:"upstream"}}));
-   await p.context().route("**/signout-with-chatgpt*",r=>{errors.push("unexpected sign-out");return r.abort()});
+   await p.context().route("**/api/draft",r=>{errors.push("unexpected generation");return r.abort()});
   }
   await p.goto(base+"/?level=elementary&page=plan"+(direct?"&school=B10-7132117&grade=6&room=3&from=2026-12-01&to=2027-01-15":""));
   await p.waitForSelector("#topic");
   if(!live&&!direct){
-   await p.click('#status a[href^="/signout-with-chatgpt"]');
-   assert.match(messages.pop(),/로그아웃/);
+   assert.equal(await p.locator('a[href^="/signin-with-chatgpt"],a[href^="/signout-with-chatgpt"]').count(),0);
+   await p.click("#aiRun");await p.waitForSelector("#confirmAI");
+   await p.click("#noAI");await p.waitForSelector("#modal",{state:"hidden"});
    await p.fill("#topic","취소 확인");await p.click("#saveWork");await p.click("#reset");
    assert.match(messages.pop(),/초기화/);assert.equal(await p.inputValue("#topic"),"취소 확인");
    await p.click("#showFiles");
@@ -40,7 +41,6 @@ const base=process.env.HUB_URL||"http://127.0.0.1:8796";
   assert.match(await p.innerText("#context"),/6학년 3반/);
   const result=await p.innerText("#out");
   const summary=await p.innerText("#alert");
-  console.log(summary,result.slice(0,420));
   assert.doesNotMatch(summary+result,/보관본|이전 조회/);
   if(live){
   assert.match(result,/5\/6반/);
