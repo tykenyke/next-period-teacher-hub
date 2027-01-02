@@ -146,7 +146,7 @@ const Studio=(()=>{
   const sensitive=content.match(mask);
   const n=isPaper()?Math.ceil(v.count/info.ai_batch):1;
   openModal("AI 전송 전 확인",`<div class="review"><p><b>${esc(info.model)} · 최대 ${n}회 요청</b></p>
-   <p>아래 입력과 학년, 수업 조건, 필요한 일정 정보가 OpenAI에 전달됩니다. 사용량에 따라 비용이 발생합니다. 정확한 금액은 미리 계산할 수 없습니다.</p>
+   <p>아래 입력과 학년, 수업 조건, 필요한 일정 정보가 OpenAI에 전달됩니다. ${window.publicHub?"AI 사용료는 운영자가 부담합니다.":"사용량에 따라 비용이 발생합니다."}</p>
    <pre>${esc(content.replace(mask,"[가림]"))}</pre>
    ${sensitive?`<p class="danger">개인정보로 보이는 부분 ${sensitive.length}곳을 발견했습니다. 원문을 가린 뒤 다시 확인하세요.</p><button id="mask" class="btn primary">가림 적용 후 돌아가기</button>`:`<p class="small">자동 탐지하지 못한 이름, 주소와 비공개 자료가 없는지 확인하세요.</p><button id="confirmAI" class="btn primary">확인하고 AI 실행</button>`}
    <button class="lite" id="noAI">돌아가기</button></div>`);

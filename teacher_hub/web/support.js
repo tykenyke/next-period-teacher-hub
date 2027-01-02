@@ -17,7 +17,7 @@ const Support=(()=>{
    <div class="rowx"><button id="tourGo" class="btn primary">${level?"이 업무로 이동":"초등 예시로 시작"}</button>${level?'<button class="chip" id="sourcesHelp">자료 출처와 계산 기준</button>':""}</div>
    <details class="boxHelp"><summary>왜 시간이 비어 있나요?</summary><p>학교와 학년도, 반 이름을 확인하고 ‘시간표·일정 보기’의 조회 근거를 확인하세요. 등록 전인 자료와 연결 실패는 다릅니다. 직접 보완한 수업은 현재 작업에만 반영됩니다.</p></details>
    <details class="boxHelp"><summary>어디에 저장되나요?</summary><p>기기 자동 저장은 이 브라우저에만 남습니다. 공문·통신문·주간 안내장은 별도로 허용해야 합니다. 내 문서에서 버전을 복구하거나 백업을 보관하세요. 공용 PC에서는 입력하기 전에 공용 모드를 선택하세요.</p></details>
-   <details class="boxHelp"><summary>AI가 꼭 필요한가요?</summary><p>기본 만들기와 일정 대조는 AI를 사용하지 않습니다. AI 버튼을 누른 뒤 전송에 동의할 때만 유료 요청이 진행됩니다. 공개 앱은 사이트 소유자만 AI를 쓸 수 있습니다.</p></details>
+   <details class="boxHelp"><summary>AI가 꼭 필요한가요?</summary><p>기본 만들기와 일정 대조는 AI를 사용하지 않습니다. AI 버튼을 누르고 전송할 내용을 확인한 뒤 실행하면 OpenAI에 요청합니다. 이름과 연락처 등 개인정보는 먼저 지워 주세요.</p></details>
    <details class="boxHelp"><summary>새로워진 기능</summary><p>오늘의 업무, 내 문서, 교육과정 예시, 통신문 원문 비교, 개인 달력과 인쇄 편집을 추가했습니다.</p></details>`);
   $("guidePage").onchange=e=>help(e.target.value);
   $("tourGo").onclick=()=>{$("modal").close();if(level)handleNav(p);else{mode(false);enterLevel("elementary","",true,p)}};

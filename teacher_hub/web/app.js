@@ -78,7 +78,7 @@ function toast(t){
 }
 let requestController;
 async function call(url,payload,signal){
- if(window.publicHub)return window.publicHub.call(url,payload);
+ if(window.publicHub)return window.publicHub.call(url,payload,signal);
  const cfg=payload===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Teacher-Client":"local"},body:JSON.stringify(payload)};
  const r=await fetch("/api/"+url,{...cfg,signal:signal?AbortSignal.any([signal,AbortSignal.timeout(payload?.ai?600000:95000)]):AbortSignal.timeout(95000)});
  const data=await r.json();
@@ -159,7 +159,7 @@ function header(){
   $("alert").append(" ",retry);
  }
  if(window.publicHub)window.publicHub.status($("status"));
- else $("status").innerHTML=["neis","ai"].map((key,i)=>'<span><b class="'+(info.available[key]?'on':'')+'"></b>'+(i?'GPT':'NEIS')+(info.available[key]?' 키 있음':' 키 없음')+'</span>').join("");
+ else $("status").innerHTML=["neis","ai"].map((key,i)=>'<span><b class="'+(info.available[key]?'on':'')+'"></b>'+(i?'GPT':'NEIS')+(info.available[key]?'':' 미설정')+'</span>').join("");
 }
 const isPaper=()=>page==="worksheet"||page==="exam";
 const draftKey=()=>page+"Draft";
@@ -186,7 +186,7 @@ function renderForm(){
  $("aiRun").disabled=!info.available.ai;$("formError").hidden=true;
  const model=info.model==="gpt-6.3-astra"?"GPT-6.3 Astra":info.model;
  const provider=model?"OpenAI("+model+")":"OpenAI";
- const aiDisabledReason=window.publicHub?.aiDisabledReason||"OpenAI 키가 없어 AI 기능은 꺼져 있습니다. 아래 로컬 기능은 그대로 사용할 수 있습니다.";
+ const aiDisabledReason=window.publicHub?.aiDisabledReason||"AI 서비스가 설정되지 않았습니다. 기본 기능은 계속 사용할 수 있습니다.";
  $("privacy").querySelector("span").textContent=info.available.ai?"AI 실행 시 본문과 필요한 수업 정보가 "+provider+"로 전송됩니다. 이름·연락처 등 개인정보는 먼저 지워 주세요.":aiDisabledReason;
  const field=(id,title,box,extra="")=>'<div class="field"><label for="'+id+'">'+title+'</label>'+box+(extra?'<small>'+extra+'</small>':'')+'</div>';
  let fields="";
@@ -195,7 +195,7 @@ function renderForm(){
  const anchor=(label,optional=false)=>field("anchor",label,'<input type="date" id="anchor" '+(!optional?'required min="'+ctx.start+'" max="'+ctx.end+'"':'')+' value="'+esc(values.anchor??(optional?"":ctx.start))+'">', optional?"직접 정한 날짜가 AI 판독보다 우선합니다.":"");
  if(isPaper()){
   fields=worksheetView.fields(values,timetableSubject,field);
-  if(info.available.ai)$("privacy").querySelector("span").textContent="AI로 만들면 출제 조건이 "+provider+"로 전송되며 사용료가 발생할 수 있어요. 개인정보는 적지 마세요.";
+  if(info.available.ai)$("privacy").querySelector("span").textContent="AI로 만들면 출제 조건이 "+provider+"로 전송됩니다. 개인정보는 적지 마세요.";
  }
  if(page==="plan"){
   fields='<div class="split planform">'+subject+field("required","목표 차시",'<div class="stepper"><button id="minus" type="button" aria-label="목표 차시 줄이기">−</button><input id="required" type="number" required min="1" max="1500" value="'+esc(values.required||6)+'"><button id="plus" type="button" aria-label="목표 차시 늘리기">+</button></div>')+'</div>';
@@ -329,7 +329,7 @@ async function execute(ai=false,auto=false,confirmed=false){
  if(ai&&page==="plan"&&!v.topic.trim())return showError("공동 수업안의 학습 목표를 입력해 주세요.");
  if(v.anchor==="")v.anchor=null;
  if(isPaper()&&!worksheetView.validate(v))return;
- if(ai&&window.publicHub&&!window.publicHub.readyForAI())return;
+ if(ai&&window.publicHub&&!window.publicHub.readyForAI())return showError(window.publicHub.aiDisabledReason);
  if(ai&&!confirmed)return Studio.review(v);
  if(!auto)Vault.capture(true);
  const token=++version;

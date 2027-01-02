@@ -68,7 +68,7 @@ const worksheetView = (()=>{
   const range=Math.floor(v.count/v.pages)+(v.count%v.pages?"~"+Math.ceil(v.count/v.pages):"");
   $("tierHint").textContent=info.difficulties[v.difficulty]||"기초부터 경시 수준까지 순서대로 배치합니다.";
   node.textContent=error||"A4 "+v.pages+"쪽 · 쪽당 "+range+"문제 예정 · 정답지 별도. 지면이 부족하면 자동으로 쪽을 추가합니다.";
-  if(!error&&info.available.ai&&v.count>info.ai_batch)node.textContent+=" AI 출제 시 "+Math.ceil(v.count/info.ai_batch)+"회로 나눠 요청하며 사용료가 발생합니다.";
+  if(!error&&info.available.ai&&v.count>info.ai_batch)node.textContent+=" AI 출제 시 "+Math.ceil(v.count/info.ai_batch)+"회로 나눠 요청합니다.";
  }
  function bind(){
   if(page==="exam")examView.bind();

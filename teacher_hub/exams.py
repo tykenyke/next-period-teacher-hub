@@ -411,6 +411,12 @@ def local_exam(p, style):
     return data
 
 
+EXAM_LENGTHS = (
+    "한 문항당 문제 90자, 자료 160자, 선택지 각각 22자 이내. 보기 최대 3줄. 해설 100자 이내.",
+    "한 문항당 문제 110자, 자료 280자, 선택지 각각 35자 이내. 보기 최대 3줄. 해설 120자 이내.",
+)
+
+
 def generate_exam(p: ExamRequest, *, backend=None):
     if has_sensitive("\n".join([p.unit, p.subject, p.content])):
         raise ValueError("개인정보를 지우고 다시 시도하세요.")
@@ -420,9 +426,7 @@ def generate_exam(p: ExamRequest, *, backend=None):
         context = {"학년":p.grade,"과목":p.subject,"단원":p.unit,"주요 내용":p.content,
                    "교과 지침":GUIDES[style],"전체 문제 수":p.count,
                    "문항 계획":[f"{i+1}번 {k} {t}" for i,(k,t) in enumerate(zip(kinds,tiers))],
-                   "분량":"한 문항당 문제 90자, 자료 160자, 선택지 각각 22자 이내. 보기 최대 3줄. 해설 100자 이내."}
-        if p.count <= p.pages*4:
-            context["분량"] = "한 문항당 문제 110자, 자료 280자, 선택지 각각 35자 이내. 보기 최대 3줄. 해설 120자 이내."
+                   "분량":EXAM_LENGTHS[1] if p.count <= p.pages*4 else EXAM_LENGTHS[0]}
         data = [(q,None) for q in ask_ai("exam",context,p,backend)]
     else:
         data = local_exam(p,style)

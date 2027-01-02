@@ -12,12 +12,10 @@ from language import Unavailable, resolve
 from school import CLOSED, DAYS, HIGH_IMPACT, SERVICES, Task, build, daterange, dayname, roomkey, roomname
 
 AI_MESSAGES = {
-    "signin": "AI 로그인이 필요합니다. 기본 결과는 그대로 사용할 수 있습니다.",
-    "denied": "사이트 소유자만 AI 기능을 사용할 수 있습니다.",
     "unavailable": "현재 AI 연결을 사용할 수 없어 기본 결과를 표시합니다.",
     "sensitive": "연락처·식별정보로 보이는 문자열이 있어 AI로 보내지 않았습니다. 이름 등도 직접 지우고 다시 시도하세요.",
-    "missing": "OpenAI 키가 없어 로컬 점검만 실행했습니다.",
-    "auth": "OpenAI 키를 확인하세요. 로컬 결과는 그대로 사용할 수 있습니다.",
+    "missing": "AI 서비스가 설정되지 않아 기본 결과를 표시합니다.",
+    "auth": "AI 서비스 인증에 실패해 기본 결과를 표시합니다.",
     "model": "모델이나 출력 형식을 확인하세요. 로컬 결과를 표시합니다.",
     "quota": "AI 이용 한도 또는 요청 간격을 확인하세요. 로컬 결과를 표시합니다.",
     "redacted": "AI 응답에 식별정보로 보이는 표현이 있어 결과에서 제외했습니다.",

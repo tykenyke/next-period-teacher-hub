@@ -5,23 +5,26 @@ window.publicHub=(()=>{
   // needs its own document scroll so native wheel, touch and keys all work.
   const frame=window.frameElement;
   if(!frame)document.documentElement.classList.add("inner-scroll");
-  let boot,configured=false,pending,worker,last,sequence=0,revision=0;
+  let boot,configured=false,aiConfigured=false,pending,worker,last,sequence=0,revision=0;
   const queue=[],jobs=new Map();
   const ready=new Promise(resolve=>{boot=resolve});
   function pump(){
-    if(pending||!queue.length||boot)return;
+    if(pending||boot)return;
+    // A cancelled generation must never submit queued batches.
+    while(queue.length&&queue[0].signal?.aborted)queue.shift().reject(Error("생성을 중단했습니다."));
+    if(!queue.length)return;
     pending=queue.shift();
     pending.timer=setTimeout(()=>{
-      pending.reject(Error("나이스 요청이 지연되고 있습니다. 잠시 뒤 다시 조회하세요."));
+      pending.reject(Error(pending.request.action==="draft"?"AI 응답 시간이 초과되었습니다.":"나이스 요청이 지연되고 있습니다. 잠시 뒤 다시 조회하세요."));
       pending=null;
       pump();
     },180000);
     send("setComponentValue",{dataType:"json",value:pending.request});
   }
-  function remote(action,payload){
+  function remote(action,payload,signal){
     return new Promise((resolve,reject)=>{
       const id=Array.from(crypto.getRandomValues(new Uint32Array(3))).join("-");
-      queue.push({request:{action,payload,id},resolve,reject});
+      queue.push({request:{action,payload,id},resolve,reject,signal});
       pump();
     });
   }
@@ -30,6 +33,7 @@ window.publicHub=(()=>{
     if(frame?.getAttribute("scrolling")==="no")frame.setAttribute("scrolling","auto");
     const {params,configured:available,response}=e.data.args;
     configured=available;
+    aiConfigured=e.data.args.aiConfigured===true;
     if(boot){
       history.replaceState(null,"",location.pathname+"?"+new URLSearchParams(params));
       boot();
@@ -52,13 +56,26 @@ window.publicHub=(()=>{
     for(const job of jobs.values())job.reject(Error("수업 도구를 다시 열어 주세요."));
     jobs.clear();
   }
-  function local(url,payload,school){
+  function local(url,payload,school,signal){
+    if(signal?.aborted)throw Error("생성을 중단했습니다.");
     if(!worker){
-      worker=new Worker("./worker.js?v=2");
+      worker=new Worker("./worker.js?v=3");
       worker.onerror=cancel;
-      worker.onmessage=({data})=>{
+      worker.onmessage=async({data,target})=>{
         const job=jobs.get(data.id);
         if(!job)return;
+        if(data.draft){
+          // The Python worker sends only the reviewed task context, never the
+          // full form, teacher's files, layout or the entire school response.
+          if(!job.ai||!aiConfigured||target!==worker)return cancel();
+          try{
+            const reply=await remote("draft",data.draft,job.signal);
+            if(jobs.has(data.id))target.postMessage({id:data.id,reply});
+          }catch(error){
+            if(jobs.has(data.id)){job.reject(error);cancel()}
+          }
+          return;
+        }
         jobs.delete(data.id);
         if(data.error)job.reject(Error(data.error));
         else job.resolve(data.result);
@@ -67,11 +84,11 @@ window.publicHub=(()=>{
     }
     return new Promise((resolve,reject)=>{
       const id=++sequence;
-      jobs.set(id,{resolve,reject});
+      jobs.set(id,{resolve,reject,ai:payload?.ai===true,signal});
       worker.postMessage({id,url,payload,school});
     });
   }
-  async function call(url,payload={}){
+  async function call(url,payload={},signal){
     await ready;
     const [action,search]=url.split("?");
     const level=new URLSearchParams(search).get("level");
@@ -80,9 +97,9 @@ window.publicHub=(()=>{
       const {level,school_id,grade,start,month}=payload;
       return remote(action,{level,school_id,grade,...(action==="roster"?{start}:{month})});
     }
-    if(payload.ai)throw Error("Streamlit에서는 기본 만들기를 사용해 주세요.");
-    if(payload.mode!=="neis"||!["context","run"].includes(action))return local(url,payload);
-    // Only these six public fields may leave the browser. A lookup or retry
+    if(payload.ai&&(!aiConfigured||!["run","worksheet","exam"].includes(action)))throw Error(aiDisabledReason);
+    if(payload.mode!=="neis"||!["context","run"].includes(action))return local(url,payload,null,signal);
+    // Only these six public fields are sent for a school lookup. A lookup or retry
     // always replaces the result. Keep it only for calculations in this tab.
     const {school_id,grade,start,end}=payload;
     const fields={level:payload.level,school_id,grade,start,end,include_meals:!!payload.include_meals};
@@ -100,11 +117,12 @@ window.publicHub=(()=>{
     if(action==="run"&&payload.service==="notice"&&/급식|식단|조식|중식|석식|점심|(?:아침|저녁)\s*식사/.test(payload.text)){
       school={...school,meal_snapshot:await remote("meal",fields)};
     }
-    return local(url,payload,school);
+    return local(url,payload,school,signal);
   }
   function status(el){
-    el.innerHTML=configured?'<span><b class="on"></b>나이스 · Streamlit</span>':"<span>나이스 연결 설정 필요</span>";
+    el.innerHTML=(configured?'<span><b class="on"></b>나이스 · Streamlit</span>':"<span>나이스 연결 설정 필요</span>")+
+      (aiConfigured?'<span><b class="on"></b>GPT</span>':"<span>GPT 미설정</span>");
   }
-  const aiDisabledReason="Streamlit에서는 AI가 꺼져 있습니다. 아래 버튼으로 브라우저에서 작업할 수 있습니다.";
-  return {call,status,cancel,ready,aiDisabledReason,readyForAI:()=>false};
+  const aiDisabledReason="AI 서비스가 설정되지 않았습니다. 기본 기능은 계속 사용할 수 있습니다.";
+  return {call,status,cancel,ready,aiDisabledReason,readyForAI:()=>aiConfigured};
 })();

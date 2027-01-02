@@ -1,4 +1,14 @@
-# 다음 교시 · Streamlit에서 나이스 조회하기
+# 다음 교시 · Streamlit에서 나이스와 GPT 사용하기
+
+## 교사가 GPT를 사용하는 방법
+
+방문자는 로그인하거나 API 키를 입력할 필요가 없습니다. 학교를 선택하거나 예시 학급을 연 뒤 **반별 진도 조정**, **학습지 만들기**, **시험지 만들기**, **공문 마감 관리**, **가정통신문 점검**, **주간 안내장**에서 AI 버튼을 누릅니다. 검토 화면에서 전송할 내용을 확인합니다. **돌아가기**를 누르면 보내지 않습니다.
+
+학생 이름, 연락처, 개별 성적, 비공개 공문 등은 먼저 지우세요. 자동 검사에서 놓치는 정보가 있을 수 있습니다. AI 실행을 확정하면 해당 기능에 필요한 입력과 참고 자료가 Streamlit 서버를 거쳐 OpenAI로 전송됩니다. PDF 파일 자체는 브라우저에서 읽지만 추출한 본문을 AI 입력에 두면 그 내용도 전송됩니다. 결과는 수업에 쓰기 전에 교사가 확인하세요.
+
+운영자의 OpenAI 계정에 사용료가 청구됩니다. 학습지·시험지는 16문항씩 나누어 요청하므로 한 번에 여러 건이 청구될 수 있습니다. 같은 세션에서 같은 요청 ID의 재실행은 차단하지만, 다시 실행하거나 다른 탭에서 새로 요청하면 추가 비용이 생길 수 있습니다. 이미 전송한 요청은 화면에서 중단해도 비용이 발생할 수 있습니다. 운영자는 사용량을 확인하고 필요하면 **Settings → Secrets**에서 OpenAI 키만 제거해 AI를 중지합니다. 나이스 키는 유지하세요.
+
+## 나이스 연결
 
 Streamlit 서버가 매번 나이스 공식 도메인으로 직접 조회합니다. Streamlit Secrets에 키를 설정한 배포에서는 도메인 이름을 찾지 못했을 때만 검증된 국내 공식 서버 주소로 직접 연결합니다. 화면의 ‘나이스 공식 서버 직접 조회 완료 (PC 중계 없음)’는 이 방식으로 조회하고 모든 자료가 정상 응답했을 때 표시됩니다. 공개되지 않은 항목은 미등록으로 표시합니다.
 
@@ -24,10 +34,12 @@ GitHub의 Chrome이 [공개 앱](https://next-period-teacher.streamlit.app/)을 
 
 1. [Streamlit Community Cloud](https://share.streamlit.io/)에 로그인해 **Create app**에서 GitHub 배포를 선택합니다.
 2. **Paste GitHub URL**에 [실행 파일 주소](https://github.com/tykenyke/next-period-teacher-hub/blob/main/teacher_hub/cloud/app.py)를 넣습니다. 저장소가 `tykenyke/next-period-teacher-hub`, 브랜치가 `main`, 실행 파일이 `teacher_hub/cloud/app.py`인지 확인합니다.
-3. **Advanced settings**에서 Python 3.12 또는 3.11을 선택합니다. **Secrets**에 다음 한 줄의 따옴표 안을 실제 발급 키로 바꿔 입력합니다.
+3. **Advanced settings**에서 Python 3.12 또는 3.11을 선택합니다. **Secrets**에 나이스와 OpenAI 키를 각각 입력합니다. 기존 앱에서는 다른 설정을 보존한 채 필요한 항목만 추가합니다. 모델 설정은 생략할 수 있습니다.
 
    ```toml
    NEIS_API_KEY = "발급받은 나이스 키"
+   OPENAI_API_KEY = "운영자의 OpenAI 키"
+   OPENAI_MODEL = "gpt-6.3-astra"
    ```
 
 4. **Save** 후 **Deploy**를 누릅니다. 생성된 앱 주소를 열고 아래 학교 조회를 확인합니다. 실행 파일 옆의 [requirements.txt](requirements.txt)가 설치 대상입니다. [공식 배포 절차](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [설치 파일 선택 순서](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies)
@@ -36,14 +48,20 @@ GitHub의 Chrome이 [공개 앱](https://next-period-teacher.streamlit.app/)을 
 
 ## 로컬 실행
 
-저장소 최상위의 `.env`에 `NEIS_API_KEY`가 있으면 그대로 사용합니다. Python 3.11 또는 3.12 가상환경에서 저장소 최상위 폴더를 기준으로 실행합니다.
+저장소 최상위의 `.env`에 있는 `NEIS_API_KEY`, `OPENAI_API_KEY`, `OPENAI_MODEL`을 사용할 수 있습니다. Python 3.11 또는 3.12 가상환경에서 저장소 최상위 폴더를 기준으로 실행합니다.
 
 ```sh
 python -m pip install -r teacher_hub/cloud/requirements.txt
 python -m streamlit run teacher_hub/cloud/app.py
 ```
 
-기본 주소는 [http://localhost:8501](http://localhost:8501)입니다. 처음 실행할 때 서버는 jsDelivr에서 Pyodide 실행 파일을 받아 무결성을 확인합니다. 계산과 문서·PDF 처리는 브라우저에서 진행합니다. AI는 Streamlit에서 꺼져 있으며, 기존 공개 앱에서는 소유자가 로그인한 뒤 사용할 수 있습니다.
+기본 주소는 [http://localhost:8501](http://localhost:8501)입니다. 처음 실행할 때 서버는 jsDelivr에서 Pyodide 실행 파일을 받아 무결성을 확인합니다. 기본 계산과 문서·PDF 처리는 브라우저에서 진행합니다. OpenAI 키가 없으면 AI 기능을 제외한 기본 기능을 사용할 수 있습니다.
+
+## 유료 호출 없이 AI 연결 확인
+
+* `teacher_hub`에서 `python -m unittest test_cloud_ai test_streamlit`을 실행하면 가상 응답으로 AI 입력 검증, 중복 요청 차단, 키 보호와 나이스 조회를 확인합니다.
+* Chrome과 `playwright==1.66.1`이 설치된 환경에서 저장소 최상위의 `python teacher_hub/cloud/check_public_ai.py`를 수동으로 실행합니다. 공개 앱에 로그인하지 않고 여섯 메뉴의 전송 검토 화면까지 열고 돌아옵니다. OpenAI 응답 자체는 확인하지 않습니다.
+* 예약된 나이스 점검에는 AI 생성 요청을 포함하지 않습니다.
 
 ## 실시간 조회 확인
 

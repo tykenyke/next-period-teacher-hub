@@ -1,13 +1,17 @@
-"""Only public school queries are accepted by the Streamlit server."""
+"""Handle public school lookups and explicit, structured teacher draft requests."""
 from concurrent.futures import ThreadPoolExecutor
 import re
+from threading import Lock
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 import meals
 import neis
+from cloud import ai
 from hub_core import profile
 from school import CalendarRequest, Form, Level, RosterRequest, roster
+
+_RESERVE = Lock()
 
 
 class Directory(BaseModel):
@@ -20,10 +24,14 @@ class InvalidQuery(ValueError):
 
 
 def lookup(action, payload):
+    if action == "draft":
+        return ai.draft(payload)
     if action in ("info", "refresh"):
         level = Directory.model_validate(payload).level
         if action == "info":
-            return profile(level, True, {"neis": bool(neis.config()["NEIS_API_KEY"]), "ai": False})
+            env = neis.config()
+            return profile(level, True, {"neis": bool(env.get("NEIS_API_KEY")), "ai": ai.available(env)},
+                           ai.public_model(env))
         return neis.refresh_registry(level)
     if action == "calendar":
         p = CalendarRequest.model_validate(payload)
@@ -61,8 +69,18 @@ def lookup(action, payload):
     return {**school, "sources": sources}
 
 
-def answer(message):
+def answer(message, *, seen=None):
     request_id = message["id"]
+    if message.get("action") == "draft":
+        if not is_new_request(message, None) or set(message) != {"id", "action", "payload"}:
+            return {"id": request_id, "result": {"error": "input"}}
+        if seen is not None:
+            # Reserve before invoking the model. A rerun must never retry a paid call.
+            with _RESERVE:
+                if request_id in seen:
+                    return {"id": request_id, "result": {"error": "duplicate"}}
+                seen.add(request_id)
+        return {"id": request_id, "result": ai.draft(message["payload"])}
     try:
         return {"id": request_id, "result": lookup(message["action"], message["payload"])}
     except InvalidQuery as exc:

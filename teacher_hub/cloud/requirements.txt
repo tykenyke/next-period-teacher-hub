@@ -1,3 +1,7 @@
 streamlit==1.60.0
 pydantic>=2.10,<3
 python-dotenv>=1.0,<2
+openai==1.109.1
+langchain-core==0.3.63
+langsmith==0.1.147
+httpx==0.28.1
