@@ -15,6 +15,7 @@ if HUB not in sys.path:
 import neis
 from cloud import assets as browser_assets
 from cloud.lookup import answer, is_new_request
+from cloud.neis_fallback import read_page
 
 
 @st.cache_resource(show_spinner="다음 교시를 준비하고 있습니다…")
@@ -28,9 +29,13 @@ def browser_files(asset_version: tuple[int, ...]):
 st.set_page_config(page_title="다음 교시 · 나이스", page_icon="📚", layout="wide")
 try:
     # Streamlit exposes top-level secrets to Python through os.environ.
-    st.secrets.get("NEIS_API_KEY")
+    secret_configured = bool(st.secrets.get("NEIS_API_KEY"))
 except StreamlitSecretNotFoundError:
-    pass
+    secret_configured = False
+# Some Cloud updates rerun the entry point with the previous module still loaded.
+if not hasattr(neis, "live_relay"):
+    reload(neis)
+neis.live_relay = read_page if secret_configured else None
 configured = bool(neis.config()["NEIS_API_KEY"])
 if not configured:
     st.warning("나이스 연결 전입니다. 운영자가 Streamlit Secrets에 NEIS_API_KEY를 설정해야 학교를 조회할 수 있습니다.")

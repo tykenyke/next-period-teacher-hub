@@ -92,18 +92,22 @@ function dataStatus(){
   DNS:"나이스 서버 주소를 찾을 수 없습니다",TIMEOUT:"나이스 응답 시간이 초과되었습니다",
   TLS_VERIFY:"나이스 서버 인증서 확인에 실패했습니다",TLS:"나이스 보안 연결에 실패했습니다",
   NON_JSON:"나이스가 예상과 다른 형식으로 응답했습니다",RESET:"나이스 연결이 끊겼습니다",
-  REFUSED:"나이스 연결이 거부되었습니다",CONNECTION:"나이스 서버에 연결할 수 없습니다"
+  REFUSED:"나이스 연결이 거부되었습니다",CONNECTION:"나이스 서버에 연결할 수 없습니다",
+  HTTP_5XX:"나이스 서버가 오류를 반환했습니다"
  }));
  const reasons=new Set();
+ const relayed=new Set();
  const summary=Object.entries(doc.sources).map(([k,v])=>{
   if(v.status==="network"&&causes.has(v.diagnostic))reasons.add(causes.get(v.diagnostic));
+  for(const reason of v.live_relay||[])if(causes.has(reason))relayed.add(causes.get(reason));
   const count=k.endsWith("Timetable")?v.rows-(v.closed_slots||0)-(v.invalid||0)-(v.duplicates||0):v.rows;
   const label=statusLabels[v.status]||"확인 필요";
   const total=Number(count||0).toLocaleString()+"건";
   if(["ok","demo"].includes(v.status))return apiTitles[k]+" "+total;
   return apiTitles[k]+" "+label+(v.status==="partial"?" "+total:"");
  }).join(" · ");
- return reasons.size?summary+" · "+[...reasons].join(". ")+". 잠시 후 학교 자료를 다시 조회하세요.":summary;
+ const route=relayed.size?" · 직접 조회 중 "+[...relayed].join(". ")+". 보조 경로로 나이스를 실시간 조회했습니다.":"";
+ return summary+route+(reasons.size?" · "+[...reasons].join(". ")+". 잠시 후 학교 자료를 다시 조회하세요.":"");
 }
 function header(){
  $("levelTitle").textContent=LEVELS[level].title+" 교사 업무 도우미";

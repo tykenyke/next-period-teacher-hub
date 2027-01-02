@@ -55,7 +55,7 @@ def lookup(action, payload):
     sources = {}
     for name, meta in school["sources"].items():
         status = meta["status"]
-        if isinstance(status, neis.NetworkStatus):
+        if status == "network" and hasattr(status, "diagnostic"):
             meta = {**meta, "status": "network", "diagnostic": status.diagnostic}
         sources[name] = meta
     return {**school, "sources": sources}

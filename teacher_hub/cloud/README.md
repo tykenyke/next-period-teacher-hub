@@ -1,6 +1,6 @@
 # 다음 교시 · Streamlit에서 나이스 조회하기
 
-Streamlit 서버가 나이스에 직접 연결합니다. Community Cloud에 배포하면 개인 PC나 국내 연결 프로그램을 켜 둘 필요가 없습니다. 로컬에서만 실행한 경우에는 해당 PC를 켜 두어야 합니다. 배포해도 [기존 공개 앱](https://next-period-teacher-hub.deep-spool-1861.chatgpt.site/)의 주소나 연결 방식은 바뀌지 않습니다.
+Streamlit 서버가 나이스에 직접 연결합니다. Streamlit Secrets에 키를 설정하면 직접 연결 실패나 나이스 서버 오류(5xx) 때만 [기존 공개 앱](https://next-period-teacher-hub.deep-spool-1861.chatgpt.site/)을 통해 공개 학교 자료를 실시간으로 다시 조회합니다. 키와 작성 문서는 보조 경로로 보내지 않습니다. 인증 오류, 요청 한도 초과, 빈 응답과 자료 불일치 때는 보조 경로를 쓰지 않습니다. 보조 경로가 국내 연결 프로그램을 이용할 때는 해당 PC도 켜져 있어야 합니다. 로컬에서만 실행한 경우에는 앱을 실행한 PC를 켜 두어야 합니다.
 
 ## Community Cloud 배포
 

@@ -44,6 +44,8 @@ def registry_file(level):
 LOCK = threading.RLock()
 _CACHE = {}
 _IN_FLIGHT = {}
+# Set only by the Streamlit entry point when its own server secret is configured.
+live_relay = None
 
 
 def config():
@@ -102,19 +104,20 @@ def _page(name, params, page):
     if name not in ENDPOINTS:
         raise NeisError("endpoint")
     query = urlencode({**params, "KEY": key, "Type": "json", "pIndex": page, "pSize": 1000})
-    for attempt in range(2):
+    attempts = 1 if live_relay else 2
+    for attempt in range(attempts):
         try:
-            with urlopen("https://open.neis.go.kr/hub/" + name + "?" + query, timeout=12) as r:
+            with urlopen("https://open.neis.go.kr/hub/" + name + "?" + query, timeout=5 if live_relay else 12) as r:
                 doc = json.load(r)
             break
         except HTTPError as exc:
             if exc.code == 429:
                 raise NeisError("busy") from None
-            if exc.code < 500 or attempt:
+            if exc.code < 500 or attempt + 1 == attempts:
                 raise NeisError("upstream" if exc.code >= 500 else "api") from None
             time.sleep(0.4)
         except (TimeoutError, OSError, ValueError) as exc:
-            if attempt:
+            if attempt + 1 == attempts:
                 raise NeisError(NetworkStatus(exc)) from None
             time.sleep(0.4)
     try:
@@ -136,12 +139,37 @@ def _page(name, params, page):
         raise NeisError("format") from None
 
 
+class RelayedRows(list):
+    """Carry the direct connection failure with a verified live result, including zero rows."""
+
+    def __init__(self, rows, reason):
+        super().__init__(rows)
+        self.reason = reason
+
+
 def fetch(name, **params):
-    total, rows = _page(name, params, 1)
+    try:
+        return _fetch_pages(name, params, _page)
+    except NeisError as direct:
+        relay = live_relay
+        if not relay or sys.platform == "emscripten" or str(direct) not in ("network", "upstream"):
+            raise
+        reason = getattr(direct.args[0], "diagnostic", "HTTP_5XX" if str(direct) == "upstream" else "CONNECTION")
+        if reason == "NON_JSON":
+            raise
+        try:
+            # Restart at page one. Never combine pages from different transports.
+            return RelayedRows(_fetch_pages(name, params, relay), reason)
+        except NeisError:
+            raise direct from None
+
+
+def _fetch_pages(name, params, read_page):
+    total, rows = read_page(name, params, 1)
     if total > 40000:
         raise NeisError("range")
     for index in range(2, (total + 999) // 1000 + 1):
-        expected, page = _page(name, params, index)
+        expected, page = read_page(name, params, index)
         if total != expected:
             raise NeisError("partial")
         rows.extend(page)
@@ -258,10 +286,13 @@ def range_data(name, base, prefix, start, end):
         raise ValueError("한 번에 1~366일까지 조회할 수 있습니다.")
     rows, cursor, missing = [], start, []
     live = False
+    relay_reasons = set()
     while cursor <= end:
         last = min(end, cursor + timedelta(days=30))
         query = {**base, prefix+"_FROM_YMD":cursor.strftime("%Y%m%d"), prefix+"_TO_YMD":last.strftime("%Y%m%d")}
         batch, status = _call(name, query)
+        if isinstance(batch, RelayedRows):
+            relay_reasons.add(batch.reason)
         if status in ("ok", "empty"):
             live = True
             rows.extend(batch)
@@ -272,6 +303,8 @@ def range_data(name, base, prefix, start, end):
             missing.append(_span(cursor,last,reason=status))
         cursor = last + timedelta(days=1)
     meta = dict(missing=missing[0] if missing else None)
+    if relay_reasons:
+        meta["live_relay"] = sorted(relay_reasons)
     status = "ok" if rows else "empty"
     if missing:
         status = "partial" if live else missing[0]["reason"]
@@ -381,7 +414,10 @@ def _window(school, grade, start, end, level="middle"):
     year = academic(start)
     def classes_for_year():
         rows, status = _call("classInfo", dict(**base, AY=year, GRADE=str(grade)))
-        return rows, status, dict(missing=None)
+        meta = dict(missing=None)
+        if isinstance(rows, RelayedRows):
+            meta["live_relay"] = [rows.reason]
+        return rows, status, meta
 
     jobs = {"classInfo": classes_for_year,
             "SchoolSchedule": lambda: range_data("SchoolSchedule", base, "AA", start, end),
