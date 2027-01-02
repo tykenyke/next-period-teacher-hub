@@ -1,0 +1,68 @@
+name: 공개 앱 학교 조회 점검
+
+on:
+  schedule:
+    # UTC. In Korea this runs at 01:23, 05:23, 09:23, 13:23, 17:23 and 21:23.
+    - cron: '23 */4 * 1 *'
+    - cron: '23 */4 1-7 2 *'
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/public-streamlit.yml
+      - teacher_hub/cloud/check_public.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-streamlit-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: >-
+      github.repository == 'tykenyke/next-period-teacher-hub' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - name: 한국 시각으로 자동 점검 기간 확인
+        id: window
+        shell: python
+        run: |
+          from datetime import date, datetime
+          from os import environ
+          from zoneinfo import ZoneInfo
+
+          today = datetime.now(ZoneInfo("Asia/Seoul")).date()
+          manual = environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
+          active = manual or date(2027, 1, 2) <= today <= date(2027, 2, 7)
+          with open(environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"active={str(active).lower()}", file=output)
+          if not active:
+              print("자동 점검 기간 밖이므로 공개 앱에 접속하지 않습니다.")
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.window.outputs.active == 'true'
+        with:
+          persist-credentials: false
+          sparse-checkout: teacher_hub/cloud/check_public.py
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        if: steps.window.outputs.active == 'true'
+        with:
+          python-version: '3.12'
+
+      - name: Chrome 확인 및 점검 도구 설치
+        if: steps.window.outputs.active == 'true'
+        run: |
+          google-chrome --version
+          python -m pip install --disable-pip-version-check --no-cache-dir playwright==1.66.1
+
+      - name: 서울인헌초 실시간 조회 및 반별 비교 확인
+        if: steps.window.outputs.active == 'true'
+        shell: bash
+        run: python teacher_hub/cloud/check_public.py | tee -a "$GITHUB_STEP_SUMMARY"

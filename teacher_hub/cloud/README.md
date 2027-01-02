@@ -10,6 +10,16 @@ Streamlit 서버가 매번 나이스 공식 도메인으로 직접 조회합니�
 
 Streamlit 배포본은 [기존 공개 앱](https://next-period-teacher-hub.deep-spool-1861.chatgpt.site/)이나 PC 연결 프로그램을 사용하지 않습니다. PC가 꺼져 있어도 공식 서버에 직접 연결합니다. 인증서 검증 실패, 인증 오류, 요청 한도 초과 또는 연결 장애가 발생하면 해당 자료의 조회 실패를 표시하고 계산에서 제외합니다. 기존 공개 앱과 PC 연결 프로그램은 별도로 유지됩니다.
 
+## 공개 앱 정기 점검
+
+[점검 기록](https://github.com/tykenyke/next-period-teacher-hub/actions/workflows/public-streamlit.yml)에서 최근 실행 시각과 결과를 확인합니다. 한국 시각 2027년 1월 2일부터 2월 7일 일요일까지 매일 01:23, 05:23, 09:23, 13:23, 17:23, 21:23에 예약합니다. 점검 설정이나 검사 코드가 `main`에 반영돼도 기간 안에는 한 번 실행합니다.
+
+GitHub의 Chrome이 [공개 앱](https://next-period-teacher.streamlit.app/)을 로그인 없이 열어 서울인헌초 나이스 조회와 반별 비교 계산을 확인합니다. 이 작업은 PC에 의존하지 않습니다. [공개 저장소용 무료 표준 실행 환경](https://docs.github.com/en/billing/concepts/product-billing/github-actions)에서 저장소 읽기 권한만 사용하며, 별도 API 키나 사용자 문서는 넣지 않습니다. 실제 학교 조회에는 앱의 나이스 호출 한도가 적용됩니다.
+
+[Streamlit 휴면 정책](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app#app-hibernation)에 따르면 12시간 동안 트래픽이 없으면 앱이 휴면 상태로 전환됩니다. [GitHub 예약 실행](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)은 지연되거나 누락될 수 있어 상시 가동을 보장하지 않습니다. 점검은 휴면 해제 버튼을 누르지 않습니다. 실패하면 기록에서 해당 실행을 열어 오류를 확인하고, 휴면 화면이면 앱에서 **Yes, get this app back up!**을 선택한 뒤 다시 확인합니다.
+
+예약 점검을 중지하려면 점검 기록의 **… → Disable workflow**를 선택합니다. 2월 8일 0시부터는 예약 이벤트가 발생해도 날짜 확인에서 멈추며 자동으로 앱에 접속하지 않습니다. 수동 확인은 **Run workflow**에서 `main`을 선택합니다.
+
 ## Community Cloud 배포
 
 1. [Streamlit Community Cloud](https://share.streamlit.io/)에 로그인해 **Create app**에서 GitHub 배포를 선택합니다.
