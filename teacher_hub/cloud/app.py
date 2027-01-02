@@ -15,7 +15,6 @@ if HUB not in sys.path:
 import neis
 from cloud import assets as browser_assets
 from cloud.lookup import answer, is_new_request
-from cloud.neis_fallback import read_page
 from cloud.neis_direct import open_json, open_primary
 
 
@@ -36,7 +35,8 @@ except StreamlitSecretNotFoundError:
 # Some Cloud updates rerun the entry point with the previous module still loaded.
 if not hasattr(neis, "direct_json"):
     reload(neis)
-neis.live_relay = read_page if secret_configured else None
+# Clear any relay retained by a previous Cloud deployment in this process.
+neis.live_relay = None
 neis.direct_json = open_json if secret_configured else None
 neis.direct_open = open_primary if secret_configured else None
 configured = bool(neis.config()["NEIS_API_KEY"])

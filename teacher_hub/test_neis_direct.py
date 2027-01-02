@@ -2,6 +2,8 @@
 from http.client import HTTPMessage, HTTPSConnection
 from io import BytesIO
 import json
+from pathlib import Path
+import runpy
 import socket
 import ssl
 from unittest import TestCase, main
@@ -164,6 +166,19 @@ class PublicLookup(TestCase):
         self.assertEqual(neis.fetch(NAME, **PARAMS), [ROW])
         self.standard.assert_called_once()
         self.reader.assert_not_called()
+
+    def test_cloud_startup_clears_legacy_relay_even_with_key(self):
+        import streamlit as st
+        # Stop at the configuration check, before building any browser assets.
+        with patch.object(st, "secrets", {"NEIS_API_KEY": TOKEN}), patch.object(st, "set_page_config"), \
+                patch.object(st, "cache_resource"), patch.object(neis, "config", side_effect=StopIteration), \
+                patch.object(neis, "direct_open", None), patch.object(neis, "live_relay") as legacy:
+            with self.assertRaises(StopIteration):
+                runpy.run_path(str(Path(__file__).parent / "cloud/app.py"))
+            self.assertIsNone(neis.live_relay)
+            self.assertIs(neis.direct_open, direct.open_primary)
+            self.assertIs(neis.direct_json, direct.open_json)
+            legacy.assert_not_called()
 
     def test_standard_cloud_opener_rejects_redirects_before_retry(self):
         # Exercise urllib's actual redirect processing with a synthetic HTTPS response.
