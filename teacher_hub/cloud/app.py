@@ -16,6 +16,7 @@ import neis
 from cloud import assets as browser_assets
 from cloud.lookup import answer, is_new_request
 from cloud.neis_fallback import read_page
+from cloud.neis_direct import open_json, open_primary
 
 
 @st.cache_resource(show_spinner="다음 교시를 준비하고 있습니다…")
@@ -33,9 +34,11 @@ try:
 except StreamlitSecretNotFoundError:
     secret_configured = False
 # Some Cloud updates rerun the entry point with the previous module still loaded.
-if not hasattr(neis, "live_relay"):
+if not hasattr(neis, "direct_json"):
     reload(neis)
 neis.live_relay = read_page if secret_configured else None
+neis.direct_json = open_json if secret_configured else None
+neis.direct_open = open_primary if secret_configured else None
 configured = bool(neis.config()["NEIS_API_KEY"])
 if not configured:
     st.warning("나이스 연결 전입니다. 운영자가 Streamlit Secrets에 NEIS_API_KEY를 설정해야 학교를 조회할 수 있습니다.")

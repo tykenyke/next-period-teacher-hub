@@ -46,6 +46,8 @@ _CACHE = {}
 _IN_FLIGHT = {}
 # Set only by the Streamlit entry point when its own server secret is configured.
 live_relay = None
+direct_json = None
+direct_open = None
 
 
 def config():
@@ -87,6 +89,10 @@ class NetworkStatus(str):
         return status
 
 
+class OfficialRows(list):
+    """Rows received from the official origin using the verified alternate address."""
+
+
 def _page(name, params, page):
     if sys.platform == "emscripten":
         from js import publicSchoolPage
@@ -104,10 +110,12 @@ def _page(name, params, page):
     if name not in ENDPOINTS:
         raise NeisError("endpoint")
     query = urlencode({**params, "KEY": key, "Type": "json", "pIndex": page, "pSize": 1000})
-    attempts = 1 if live_relay else 2
+    attempts = 1 if live_relay or direct_json else 2
+    verified_origin = False
+    request = direct_open or urlopen
     for attempt in range(attempts):
         try:
-            with urlopen("https://open.neis.go.kr/hub/" + name + "?" + query, timeout=5 if live_relay else 12) as r:
+            with request("https://open.neis.go.kr/hub/" + name + "?" + query, timeout=5 if live_relay or direct_json else 12) as r:
                 doc = json.load(r)
             break
         except HTTPError as exc:
@@ -117,14 +125,19 @@ def _page(name, params, page):
                 raise NeisError("upstream" if exc.code >= 500 else "api") from None
             time.sleep(0.4)
         except (TimeoutError, OSError, ValueError) as exc:
+            problem = NetworkStatus(exc)
+            if direct_json and problem.diagnostic == "DNS":
+                doc = direct_json(name, query)
+                verified_origin = True
+                break
             if attempt + 1 == attempts:
-                raise NeisError(NetworkStatus(exc)) from None
+                raise NeisError(problem) from None
             time.sleep(0.4)
     try:
         if "RESULT" in doc:
             code = doc["RESULT"]["CODE"]
             if code == "INFO-200":
-                return 0, []
+                return 0, OfficialRows() if verified_origin else []
             if code == "ERROR-335":
                 raise NeisError("busy")
             raise NeisError("api")
@@ -134,7 +147,7 @@ def _page(name, params, page):
         rows = next(x["row"] for x in pieces if "row" in x)
         if not isinstance(rows, list) or any(not isinstance(r, dict) for r in rows):
             raise NeisError("format")
-        return total, rows
+        return total, OfficialRows(rows) if verified_origin else rows
     except (StopIteration, TypeError, KeyError, ValueError):
         raise NeisError("format") from None
 
@@ -155,7 +168,7 @@ def fetch(name, **params):
         if not relay or sys.platform == "emscripten" or str(direct) not in ("network", "upstream"):
             raise
         reason = getattr(direct.args[0], "diagnostic", "HTTP_5XX" if str(direct) == "upstream" else "CONNECTION")
-        if reason == "NON_JSON":
+        if reason in ("NON_JSON", "TLS_VERIFY", "TLS"):
             raise
         try:
             # Restart at page one. Never combine pages from different transports.
@@ -172,6 +185,8 @@ def _fetch_pages(name, params, read_page):
         expected, page = read_page(name, params, index)
         if total != expected:
             raise NeisError("partial")
+        if isinstance(page, OfficialRows) and not isinstance(rows, OfficialRows):
+            rows = OfficialRows(rows)
         rows.extend(page)
     if total != len(rows):
         raise NeisError("partial")
@@ -287,12 +302,15 @@ def range_data(name, base, prefix, start, end):
     rows, cursor, missing = [], start, []
     live = False
     relay_reasons = set()
+    official_origin = False
     while cursor <= end:
         last = min(end, cursor + timedelta(days=30))
         query = {**base, prefix+"_FROM_YMD":cursor.strftime("%Y%m%d"), prefix+"_TO_YMD":last.strftime("%Y%m%d")}
         batch, status = _call(name, query)
         if isinstance(batch, RelayedRows):
             relay_reasons.add(batch.reason)
+        if isinstance(batch, OfficialRows):
+            official_origin = True
         if status in ("ok", "empty"):
             live = True
             rows.extend(batch)
@@ -305,6 +323,8 @@ def range_data(name, base, prefix, start, end):
     meta = dict(missing=missing[0] if missing else None)
     if relay_reasons:
         meta["live_relay"] = sorted(relay_reasons)
+    if official_origin:
+        meta["official_origin"] = True
     status = "ok" if rows else "empty"
     if missing:
         status = "partial" if live else missing[0]["reason"]
@@ -417,6 +437,8 @@ def _window(school, grade, start, end, level="middle"):
         meta = dict(missing=None)
         if isinstance(rows, RelayedRows):
             meta["live_relay"] = [rows.reason]
+        if isinstance(rows, OfficialRows):
+            meta["official_origin"] = True
         return rows, status, meta
 
     jobs = {"classInfo": classes_for_year,

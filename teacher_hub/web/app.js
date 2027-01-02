@@ -107,7 +107,9 @@ function dataStatus(){
   return apiTitles[k]+" "+label+(v.status==="partial"?" "+total:"");
  }).join(" · ");
  const route=relayed.size?" · 직접 조회 중 "+[...relayed].join(". ")+". 보조 경로로 나이스를 실시간 조회했습니다.":"";
- return summary+route+(reasons.size?" · "+[...reasons].join(". ")+". 잠시 후 학교 자료를 다시 조회하세요.":"");
+ const sources=Object.values(doc.sources);
+ const direct=sources.some(v=>v.official_origin)&&!relayed.size&&sources.every(v=>["ok","empty"].includes(v.status));
+ return summary+(direct?" · 나이스 공식 서버 직접 조회 완료 (PC 중계 없음)":"")+route+(reasons.size?" · "+[...reasons].join(". ")+". 잠시 후 학교 자료를 다시 조회하세요.":"");
 }
 function header(){
  $("levelTitle").textContent=LEVELS[level].title+" 교사 업무 도우미";
