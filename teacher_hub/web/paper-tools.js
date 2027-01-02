@@ -119,7 +119,7 @@ const paperTools=(()=>{
  }
  // Independent exact rational comparison for plain arithmetic, including signed and decimal fractions.
  function rational(raw){
-  const m=String(raw).replace(/[−–]/g,"-").replace(/\s/g,"").match(/^([+-]?\d{1,12})(?:\.(\d{1,8})|\/([+-]?\d{1,10}))?$/);
+  const m=String(raw).trim().replace(/[−–]/g,"-").replace(/\s*[⁄∕/]\s*/g,"/").match(/^([+-]?\d{1,12})(?:\.(\d{1,8})|\/([+-]?\d{1,10}))?$/);
   if(!m)return null;
   const n=BigInt(m[1]+(m[2]||"")),d=m[2]?10n**BigInt(m[2].length):BigInt(m[3]||1);
   if(!d)return null;
@@ -127,8 +127,11 @@ const paperTools=(()=>{
  }
  function calculate(q){
   if(q.kind==="OX"||q.kind==="연결형")return;
-  const m=q.question.replace(/[−–]/g,"-").match(/^(?:다음을? )?([+-]?\d+(?:[./]\d+)?)\s*([×÷+\-])\s*([+-]?\d+(?:[./]\d+)?)(?:\s*(?:을|를|의|=|\?|$))/);
-  if(!m||/반올림|버림|올림|근삿값|대략|어림/.test(q.question))return;
+  const text=q.question.trim().replace(/[−–]/g,"-").replace(/\s*[⁄∕/]\s*/g,"/")
+   .replace(/ 풀이 과정을 함께 쓰세요\.$/,"")
+   .replace(/^다음(?:\s*식)?(?:을|의 값을)?\s*(?:계산|구)(?:해 보세요|하세요|하시오|하여라)[.:：]?\s*/,"");
+  const m=text.match(/^([+-]?\d+(?:[./]\d+)?)\s*([×÷+\-])\s*([+-]?\d+(?:[./]\d+)?)\s*(?:[을를]\s*계산(?:하세요|하시오|해 보세요|하여라)|의\s*값(?:은|을\s*구(?:하세요|하시오|해 보세요|하여라))|=\s*)?[.?]?$/);
+  if(!m)return;
   const a=rational(m[1]),b=rational(m[3]),v=rational(q.choices?.length?q.choices[Number(q.answer)-1]:q.answer);
   if(!a||!b||!v)return;
   const [x,y]=a,[u,w]=b,[n,d]=v;
@@ -136,7 +139,9 @@ const paperTools=(()=>{
   return !!base&&top*d===n*base;
  }
  function review(q){
-  const messages=[...(Array.isArray(q.review)?q.review:[])].map(String);
+  const checked=calculate(q);
+  const messages=[...(Array.isArray(q.review)?q.review:[])].map(String)
+   .filter(msg=>checked===undefined||!msg.startsWith("자동 검산 범위 밖입니다."));
   if(!q.question.trim()||!String(q.answer).trim())messages.push("문제 또는 정답 미입력");
   if(isExam()&&!(Number.isFinite(q.points)&&q.points>0))messages.push("양수 배점 필요");
   if(q.choices?.length){
@@ -150,13 +155,13 @@ const paperTools=(()=>{
     seen.push({text:choice,val});
    }
   }
-  if(calculate(q)===false)messages.push("계산 결과와 정답 불일치");
+  if(checked===false)messages.push("계산 결과와 정답 불일치");
   const raw=[q.question,q.material,...(q.choices||[]),q.answer,q.explanation].join(" ");
   if(/\/\s*0(?![\d.\/])|÷\s*0(?![\d.\/])/.test(raw))messages.push("0으로 나누는 식 확인");
   if(/\\(?:d|t)?frac\b/.test(raw.replace(/\\(?:d|t)?frac\s*\{[^{}]+\}\s*\{[^{}]+\}/g,"")))messages.push("분수 괄호 확인");
   if(/(?:정답|해설|모범 답안)\s*[:：]/.test([q.question,q.material,...(q.statements||[])].join(" ")))messages.push("문제에 정답 표시 가능성");
   if(q.photo&&!q.alt?.trim())messages.push("그림 대체 설명 확인");
-  if(q.modified&&!messages.length&&calculate(q)!==true)messages.push("편집 후 정답과 해설 대조 필요");
+  if(q.modified&&!messages.length&&checked!==true)messages.push("편집 후 정답과 해설 대조 필요");
   return [...new Set(messages)];
  }
  function issues(){
@@ -170,9 +175,20 @@ const paperTools=(()=>{
   }
   return rows;
  }
+ function reviewGroups(rows){
+  const groups=new Map();
+  for(const [k,reason] of rows){
+   if(!groups.has(reason))groups.set(reason,[]);
+   groups.get(reason).push(k);
+  }
+  return [...groups].sort(([a],[b])=>Number(b.includes("정답 불일치"))-Number(a.includes("정답 불일치")));
+ }
  function controls(teacher,n){
   const exam=isExam(),v=exam&&alter(),s=result.settings;
-  const checks=issues(),warnings=(result.warnings||[]).map(w=>`<div>${esc(w)}</div>`).join("");
+  const checks=issues(),warnings=(result.warnings||[]).filter(w=>!/^교사 확인이 필요한 문항이 \d+개/.test(w)).map(w=>`<div>${esc(w)}</div>`).join("");
+  const groups=reviewGroups(checks);
+  const mismatch=checks.filter(([,reason])=>reason.includes("정답 불일치")).length;
+  const label=mismatch?"정답 불일치 "+mismatch+"문항 · 확인 대상":checks.every(([,reason])=>reason.startsWith("자동 검산 범위 밖입니다."))&&checks.length?"자동 검산 미지원":"교사 확인 필요";
   return `<div class="pt-actions">
    ${v?btn("variant","A형으로 돌아가기","ptVariant"):btn("manage","문항 편집","ptManage")}
    ${exam&&!v?btn("variant","B형 만들기","ptVariant"):""}
@@ -181,8 +197,8 @@ const paperTools=(()=>{
   </div>
   ${v?'<p class="pt-banner">B형 · 문항과 선택지 순서를 바꿨습니다. 내용을 수정하려면 A형으로 돌아가세요.</p>':""}
   ${teacher?'<p class="pt-banner pt-alert" role="status">정답이 포함된 교사용 문서입니다. 학생에게 배포하지 마세요.</p>':""}
-  ${checks.length||warnings?`<details class="pt-details pt-alert" id="ptReview"><summary>교사 확인 필요 · ${checks.length?checks.length+"문항":"출제 범위"}</summary>
-   ${warnings}${checks.map(([k,vv])=>`<p>${v?k+"번":btn("edit-"+k,k+"번 수정")} ${esc(vv)}</p>`).join("")}</details>`:""}`;
+  ${checks.length||warnings?`<details class="pt-details pt-alert" id="ptReview" ${mismatch?"open":""}><summary>${label} · ${checks.length?checks.length+"문항":"출제 범위"}</summary>
+   ${warnings}${groups.map(([reason,ids])=>`<p><strong>${esc(reason)}</strong></p><div class="pt-actions">${ids.map(k=>v?k+"번":btn("edit-"+k,k+"번 수정")).join(" ")}</div>`).join("")}</details>`:""}`;
  }
  function points(qs){
   let scale=1;
@@ -473,7 +489,7 @@ const paperTools=(()=>{
  function approve(teacher,action){
   const warnings=issues();
   if(teacher&&!confirm("교사용 정답과 해설이 포함됩니다. 학생에게 배포하지 않도록 확인하셨나요?"))return false;
-  if(warnings.length&&!confirm(`확인이 필요한 문항이 ${warnings.length}개 있습니다.\n${warnings.slice(0,4).map(([n,t])=>n+"번 · "+t).join("\n")}\n검토를 마쳤고 그대로 ${action}할까요?`))return false;
+  if(warnings.length&&!confirm(`확인이 필요한 문항이 ${warnings.length}개 있습니다.\n${reviewGroups(warnings).slice(0,4).map(([reason,ids])=>ids.slice(0,5).join(", ")+"번"+(ids.length>5?" 외 "+(ids.length-5)+"개":"")+" · "+reason).join("\n")}\n검토를 마쳤고 그대로 ${action}할까요?`))return false;
   return true;
  }
  function print(teacher){

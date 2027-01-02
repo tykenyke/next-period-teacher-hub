@@ -6,6 +6,7 @@ from datetime import date, timedelta
 import re
 
 import meals
+import neis
 import document_checks as checks
 from language import Unavailable, resolve
 from school import CLOSED, DAYS, HIGH_IMPACT, SERVICES, Task, build, daterange, dayname, roomkey, roomname
@@ -128,7 +129,8 @@ def source_text(d):
     elif d["mode"] == "manual":
         base = "교사 직접 입력"
     else:
-        base = "나이스 공개자료 " + d["school"]["id"] + " · " + d["fetched"][:16].replace("T", " ")
+        dates = [v["archived_at"] for v in d["sources"].values() if v.get("archived_at")]
+        base = ("나이스 보관본 포함 " if dates else "나이스 공개자료 ") + d["school"]["id"] + " · " + min(dates,default=d["fetched"])[:16].replace("T", " ")
     if (d["manual"]["lessons"] or d["manual"]["events"]) and d["mode"] != "manual":
         base += " + 교사 보완"
     if d.get("meal_source"):
@@ -165,8 +167,12 @@ def plan(out):
                    if known else "해당 과목 교시가 없습니다. 과목명을 확인하거나 시간표를 입력하세요.")
     out.stats = [["비교 가능", f"{len(known)}/{len(seq)}반"], ["공통 후보", f"{common}차시" if known else "미확인"],
                  ["반별 차이", f"{gap}차시" if len(known) >= 2 else "비교 보류"]]
-    if missing:
-        out.warnings.append(f"{missing}개 반은 해당 과목의 등록 교시가 없어 비교 계산에서 제외했습니다. 0차시로 간주하지 않습니다.")
+    unavailable = d["sources"].get(neis.TIMETABLE[p.level],{}).get("status") in neis.FAILURES
+    if unavailable and not known:
+        out.caption="시간표를 불러오지 못해 시수 계산을 보류했습니다. 학교 자료를 다시 조회하거나 직접 보완하세요."
+    if missing and not unavailable:
+        names=", ".join(roomname(c["room"]) for c in seq if not c["known"]) if missing<=6 else f"{missing}개 반"
+        out.warnings.append(f"{names} · 이 기간에 {p.subject} 교시를 확인할 수 없어 비교에서 제외했습니다. 0차시로 간주하지 않습니다.")
     if len(known) == 1:
         out.warnings.append("한 반의 수업 후보만 계산했습니다. 다른 반과의 격차는 판단하지 않습니다.")
     if known and common < p.required:

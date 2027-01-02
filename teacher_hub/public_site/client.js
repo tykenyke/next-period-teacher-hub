@@ -40,6 +40,9 @@ window.publicHub=(()=>{
     if(signIn||signOut){
       el.target="_top";
       el.href=signIn?"/signin-with-chatgpt?return_to="+encodeURIComponent(location.pathname+location.search):"/signout-with-chatgpt?return_to=%2F";
+      if(signOut)el.addEventListener("click",event=>{
+        if(!confirm("정말로 AI 계정에서 로그아웃하시겠습니까?\n페이지가 다시 열립니다. 저장하지 않은 작업이 있는지 확인해 주세요."))event.preventDefault();
+      });
     }
     el.className="owner-access";
     el.textContent=({signin:"AI 로그인",ready:"AI 로그아웃",denied:"계정 변경",unavailable:"AI 연결 대기 · 로그아웃",loading:"확인 중",offline:"연결 확인 필요"})[session];

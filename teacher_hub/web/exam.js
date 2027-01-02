@@ -257,7 +257,7 @@ const examView=(()=>{
    $("ex-remove").hidden=!(photo||graphic);
   };
   preview();
-  $("ex-remove").onclick=()=>{photo=null;graphic=null;$("ex-photo").value="";preview()};
+  $("ex-remove").onclick=()=>{if(!confirm("이 문항의 그림을 삭제하시겠습니까?"))return;photo=null;graphic=null;$("ex-photo").value="";preview()};
   const error=$("ex-error"),save=$("applyExam");
   $("ex-graph").onclick=()=>{
    const pairs=$("ex-bars").value.split(",").map(t=>t.trim().match(/^(.{1,6})\s+(\d{1,5}(?:\.\d{1,2})?)$/));

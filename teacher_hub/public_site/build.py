@@ -11,7 +11,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 APP = Path(__file__).resolve().parent
 FILES = ("neis.py", "school.py", "curriculum.py", "document_checks.py", "language.py", "services.py", "meals.py", "worksheets.py",
          "exams.py", "hub_core.py", "data/schools.json", "data/elementary_schools.json",
-         "data/high_schools.json")
+         "data/high_schools.json", "data/calendars/B10-7132117-2026.json")
 WEB = """vault.js desk.js progress.js progress.css studio.js support.js workspace.css paper-tools.js paper-export.js paper-tools.css paper-hwpx.json paper-hwpx-LICENSE.txt index.html app.css app.js calendar.css calendar.js case-presets.json cases25.html cases25.js
 elementary-presets.json elementary.svg elementary25.html exam.css exam.js high-presets.json
 high.svg high25.html levels.css mark.svg math-text.js middle.svg notice-checks.html notice-presets.json

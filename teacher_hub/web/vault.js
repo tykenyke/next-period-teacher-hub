@@ -205,6 +205,7 @@ const Vault=(()=>{
      openModal("이전 버전 복원",d.history.map((h,i)=>`<button class="btn outline block" data-rev="${i}">${i+1} · ${esc((h.values.text||h.values.unit||h.values.topic||pages[d.page][0]).slice(0,42))} · 새 사본 열기</button>`).reverse().join("")||"이전 버전이 없습니다.");
      $("modalBody").querySelectorAll("[data-rev]").forEach(btn=>btn.onclick=()=>{const f={...copy(d),...copy(d.history[btn.dataset.rev]),history:[],redo:[],id:uid(),name:d.name+" 복원",time:Date.now()};store.docs.push(f);if(allowed(f.page))write();open(f)});return;
     }
+    if(action==="삭제"&&!confirm("‘"+d.name+"’ 문서를 삭제하시겠습니까?\n휴지통으로 이동하며 내 문서에서 복구할 수 있습니다."))return;
     if(["삭제","복구"].includes(action)){d.deleted=!bin;d.time=Date.now()}
     if(allowed(d.page))write();draw();refresh()
    };

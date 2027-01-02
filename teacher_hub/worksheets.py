@@ -10,7 +10,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from language import DIFFICULTY, Unavailable, WorksheetItem, has_sensitive, resolve
-from curriculum import guidance
+from curriculum import guidance, sixth_math
 from school import Level
 
 TIERS = tuple(DIFFICULTY)
@@ -337,6 +337,9 @@ def sequence(i, tier):
 def math_by_unit(p, i, tier, topic):
     """정수, 유리수 및 좌표 연산은 문자열 보간 전에 정확하게 계산한다."""
     name = re.sub(r"\s", "", p.unit)
+    if p.level == "elementary" and p.grade == 6:
+        if sixth := sixth_math(p, i, tier, item):
+            return sixth
     if name in {"기본도형","맞꼭지각"}:
         a = 15 + 7*i % 123
         return (item(f"두 직선이 한 점에서 만납니다. 한 각의 크기가 {a}°일 때 맞꼭지각의 크기는?", f"{a}°", "맞꼭지각의 크기는 서로 같습니다.")
@@ -678,8 +681,10 @@ _UNITS = {"%": ("", Fraction(1,100)), "m": ("cm",100), "km": ("cm",100000),
 
 def normalized(value):
     """0.5, 1/2, 50% 및 길이·부피·질량의 같은 값은 같은 보기로 센다."""
-    text = re.sub(r"\s+", "", value).replace("−","-").replace("⁄","/")
-    text = re.sub(r"^\\(?:d|t)?frac\{(-?\d+)\}\{(-?\d+)\}",r"\1/\2",text)
+    raw = plain_math(value)
+    text = re.sub(r"\s+", "", raw)
+    if re.search(r"\d\s+\d", raw):
+        return raw
     m = re.fullmatch(f"({_NUMBER})([°%℃a-zA-Z가-힣]*)",text)
     if not m:
         return text
@@ -750,21 +755,167 @@ def angle_key(prompt):
         return 180-x
 
 
+
+def plain_math(text):
+    """조판기가 실제로 지원하는 간단한 식만 수치로 바꾼다."""
+    text = text.strip().translate(str.maketrans("−⁄∕", "-//"))
+    text = re.sub(r"\\[()\[\]]", "", text)
+    text = re.sub(r"\$([^$\n]*[\\/][^$\n]*)\$", r"\1",text)
+    text = re.sub(r"(?<!\d)\\(?:d|t)?frac\s*\{([+-]?\d+)\}\s*\{([+-]?\d+)\}",r"\1/\2",text)
+    text = re.sub(r"\\(?:times|cdot)\b","×",text).replace(r"\div","÷")
+    def mixed(m):
+        whole,top,bottom = map(int,m.groups())
+        if 0<top<bottom:
+            return str(Fraction(whole*bottom+top,bottom))
+        return m[0]
+    text = re.sub(r"(?<![\d./])(\d+)(?:와\s*|과\s*|\s+)(\d+)/(\d+)(?![\d./])",mixed,text)
+    return re.sub(r"(?<=\d)\s*/\s*(?=[+-]?\d)", "/", text)
+
+
+def arithmetic_key(prompt):
+    """한 개의 □까지 허용하는 사칙연산을 (계수, 상수) 쌍으로 계산한다."""
+    text = re.sub(r"^(?:다음(?:\s*식)?(?:을|의 값을)?\s*(?:계산|구)(?:해 보세요|하세요|하시오|하여라)|"
+                  r"다음 식의 값을 구하고 분모가 그대로인 까닭을 쓰세요|"
+                  r"□에 알맞은 수(?:와 풀이 과정을 쓰세요|를 구하세요))[.:：]?\s*", "", prompt)
+    text = re.sub(r"(?:의\s*값(?:은|을\s*구(?:하세요|하시오|하여라|해 보세요))|"
+                  r"[을를]\s*계산(?:하세요|하시오|하여라|해 보세요)|"
+                  r"입니다\.\s*□(?:를 구하세요|는 얼마인가요|에 들어갈 수를 구(?:하세요|하고 이유를 쓰세요))|"
+                  r"\s*=\s*\??)[.?]?$", "", text).strip().rstrip("?").strip()
+    if (not re.fullmatch(r"[\d.□()+×*÷/=\s-]+",text) or text.count("□")>1
+            or text.count("=")!=text.count("□") or not re.search(r"[+×*÷=-]",text)):
+        return
+    # 숫자 사이의 공백을 제거하지 않는다. 1 1/2를 11/2로 읽는 것을 방지한다.
+    tokens = re.findall(r"(?:\d+(?:\.\d+)?|\.\d+|□)(?:/[+-]?\d+)?|\S",text)
+    if len(tokens)>80:
+        return
+    tokens.append("")
+    pos=0
+
+    def parse(priority=0):
+        nonlocal pos
+        token = tokens[pos]
+        pos += 1
+        if token == "(":
+            a,b = parse()
+            if tokens[pos] != ")":
+                raise SyntaxError
+            pos += 1
+        elif token in ("+","-"):
+            a,b = parse(3)
+            if token == "-":
+                a,b = -a,-b
+        elif token.startswith("□"):
+            a,b = Fraction(1,int(token[2:] or 1)),Fraction(0)
+        elif re.fullmatch(_NUMBER,token):
+            top,_,bottom = token.partition("/")
+            a,b = Fraction(0),Fraction(top)/int(bottom or 1)
+        else:
+            raise SyntaxError
+        precedence = {"+":1,"-":1,"×":2,"*":2,"÷":2}
+        while precedence.get(tokens[pos],0)>priority:
+            op = tokens[pos]
+            pos += 1
+            c,d = parse(precedence[op])
+            if op == "+":
+                a,b = a+c,b+d
+            elif op == "-":
+                a,b = a-c,b-d
+            elif op == "÷":
+                if c:  # 미지수가 나누는 수이면 일차식이 아니다.
+                    raise SyntaxError
+                a,b = a/d,b/d
+            else:
+                a,b = a*d+b*c,b*d
+        return a,b
+
+    try:
+        a,b = parse()
+        if not tokens[pos] and "□" not in text:
+            return b
+        if tokens[pos]=="=":
+            pos += 1
+            c,d = parse()
+            if not tokens[pos] and a!=c:
+                return (d-b)/(a-c)
+    except SyntaxError:
+        return
+
+
+def fraction_story_key(text):
+    """분수 단원의 발문 전체가 일치할 때에만 문제의 수와 관계로 독립 검산한다."""
+    n = r"(\d+(?:/\d+)?)"
+    m = re.fullmatch(rf"길이가 {n} m인 끈을 {n} m씩 나누면 몇 묶음에 해당하나요\? 분수로 나타내도 됩니다\.",text)
+    if m:
+        return Fraction(m[1])/Fraction(m[2])
+    m = re.fullmatch(rf"한 병에 {n} L씩 담습니다\. {n}병에 담기는 양은 몇 L인가요\?",text)
+    if m:
+        return Fraction(m[1])*Fraction(m[2])
+    m = re.fullmatch(rf"길이가 {n} m인 리본에서 {n} m만큼 잘랐습니다\. 남은 길이는 몇 m인가요\?",text)
+    if m:
+        return Fraction(m[1])-Fraction(m[2])
+    m = re.fullmatch(rf"병에 물이 {n} L 있습니다\. {n} L 더 부으면 모두 몇 L인가요\?",text)
+    if m:
+        return Fraction(m[1])+Fraction(m[2])
+    m = re.fullmatch(rf"어떤 수에 ([×÷]) {n}를 해야 하는데 실수로 ([×÷]) {n}를 하여 {n}가 되었습니다\. 바른 결과는\?",text)
+    if m:
+        old = Fraction(m[5])
+        x = old/Fraction(m[4]) if m[3]=="×" else old*Fraction(m[4])
+        return x*Fraction(m[2]) if m[1]=="×" else x/Fraction(m[2])
+    m = re.fullmatch(rf"{n}에서 시작해 한 번에 × {n} 또는 ÷ {n}를 합니다\. 두 연산을 각각 한 번 이상 써서 총 5번 계산할 때 가장 큰 값은\?",text)
+    if m:
+        a,b,c = map(Fraction,m.groups())
+        return max(a*b**k/c**(5-k) for k in range(1,5))
+    m = re.fullmatch(r"서로 다른 두 진분수의 분모는 모두 (\d+)이고 합은 (\d+)/(\d+)입니다\. 가능한 분자 중 큰 쪽의 최솟값은\?",text)
+    if m:
+        d,s,t = map(int,m.groups())
+        if d==t and 3<=s<=2*d-3:
+            return s//2+1
+    m = re.fullmatch(r"분모가 (\d+)인 두 진분수의 합이 1보다 작습니다\. 두 분자가 모두 홀수이고 서로 다를 때 가능한 가장 큰 합은\?",text)
+    if m and int(m[1])>=5:
+        d = int(m[1])
+        return Fraction(d-1 if d%2 else d-2,d)
+
+
+
+# 초등 6학년의 수치형 발문. 출제 순번이나 난이도 대신 문제에 적힌 값을 다시 읽는다.
+_SIXTH_RULES = (
+    (r"각뿔의 모서리가 (\d+)개입니다\. 밑면이 같은 각기둥의 모서리는 몇 개인가요\?",lambda e:e*3/2),
+    (r"밑면의 변이 (\d+)개인 각기둥의 꼭짓점은 모두 몇 개인가요\?",lambda n:2*n),
+    (r"학생 (\d+)명의 희망 활동을 띠그래프로 나타냈습니다\. 독서가 (\d+)%라면 독서를 고른 학생은 몇 명인가요\?",lambda n,p:n*p/100),
+    (r"구슬 (\d+)개 중 (\d+)개가 노란색입니다\. 노란색 구슬은 전체의 몇 %인가요\?",lambda n,k:100*k/n),
+    (r"전체 구슬의 (\d+)%인 노란 구슬이 (\d+)개입니다\. 전체 구슬은 몇 개인가요\?",lambda p,k:100*k/p),
+    (r"가로 (\d+) cm, 세로 (\d+) cm, 높이 (\d+) cm인 직육면체의 겉넓이는 몇 cm²인가요\?",lambda a,b,h:2*a*b+2*h*(a+b)),
+    (r"가로 (\d+) cm, 세로 (\d+) cm, 높이 (\d+) cm인 직육면체의 부피는 몇 cm³인가요\?",lambda a,b,h:a*b*h),
+    (r"위에서 본 (\d+)칸 중 (\d+)칸에는 쌓기나무를 (\d+)층씩, 나머지에는 1층씩 쌓았습니다\. 모두 몇 개인가요\?",lambda n,k,h:n+k*(h-1)),
+    (r"쌓기나무를 바닥부터 차례로 (\d+)개, (\d+)개, (\d+)개씩 총 세 층으로 쌓았습니다\. 모두 몇 개인가요\?",lambda a,b,c:a+b+c),
+    (r"구슬 (\d+)개를 지민이와 수현이가 (\d+) 대 (\d+)로 나눕니다\. 지민이는 몇 개를 받나요\?",lambda n,a,b:n*a/(a+b)),
+    (r"비례식 (\d+) : (\d+) = □ : (\d+)에서 □는 얼마인가요\?",lambda a,b,d:a*d/b),
+    (r"반지름이 (\d+) cm인 원의 넓이는 몇 cm²인가요\? \(원주율 (\d+(?:\.\d+)?)\)",lambda r,pi:r*r*pi),
+    (r"반지름이 (\d+) cm인 원의 둘레는 몇 cm인가요\? \(원주율 (\d+(?:\.\d+)?)\)",lambda r,pi:r*2*pi),
+    (r"원기둥의 밑면 반지름은 (\d+) cm입니다\. 전개도에서 옆면의 가로가 밑면의 둘레와 같다면 가로는 몇 cm인가요\? \(원주율 (\d+)\)",lambda r,pi:r*2*pi),
+    (r"원뿔 밑면의 둘레가 (\d+) cm라면 밑면의 반지름은 몇 cm인가요\? \(원주율 (\d+)\)",lambda c,pi:c/(2*pi)),
+    (r"구의 중심을 지나는 평면으로 자른 단면의 지름은 (\d+) cm입니다\. 구의 반지름은 몇 cm인가요\?",lambda d:d/2),
+)
+
+
+def sixth_numeric_key(text):
+    for pattern, solve in _SIXTH_RULES:
+        m = re.fullmatch(pattern,text)
+        if m:
+            return solve(*map(Fraction,m.groups()))
+
+
 def recalculate(q):
-    text = q["question"].replace("−","-")
+    text = plain_math(q["question"]).removesuffix(" 풀이 과정을 함께 쓰세요.")
     graphic = q.get("graphic")
     if graphic and graphic["type"]=="line" and "기울기" in text:
         return graphic["a"]
     if "°" in text:
         return angle_key(text)
-    m = re.fullmatch(rf"(?:다음 식의 값을 구하세요\.\s*)?({_NUMBER})\s*([+×÷-])\s*({_NUMBER})(?:의 값(?:을.*|은.*)?|[ =?]*)",text)
-    if m:
-        x, y = Fraction(m[1]), Fraction(m[3])
-        if m[2]=="+":
-            return x+y
-        if m[2]=="-":
-            return x-y
-        return x*y if m[2]=="×" else x/y
+    for solver in (arithmetic_key, fraction_story_key, sixth_numeric_key):
+        key = solver(text)
+        if key is not None:
+            return key
     m = re.match(r"^첫째항이 (\d+), 공차가 (\d+)인 등차수열의 제(\d+)항",text)
     if m:
         start, step, n = map(int,m.groups())
@@ -797,7 +948,7 @@ def review_question(p, q, guide):
     math = "수학" in p.subject or p.subject in {"대수","미적분","미적분Ⅰ","미적분Ⅱ","기하","확률과 통계"}
     q["verified"] = False
     if math:
-        joined = " ".join([prompt,value,*options,q["explanation"]]).replace("−","-")
+        joined = " ".join(plain_math(s) for s in [prompt,value,*options,q["explanation"]])
         if re.search(r"(?:\d\s*/|÷)\s*[+-]?0+(?:\.0+)?(?![\d.])|\\(?:d|t)?frac\{[^{}]*\}\{0+\}",joined):
             raise ValueError(f"{number}번에 0으로 나누는 식이 있습니다. 수치와 분모를 바꿔 다시 출제하세요.")
         if any(joined.count(a)!=joined.count(b) for a,b in (("(",")"),("{","}"),("[","]"))) or "$" in joined or "\\" in joined:
@@ -812,8 +963,10 @@ def review_question(p, q, guide):
             key = recalculate(q)
         except (ZeroDivisionError, ValueError) as err:
             raise ValueError(f"{number}번의 수식이나 분모를 계산할 수 없습니다.") from err
-        if key is not None and isinstance(ans,tuple):
-            if ans[0]!=key or ("°" in text and ans[1] not in ("","°")):
+        expected_unit = asked[1] if asked else ("°" if "°" in text else "")
+        unit,scale = _UNITS.get(expected_unit,(expected_unit,1))
+        if key is not None and isinstance(ans,tuple) and ans[1] in ("",unit):
+            if ans[0]!=key*(scale if ans[1] or value.endswith("%") else 1):
                 raise ValueError(f"{number}번의 정답이 별도 계산 결과와 다릅니다. 조건과 정답을 수정하거나 다시 출제하세요.")
             q["verified"] = True
         elif p.ai or q.get("kind")=="서술형":
@@ -843,7 +996,7 @@ def organize(p, questions):
     examples = {}
     for q in questions:
         review_question(p,q,guide)
-        if p.ai:
+        if p.ai and not (q["verified"] and q["review"]==[] and arithmetic_key(plain_math(q["question"])) is not None):
             signature = re.sub(r"[\s.,?!]+", "", re.sub(r"\d+(?:\.\d+)?", "#", q["question"]+q.get("material","")))
             if signature in examples:
                 q["review"].append(f"{examples[signature]}번과 문항 구조가 비슷합니다. 수치 외에 풀이 방법도 다른지 확인하세요.")

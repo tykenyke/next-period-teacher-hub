@@ -70,7 +70,9 @@ const Studio=(()=>{
   if(!["text",...blocks].some(k=>v[k]))return apply("keep");
   openModal("안내 기간이 바뀌었습니다",`<p>${esc(d)}부터 안내합니다. 기간 밖 날짜가 있는 줄은 배포 전에 제외합니다. 관련 줄만 선택하면 날짜 없는 메모도 빠집니다.</p><div class="rowx"><button id="relevant" class="btn primary">기간 안의 줄만</button><button id="keepWeek" class="chip">입력 유지</button><button id="clearWeek" class="chip">초기화</button></div>`);
   $("modal").addEventListener("close",()=>{if(!decided&&origin?.isConnected){origin.value=before;dirty();execute(false,true)}},{once:true});
-  $("keepWeek").onclick=()=>apply("keep");$("clearWeek").onclick=()=>apply("reset");$("relevant").onclick=()=>apply("filter")
+  $("keepWeek").onclick=()=>apply("keep");
+  $("clearWeek").onclick=()=>{if(confirm("입력한 주간 안내장 내용을 초기화하시겠습니까?"))apply("reset")};
+  $("relevant").onclick=()=>apply("filter")
  }
  function course(v){
   const y=v.academic_year||year(info.date);
@@ -84,13 +86,31 @@ const Studio=(()=>{
    <div class="split proportions">${levels.map((t,i)=>inputField("mix"+i,t,"number",v._mix?.[i]||0,'min="0" max="100"')).join("")}</div>
    <p id="mixSummary"></p></details>`);
   function refresh(){
-   const grade=+$("sheetGrade").value,subject=$("subject").value==="직접 입력"?$("customSubject").value:$("subject").value;
-   const list=info.curriculum.filter(x=>x.grade===grade&&x.subject===subject&&(!$("semester").value||+$("semester").value===x.semester));
-   const row=list.find(x=>x.unit===$("unit").value.trim());
-   $("unitPick").innerHTML='<option value="">'+(list.length?"단원 선택 또는 직접 입력":"등록된 예시 없음 · 직접 입력")+'</option>'+opts(list.map(x=>x.unit),row?.unit);
+   const grade=+$("sheetGrade").value,semester=+$("semester").value;
+   const canonical=s=>s.normalize("NFKC").replace(/\s+/g,"");
+   const subject=canonical($("subject").value==="직접 입력"?$("customSubject").value:$("subject").value);
+   const pool=info.curriculum.filter(x=>canonical(x.subject)===subject);
+   let list=pool.filter(x=>x.grade===grade&&(!semester||semester===x.semester));
+   const elective=!list.length&&level==="high"&&pool.length&&subject!=="수학";
+   if(elective)list=[...new Map(pool.map(x=>[x.unit,x])).values()];
+   const selected=list.find(x=>x.unit===$("unit").value.trim()&&x.content===$("content").value.trim());
+   const row=selected||list.find(x=>x.unit===$("unit").value.trim());
+   const picker=$("unitPick");
+   picker.replaceChildren(new Option(list.length?"단원 선택 또는 직접 입력":"등록된 예시 없음 · 직접 입력",""));
+   for(const x of list){
+    const prefix=elective?"":!semester?x.semester+"학기 · ":"";
+    const course=x.course?x.course+" · ":"";
+    picker.add(new Option(prefix+course+x.unit+(x.local?"":" (AI·직접)"),x.unit,false,x===row));
+   }
    const latest=+$("academicYear").value>=2024+(level==="elementary"?Math.floor((grade-1)/2):grade);
-   $("target").textContent=(latest?"2022 개정 · ":"2015 개정 · ")+(row?[latest?row.standard:"학교별 성취기준 확인",row.goal,"선수 학습 · "+row.prerequisite,row.local?"기본 출제 지원":"AI 또는 직접 출제"].join(" / "):"단원과 학교별 교육과정 범위를 확인하세요.");
-   $("unitPick").onchange=()=>{const r=list.find(x=>x.unit===$("unitPick").value);if(r){$("unit").value=r.unit;$("content").value=r.content;refresh();dirty()}}
+   $("target").textContent=(latest?"2022 개정 · ":"2015 개정 · ")+(elective?"학교별 개설 학기가 다를 수 있습니다. ":"")+
+    (row?[latest?row.standard:"학교별 성취기준 확인",row.goal,"선수 학습 · "+row.prerequisite,row.local?"기본 출제 지원":"AI 또는 직접 출제"].join(" / "):
+    list.length?list.length+"개 예시 · 단원을 선택하면 아래 단원과 주요 내용이 바뀝니다.":"학교 교과서에 맞게 아래에 직접 입력하세요.");
+   picker.onchange=()=>{
+    const r=list[picker.selectedIndex-1];if(!r)return;
+    if(!semester&&list.some(x=>x!==r&&x.unit===r.unit))$("semester").value=String(r.semester);
+    $("unit").value=r.unit;$("content").value=r.content;refresh();dirty()
+   }
   }
   for(const k of ["subject","customSubject","sheetGrade","semester","academicYear","unit"])$(k)?.addEventListener("input",refresh);
   refresh();

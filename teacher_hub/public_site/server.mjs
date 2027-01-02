@@ -53,21 +53,47 @@ function permitted(ip){
   limit(usage,2000);
   return true;
 }
-async function read(name,params,key){
-  params.set("KEY",key);
-  const upstream=await fetch("https://open.neis.go.kr/hub/"+name+"?"+params,{
-    // NEIS selects JSON via Type=json and can reject an application/json Accept header.
-    redirect:"error", signal:AbortSignal.timeout(14000), headers:{Accept:"*/*"}
-  });
-  if(!upstream.ok)throw Error();
-  const obj=await upstream.json();
-  if(obj.RESULT?.CODE==="INFO-200")return {rows:[],total:0};
+// Keep credentials, upstream messages and request URLs out of error responses.
+class SchoolError extends Error {}
+async function read(name,params,key,timeout){
+  const query=new URLSearchParams(params);
+  query.set("KEY",key);
+  let obj;
+  try{
+    const upstream=await fetch("https://open.neis.go.kr/hub/"+name+"?"+query,{
+      // NEIS selects JSON via Type=json and can reject an application/json Accept header.
+      redirect:"error", signal:AbortSignal.timeout(timeout), headers:{Accept:"*/*"}
+    });
+    if(!upstream.ok){
+      const status=upstream.status;
+      throw new SchoolError(status===429?"busy":status>=500||status===408?"upstream":"api");
+    }
+    obj=await upstream.json();
+  }catch(err){
+    if(err instanceof SchoolError)throw err;
+    throw new SchoolError("upstream");
+  }
+  const code=obj?.RESULT?.CODE;
+  if(code==="INFO-200")return {rows:[],total:0};
+  if(code)throw new SchoolError(code==="ERROR-335"?"busy":"api");
   const rows=obj[name]?.find(b=>b.row)?.row;
   const total=Number(obj[name]?.find(b=>b.head)?.head.find(b=>"list_total_count" in b)?.list_total_count);
   if(!Number.isInteger(total)||total<0||total>40000||!Array.isArray(rows)||rows.length>1000)throw Error();
   const result={total,rows:rows.map(row=>Object.fromEntries(EXPOSE.filter(k=>Object.hasOwn(row,k)).map(k=>[k,row[k]])))};
   if(JSON.stringify(result).includes(key))throw Error();
   return result;
+}
+async function readWithRetry(name,params,key){
+  // Fit transient retries within the original 14s request budget. A complete
+  // calendar month is small; other endpoints can return up to 1000 rows.
+  const waits=name==="SchoolSchedule"?[4000,4500,5000]:[6500,7000];
+  for(const [index,timeout] of waits.entries()){
+    try{return await read(name,params,key,timeout)}
+    catch(err){
+      if(!(err instanceof SchoolError)||err.message!=="upstream"||index===waits.length-1)throw err;
+      await new Promise(resolve=>setTimeout(resolve,150*(index+1)));
+    }
+  }
 }
 async function schoolData(request,env,url){
   const name=url.pathname.slice("/api/neis/".length);
@@ -79,11 +105,14 @@ async function schoolData(request,env,url){
   if(cache&&cache.end>Date.now())return Response.json(cache.result);
   if(!permitted(request.headers.get("CF-Connecting-IP")||"shared"))return Response.json({error:"busy"},{status:429});
   try{
-    const result=await read(name,params,env.NEIS_API_KEY);
+    const result=await readWithRetry(name,params,env.NEIS_API_KEY);
     memo.set(cacheKey,{end:Date.now()+(name==="schoolInfo"?3600000:60000),result});
     limit(memo,32);
     return Response.json(result);
-  }catch{return Response.json({error:"upstream"},{status:502})}
+  }catch(err){
+    const error=err instanceof SchoolError?err.message:"format";
+    return failure(error,error==="busy"?429:502);
+  }
 }
 const jobsConfig = __AI_CONTRACT__;
 const model = jobsConfig.model;

@@ -6,7 +6,7 @@ import math
 import re
 import unittest
 
-from curriculum import catalogue, edition
+from curriculum import catalogue, edition, matching, unit_options
 from exams import ADD, PRODUCT, ExamRequest, generate_exam
 from worksheets import TIERS, WorksheetRequest, generate, normalized
 
@@ -26,6 +26,40 @@ def fake(*items):
 
 
 class CurriculumTests(unittest.TestCase):
+    def test_picker_includes_each_year_and_semester(self):
+        from hub_core import profile
+        for level, last in [("elementary", 6), ("middle", 3), ("high", 3)]:
+            rows = profile(level, False, {})["curriculum"]
+            keys = [(r["subject"], r["grade"], r["semester"], r["unit"]) for r in rows]
+            self.assertEqual(len(keys), len(set(keys)))
+            self.assertTrue(all(r["content"] and r["goal"] for r in rows))
+            for grade in range(1, last+1):
+                for term in (1, 2):
+                    units = [name for subject,g,s,name in keys if subject=="수학" and g==grade and s==term]
+                    self.assertGreaterEqual(len(units), 4, (level, grade, term))
+        options = unit_options("elementary")
+        self.assertTrue(any(not r["local"] and r["unit"]=="막대그래프" for r in options))
+        for name in ("분수의 나눗셈", "소수의 나눗셈"):
+            for sem in (1,2):
+                row = matching(request(grade=6, unit=name, semester=sem))
+                self.assertEqual(row["semester"], sem)
+                self.assertEqual("자연수" in row["content"], sem==1)
+
+    def test_sixth_grade_second_term_works_without_ai(self):
+        rows = [r for r in unit_options("elementary") if r["subject"]=="수학" and r["grade"]==6 and r["semester"]==2]
+        self.assertEqual([r["unit"] for r in rows], [
+            "분수의 나눗셈", "소수의 나눗셈", "공간과 입체", "비례식과 비례배분",
+            "원의 둘레와 넓이", "원기둥, 원뿔, 구", "분수의 곱셈과 나눗셈"])
+        for row in rows:
+            self.assertTrue(row["local"])
+            p=request(grade=6,semester=2,unit=row["unit"],content=row["content"],count=15)
+            ws=questions(generate(p))
+            exam=questions(generate_exam(ExamRequest(**p.model_dump(),choice_count=15,short_count=0)))
+            self.assertEqual(len(ws),15)
+            self.assertEqual(len(exam),15)
+            for exercise,test in zip(ws,exam):
+                self.assertEqual(exercise["answer"],test["choices"][int(test["answer"])-1])
+
     def test_rollout(self):
         for level in ("elementary","middle","high"):
             years = (2024,2024,2025,2025,2026,2026) if level=="elementary" else (2025,2026,2027)

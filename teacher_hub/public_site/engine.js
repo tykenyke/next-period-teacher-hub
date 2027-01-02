@@ -1,10 +1,44 @@
 "use strict";
+// Match the Python bridge's first-page queries. Keep a single batch only
+// for the current explicit school lookup. Do not send teacher-entered text.
+const batch=new Map();
+const endpoint=(name,params,page)=>{
+  const query=new URLSearchParams({...params,page});
+  query.sort();
+  return "/api/neis/"+name+"?"+query;
+};
+async function prepareSchool(c){
+  const kind={elementary:"elsTimetable",middle:"misTimetable",high:"hisTimetable"}[c.level];
+  if(!kind||c.mode!=="neis"||!/^([A-Z]10)-[A-Za-z0-9]{7}$/.test(c.school_id))return;
+  const [office,school]=c.school_id.split("-");
+  const base={ATPT_OFCDC_SC_CODE:office,SD_SCHUL_CODE:school};
+  const from=Date.parse(c.start),to=Date.parse(c.end),day=86400000;
+  if(!Number.isFinite(from)||!Number.isFinite(to)||to<from||to-from>=366*day)return;
+  const stamp=ms=>new Date(ms).toISOString().slice(0,10).replaceAll("-","");
+  const year=Number(stamp(from).slice(0,4))-Number(stamp(from).slice(4,6)<"03");
+  const jobs=[endpoint("classInfo",{...base,AY:year,GRADE:c.grade},1)];
+  // At most two windows, including the common month plus one weekend.
+  for(let start=from;start<=to&&start<from+62*day;start+=31*day){
+    const a=stamp(start),b=stamp(Math.min(start+30*day,to));
+    jobs.push(endpoint("SchoolSchedule",{...base,AA_FROM_YMD:a,AA_TO_YMD:b},1),
+      endpoint(kind,{...base,GRADE:c.grade,TI_FROM_YMD:a,TI_TO_YMD:b},1));
+    if(c.include_meals)jobs.push(endpoint("mealServiceDietInfo",{...base,MLSV_FROM_YMD:a,MLSV_TO_YMD:b},1));
+  }
+  await Promise.all(jobs.map(async url=>{
+    try{
+      const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(18000)});
+      const body=await r.text();
+      batch.set(url,body.startsWith("{")?body:'{"error":"network"}');
+    }catch{batch.set(url,'{"error":"network"}')}
+  }));
+}
 // Sync requests here run in a dedicated worker, never on the UI thread.
 self.publicSchoolPage = (name, params, page) => {
-  const query = new URLSearchParams({...JSON.parse(params), page});
+  const url=endpoint(name,JSON.parse(params),page);
+  if(batch.has(url))return batch.get(url);
   const request = new XMLHttpRequest();
   try {
-    request.open("GET", "/api/neis/" + name + "?" + query, false);
+    request.open("GET", url, false);
     request.send();
     return request.responseText.startsWith("{") ? request.responseText : '{"error":"api"}';
   } catch { return ""; }
@@ -41,6 +75,7 @@ self.onmessage = event => {
     const {id,url,payload}=event.data;
     try{
       const {py,respond}=await engine;
+      if(url==="context?fresh=true")await prepareSchool(payload);
       if (url==="pdf") await py.loadPackage("pymupdf");
       const input=url==="pdf"?new Uint8Array(await payload.arrayBuffer()):JSON.stringify(payload??{});
       const result=JSON.parse(respond(url,input));
@@ -48,6 +83,6 @@ self.onmessage = event => {
     } catch(error){
       console.error("교사 도구 처리 오류",error.name);
       self.postMessage({id,error:url==="pdf"?"PDF를 읽지 못했습니다. 문장을 복사해 직접 입력해 주세요.":"자료를 불러오지 못했습니다. 인터넷 연결을 확인한 후 다시 시도하세요.",reset:true});
-    }
+    }finally{batch.clear()}
   });
 };

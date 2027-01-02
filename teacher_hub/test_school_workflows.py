@@ -120,6 +120,64 @@ class SchoolWorkflows(TestCase):
         self.assertEqual(d["sources"]["elsTimetable"]["duplicates"],1)
         self.assertTrue(any("중복" in " ".join(x["hold"]) for x in d["lessons"]))
 
+    def test_calendar_only_reuses_recent_matching_month_on_failure(self):
+        def month(school="B10-7081464", grade=4, when="2027-01"):
+            return neis.month_schedule("elementary",school,grade,when,True)
+        event={"AA_YMD":"20270101","EVENT_NM":"신정","FR_GRADE_EVENT_YN":"Y"}
+        with patch("neis._call",return_value=([event],"ok")):
+            initial=month()
+        with patch("neis._call",return_value=([],"upstream")):
+            previous=month()
+            self.assertEqual(previous["events"],initial["events"])
+            self.assertEqual(previous["fetched"],initial["fetched"])
+            self.assertEqual(previous["sources"]["SchoolSchedule"]["status"],"stale")
+            for result in [month(school="B10-7061058"),month(grade=2),month(when="2027-02")]:
+                self.assertEqual(result["events"],[])
+                self.assertNotIn("stale",result)
+            with patch("neis.time.monotonic",return_value=time.monotonic()+86401):
+                self.assertNotIn("stale",month())
+        with patch("neis._call",return_value=([],"empty")):
+            self.assertEqual(month()["events"],[])
+        with patch("neis._call",return_value=([],"network")):
+            self.assertEqual(month()["sources"]["SchoolSchedule"]["status"],"network")
+
+    def test_calendar_archive_is_school_and_month_specific_and_never_overrides_live(self):
+        def month(when="2027-01", school="B10-7132117"):
+            return neis.month_schedule("elementary",school,4,when,True)
+        with patch("neis._call",return_value=([],"upstream")):
+            copy=month()
+            self.assertEqual(copy["sources"]["SchoolSchedule"]["status"],"archive")
+            self.assertEqual(len(copy["events"]),6)
+            self.assertTrue(all(e["day"].startswith("2027-01") and e["source"]=="NEIS 보관본"
+                                for e in copy["events"]))
+            self.assertEqual(month("2027-03")["events"],[])
+            self.assertEqual(month(school="B10-7061058")["events"],[])
+        with patch("neis._call",return_value=([],"empty")):
+            self.assertEqual(month()["events"],[])
+        with patch("neis._call",return_value=([],"network")):
+            self.assertEqual(month()["events"],[])
+        with patch("neis._call",return_value=([{"AA_YMD":"20270102","EVENT_NM":"변경"}],"ok")):
+            self.assertEqual([e["title"] for e in month()["events"]],["변경"])
+
+    def test_inheon_planning_backup_scope_and_separation(self):
+        p=Task(level="elementary",mode="neis",school_id="B10-7132117",grade=6,room="3",
+               scope=["3"],subject="수학",start="2026-12-01",end="2027-01-02",include_meals=True)
+        with patch("neis._call",return_value=([],"upstream")):
+            d=build(p,True)
+            self.assertEqual([len(d[k]) for k in ("classes","events","lessons","meals")],[6,7,635,22])
+            self.assertTrue(all(v["status"]=="archive" for v in d["sources"].values()))
+            outcome=run(p)
+            self.assertEqual(outcome["sections"][0]["items"][0]["amount"],17)
+            self.assertIn("보관본",outcome["source"])
+            for service in ["memo","notice","week"]:
+                fresh=build(p.model_copy(update={"service":service}),True)
+                self.assertFalse(fresh["lessons"] or fresh["events"] or fresh["meals"])
+            beyond=build(p.model_copy(update={"start":date(2026,11,30)}),True)
+            self.assertFalse(beyond["lessons"] or beyond["meals"])
+        with patch("neis._call",return_value=([],"empty")):
+            latest=build(p,True)
+            self.assertFalse(latest["lessons"] or latest["events"] or latest["meals"])
+
     def test_meal_overview_and_week(self):
         self.ref["rows"]["mealServiceDietInfo"]=[dict(MLSV_YMD="20260413",MMEAL_SC_CODE="2",DDISH_NM="쌀밥<br/>오이(3.4)")]
         with patch("neis._call",side_effect=self.fixture):

@@ -1,6 +1,7 @@
 """시험 문항 생성과 검증. 학교명·시험명 등 인쇄용 정보는 브라우저에만 둔다."""
 from __future__ import annotations
 
+from decimal import Decimal
 from fractions import Fraction
 import random
 import re
@@ -99,6 +100,11 @@ def math_item(p, i, tier, base, kind):
     if re.fullmatch(r"-?\d+(?:/\d+)?", answer):
         unit = base.answer[len(answer):]
         wrong = [c + unit for c in numeric_choices(answer)]
+    elif re.fullmatch(r"\d+\.\d+", answer):
+        value = Decimal(answer)
+        step = Decimal(1).scaleb(value.as_tuple().exponent)
+        wrong = [str(value + k*step) + base.answer[len(answer):]
+                 for k in (1, -1, 2, -2, 3, 4) if value+k*step >= 0]
     elif re.fullmatch(r"-?\d+(?:, -?\d+)+", base.answer):
         first, rest = base.answer.split(",", 1)
         wrong = [f"{n},{rest}" for n in numeric_choices(first)]

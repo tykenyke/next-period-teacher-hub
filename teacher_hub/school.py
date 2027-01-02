@@ -51,6 +51,12 @@ def roster(req, fresh=False):
             "ATPT_OFCDC_SC_CODE": school["office"], "SD_SCHUL_CODE": school["code"],
             "AY": year, "GRADE": str(req.grade)})
         label = neis.class_labeler(req.level, rows)
+        if not rows and status in neis.FAILURES:
+            saved=neis.backup(req.level,req.school_id,year)
+            rows=neis.backup_rows(saved,"classInfo",req.grade,req.start,req.start)
+            if rows:
+                status="archive"
+                label=neis.class_labeler(req.level,rows)
         rooms = {label(r) for r in rows} - {""}
         return dict(classes=sorted(rooms, key=roomkey), year=year, grade=req.grade,
                     school_id=req.school_id, status=status, fetched=neis.now(),
@@ -203,14 +209,17 @@ def _manual(text, n, p, kind):
 
 def build(p, fresh=False, public=None):
     if p.mode == "neis":
-        doc = public if public is not None else neis.window(p.school_id, p.grade, p.start, p.end, fresh, level=p.level)
+        # A dated reference may support planning. Never use it as evidence for notices or deadlines.
+        allow_backup = getattr(p,"service","plan")=="plan"
+        doc = public if public is not None else neis.window(p.school_id, p.grade, p.start, p.end, fresh,
+                                                         level=p.level, allow_backup=allow_backup)
         if public is not None and public.get("mode")=="neis" and (
                 public["school"]["id"] and public["school"]["id"] != p.school_id or
                 public.get("level",p.level) != p.level or public["grade"] != p.grade or
                 public.get("start") != p.start.isoformat() or public.get("end") != p.end.isoformat()):
             raise ValueError("선택한 학교·학년·기간과 다른 자료입니다. 학교를 다시 조회하세요.")
         if p.include_meals and public is None:
-            meals_data = meals.overview(p, fresh)
+            meals_data = meals.overview(p, fresh, allow_backup=allow_backup)
             doc = {**doc,"meals":meals_data["meals"],"sources":{**doc["sources"],**meals_data["sources"]}}
     else:
         doc = _demo(p) if p.mode == "demo" else _blank(p)
@@ -258,10 +267,17 @@ def build(p, fresh=False, public=None):
                             +doc["fetched"][:16].replace("T"," ")+" 기준입니다. 배포 전에 다시 조회하세요.")
         if doc.get("unassigned"):
             warnings.append(f"학급이 지정되지 않은 강의실 수업 {len(doc['unassigned'])}건은 반별 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.")
+        archived = []
+        unavailable = []
         for api, meta in doc["sources"].items():
             label = {"SchoolSchedule":"학사일정","classInfo":"학급 정보",
                      "mealServiceDietInfo":"급식"}.get(api,"시간표")
-            if meta["status"] not in ("ok","stale"):
+            if meta["status"]=="archive":
+                archived.append(label)
+            elif meta["status"] in neis.FAILURES and not meta["rows"]:
+                unavailable.append(label)
+                continue
+            elif meta["status"] not in ("ok","stale"):
                 warnings.append(label + " · " + STATUS.get(meta["status"], "확인 필요"))
             if skipped := meta.get("missing"):
                 warnings.append(f"{label} {skipped['start']} ~ {skipped['end']} 자료를 불러오지 못했어요. 이 기간은 계산에 포함되지 않습니다.")
@@ -271,6 +287,13 @@ def build(p, fresh=False, public=None):
                                 +("제외된 자료를 확인하거나 직접 보완할 수 있습니다." if label=="시간표" else "학교의 최신 자료를 확인하세요."))
             if meta.get("duplicates"):
                 warnings.append(f"{label}에서 같은 내용이 반복된 {meta['duplicates']}건은 한 번만 반영했어요.")
+        if archived:
+            stamp=min(v["archived_at"] for v in doc["sources"].values() if v.get("archived_at"))
+            warnings.insert(0, "·".join(archived)+" 실시간 조회 실패. "+stamp[:16].replace("T"," ")+
+                            " 기준 나이스 보관본을 사용했습니다. 최신 자료와 대조하세요.")
+        if unavailable:
+            warnings.insert(0, f"{p.start} ~ {p.end} "+ "·".join(unavailable)+
+                            " 조회 실패. 해당 자료를 계산에서 제외했습니다. 학교 자료를 다시 조회하세요.")
     if not classes:
         classes.add(p.room)
     holds = defaultdict(set)

@@ -85,7 +85,7 @@ async function call(url,payload,signal){
  if(!r.ok)throw new Error(data.error||"처리 중 문제가 발생했습니다.");
  return data;
 }
-const statusLabels={stale:"마지막 정상 자료",busy:"조회 한도",upstream:"나이스 일시 장애",unavailable:"연결 불가",ok:"조회",empty:"미등록",manual:"직접 입력",demo:"예시",network:"연결 실패",no_key:"키 없음",mismatch:"자료 불일치",partial:"누락 감지",format:"형식 오류",api:"응답 오류"};
+const statusLabels={archive:"보관본",stale:"마지막 정상 자료",busy:"조회 한도",upstream:"응답 지연",unavailable:"연결 불가",ok:"조회",empty:"미등록",manual:"직접 입력",demo:"예시",network:"연결 실패",no_key:"키 없음",mismatch:"자료 불일치",partial:"누락 감지",format:"형식 오류",api:"응답 오류"};
 const apiTitles={mealServiceDietInfo:"급식",classInfo:"학급",SchoolSchedule:"학사일정",hisTimetable:"시간표",misTimetable:"시간표",elsTimetable:"시간표"};
 function dataStatus(){
  return Object.entries(doc.sources).map(([k,v])=>apiTitles[k]+" "+(v.status==="ok"||v.status==="demo"?v.rows.toLocaleString()+"건":statusLabels[v.status]||"확인 필요")).join(" · ");
@@ -104,6 +104,36 @@ function header(){
  $("alert").hidden=!(ctx.mode==="neis"&&issues||ctx.mode==="manual"&&!doc.lessons.length&&!doc.events.length||noRoom);
  $("alert").innerHTML=(noRoom?esc(room(ctx.room))+'은(는) 목록에서 찾지 못했습니다. 상단에서 반 이름을 다시 확인하세요.<br>':'')+esc(dataStatus())+(doc.unassigned?.length?'<br>학급 미지정 수업 '+doc.unassigned.length+'건은 시수에서 제외했습니다. 시간표·일정 보기에서 확인하세요.':'')+'<br>비어 있는 자료는 <button id="fixData"><u>직접 보완</u></button>할 수 있습니다. 빈 시간표가 휴업을 뜻하지는 않습니다.';
  $("fixData").onclick=()=>openData("manual");Support.dataAlert();
+ const sources=Object.values(doc.sources);
+ const dates=sources.map(s=>s.archived_at).filter(Boolean).sort();
+ if(dates.length){
+  $("sourceLabel").textContent="NEIS 보관본 포함";
+  const note=document.createElement("p");
+  note.textContent=dates[0].slice(0,16).replace("T"," ")+"에 저장한 공개자료를 포함합니다. 최신 일정과 다를 수 있습니다.";
+  $("alert").prepend(note);
+ }
+ if(ctx.mode==="neis"&&sources.some(s=>!["ok","empty"].includes(s.status))){
+  const retry=document.createElement("button");
+  retry.type="button";retry.id="reloadSchool";retry.className="chip";retry.textContent="학교 자료 다시 조회";
+  retry.onclick=async()=>{
+   const target=ctx;
+   retry.disabled=true;retry.textContent="학교 자료 조회 중…";
+   try{
+    const data=await call("context?fresh=true",target);
+    if(ctx!==target||!retry.isConnected||data.school.id!==target.school_id||data.grade!==target.grade||data.level!==target.level||data.start!==target.start||data.end!==target.end)return;
+    doc=data;header();
+    if(page==="plan"&&!busy){
+     const values=formValues(),scope=values.scope?.filter(c=>data.classes.includes(c));
+     forms.plan={...values,scope:scope?.length?scope:data.classes};
+     handleNav(page,false);
+    }else if(page==="calendar")calendarView.open();
+    else if(page==="home")Desk.home();
+    else toast("학교 자료를 다시 조회했습니다. 최신 결과를 보려면 다시 실행하세요.");
+   }catch{toast("학교 자료를 불러오지 못했습니다. 지금 입력한 내용은 유지됩니다.")}
+   finally{retry.disabled=false;retry.textContent="학교 자료 다시 조회"}
+  };
+  $("alert").append(" ",retry);
+ }
  if(window.publicHub)window.publicHub.status($("status"));
  else $("status").innerHTML=["neis","ai"].map((key,i)=>'<span><b class="'+(info.available[key]?'on':'')+'"></b>'+(i?'GPT':'NEIS')+(info.available[key]?' 키 있음':' 키 없음')+'</span>').join("");
 }
@@ -394,7 +424,10 @@ function handleNav(next,keep=true){
  else if(((ctx.mode==="demo"||page==="exam")&&(!isPaper()||!forms[page]))||page==="plan"||page==="week")execute(false,true);
 }
 $("services").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b&&doc){if(page!==b.dataset.page)handleNav(b.dataset.page);else toggleMenu(false)}});
-$("reset").onclick=()=>{Vault.capture(true);if(forms._ids)delete forms._ids[page];delete forms[page];if(isPaper())delete forms[draftKey()];handleNav(page,false)};
+$("reset").onclick=()=>{
+ if(!confirm("현재 입력과 결과를 초기화하시겠습니까?\n저장하지 않은 수정 내용은 사라질 수 있습니다."))return;
+ Vault.capture(true);if(forms._ids)delete forms._ids[page];delete forms[page];if(isPaper())delete forms[draftKey()];handleNav(page,false)
+};
 function niceError(e){
  if($("dialogError"))$("dialogError").textContent=e.message||String(e);
 }

@@ -71,7 +71,7 @@ const Support=(()=>{
   try{
    const r=await call("roster",{level,school_id:pick.id,grade:+$("grade").value,start:$("from").value});
    if(task!==rosterVersion||!place.isConnected)return;
-   $("knownRooms").innerHTML=opts(r.classes,"");place.textContent=r.classes.length?r.year+"학년도 · "+r.classes.length+"개 반 확인":"학급 자료가 없습니다. 직접 입력하세요.";
+   $("knownRooms").innerHTML=opts(r.classes,"");place.textContent=r.classes.length?r.year+"학년도 · "+r.classes.length+"개 반 확인"+(r.status==="archive"?" (보관본)":""):r.status==="empty"?"등록된 학급이 없습니다. 반 이름을 직접 입력하세요.":"학급 조회 지연 · 반 이름을 직접 입력해도 됩니다.";
    if(r.classes.length&&!r.classes.includes($("room").value)&&document.activeElement!==$("room"))$("room").value=r.classes[0];
   }catch{place.textContent="학급 목록을 읽지 못했습니다. 반 이름을 직접 적어 주세요."}
  }
